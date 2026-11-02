@@ -1,0 +1,20 @@
+# =============================================================================
+# Mako Notification Daemon Configuration
+# =============================================================================
+
+# Display & Positioning (overlay renders above fullscreen games)
+layer=overlay
+anchor=top-right
+margin=20
+max-visible=10
+default-timeout=10000
+
+# Typography & Icons
+font=Sarasa UI SC 10
+max-icon-size=48
+
+# Colors & Borders
+background-color=#4c566add
+text-color=#d8dee9
+border-color=#434c5e
+border-radius=7

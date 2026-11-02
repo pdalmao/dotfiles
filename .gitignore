@@ -1,0 +1,13 @@
+# Secrets & Environment Files
+.env
+*.env
+
+# Compiled binaries / shared objects
+*.so
+*.o
+
+# OS / Editor temporary files
+.DS_Store
+*~
+*.swp
+*.bak

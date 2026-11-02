@@ -1,0 +1,272 @@
+---@module 'hl'
+
+-- -----------------------------------------------------
+-- Layer and Window Rules
+-- -----------------------------------------------------
+
+-- Disable layer animations on screenshot freeze & region selection overlays
+hl.layer_rule({
+    match = {
+        namespace = "hyprpicker",
+    },
+    no_anim = true,
+})
+
+hl.layer_rule({
+    match = {
+        namespace = "selection",
+    },
+    no_anim = true,
+})
+
+-- Browser tiling rules
+hl.window_rule({
+    name  = "tile_microsoft_edge",
+    match = {
+        class = "^(Microsoft-edge)$",
+    },
+    tile = true,
+})
+
+hl.window_rule({
+    name  = "tile_brave",
+    match = {
+        class = "^(Brave-browser)$",
+    },
+    tile = true,
+})
+
+hl.window_rule({
+    name  = "tile_chromium",
+    match = {
+        class = "^(Chromium)$",
+    },
+    tile = true,
+})
+
+-- Floating utility windows
+hl.window_rule({
+    name  = "float_pavucontrol",
+    match = {
+        class = "(.*org.pulseaudio.pavucontrol.*)",
+    },
+    float = true,
+    size = { 700, 600 },
+    center = true,
+    pin = true,
+})
+
+hl.window_rule({
+    name  = "float_waypaper",
+    match = {
+        class = "(.*waypaper.*)",
+    },
+    float = true,
+    size = { 900, 700 },
+    center = true,
+    pin = true,
+})
+
+hl.window_rule({
+    name  = "float_blueman",
+    match = {
+        class = "blueman-manager",
+    },
+    float = true,
+    size = { 800, 600 },
+    center = true,
+})
+
+hl.window_rule({
+    name  = "float_nm_connection_editor",
+    match = {
+        class = "^(nm-connection-editor)$",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    name  = "float_qalculate",
+    match = {
+        class = "^(qalculate-gtk)$",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    name  = "float_gnome_calculator",
+    match = {
+        class = "(org.gnome.Calculator)",
+    },
+    float = true,
+    size = { 700, 600 },
+    center = true,
+})
+
+hl.window_rule({
+    name  = "float_nwg_look",
+    match = {
+        class = "nwg-look",
+    },
+    float = true,
+    size = { 700, 600 },
+    move = { "((monitor_w*0.1))", "((monitor_h*0.2))" },
+    pin = true,
+})
+
+hl.window_rule({
+    name  = "float_nwg_displays",
+    match = {
+        class = "nwg-displays",
+    },
+    float = true,
+    size = { 900, 600 },
+    move = { "((monitor_w*0.1))", "((monitor_h*0.2))" },
+    pin = true,
+})
+
+hl.window_rule({
+    name  = "float_missioncenter",
+    match = {
+        class = "(io.missioncenter.MissionCenter)",
+    },
+    float = true,
+    pin = true,
+    center = true,
+    size = { 900, 600 },
+})
+
+hl.window_rule({
+    name  = "float_missioncenter_prefs",
+    match = {
+        class = "(missioncenter)",
+        title = "^(Preferences)$",
+    },
+    float = true,
+    pin = true,
+    center = true,
+})
+
+hl.window_rule({
+    name  = "float_share_picker",
+    match = {
+        class = "(hyprland-share-picker)",
+    },
+    float = true,
+    pin = true,
+    center = true,
+    size = { 600, 400 },
+})
+
+hl.window_rule({
+    name  = "float_dotfiles_floating",
+    match = {
+        class = "(dotfiles-floating)",
+    },
+    float = true,
+    size = { 1000, 700 },
+    center = true,
+})
+
+hl.window_rule({
+    name  = "float_gtk_file_dialog",
+    match = {
+        class = "xdg-desktop-portal-gtk",
+        title = "^(Open.*Files?|Save.*Files?|All Files|Save)",
+    },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    name  = "float_pip",
+    match = {
+        class = "^(Picture-in-Picture)$",
+    },
+    float = true,
+    pin = true,
+    move = { "((monitor_w*0.695))", "((monitor_h*0.04))" },
+})
+
+hl.window_rule({
+    name  = "fullscreen_window_class",
+    match = {
+        class = ".*window.*",
+    },
+    fullscreen = true,
+    idle_inhibit = "fullscreen",
+})
+
+-- XWayland / DaVinci Resolve
+hl.window_rule({
+    name  = "no_blur_resolve",
+    match = {
+        class = "^(\\bresolve\\b)",
+        xwayland = 1,
+    },
+    no_blur = true,
+})
+
+-- Steam & Gaming rules
+hl.window_rule({
+    name  = "float_steam_subwindows",
+    match = {
+        class = "^(steam)$",
+        title = "negative:^(Steam)$",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    name  = "workspace_3_steam_apps",
+    match = {
+        class = "^(steam_app_\\d+)$",
+    },
+    workspace = "3 silent",
+    render_unfocused = true,
+    fullscreen = true,
+})
+
+hl.window_rule({
+    name  = "workspace_3_steam_main",
+    match = {
+        class = "^(steam)$",
+        title = "^(Steam)$",
+    },
+    workspace = "3 silent",
+})
+
+hl.window_rule({
+    name  = "monitor_dp1_steam",
+    match = {
+        class = "^(steam)$",
+    },
+    monitor = "DP-1",
+})
+
+hl.window_rule({
+    name  = "no_focus_steam_toasts",
+    match = {
+        class = "^(steam)$",
+        title = "^(notificationtoasts_.*_desktop)$",
+    },
+    no_focus = true,
+    monitor = "DP-1 silent",
+})
+
+-- Workspace 2 apps
+hl.window_rule({
+    name  = "workspace_2_discord",
+    match = {
+        class = "^(discord)$",
+    },
+    workspace = 2,
+})
+
+hl.window_rule({
+    name  = "workspace_2_spotifast",
+    match = {
+        class = "^(spotifast)$",
+    },
+    workspace = 2,
+})

@@ -1,0 +1,12 @@
+/* -----------------------------------------------------
+ * Rofi Shared Font & Border Settings
+ * ----------------------------------------------------- */
+
+configuration {
+    font: "Google Sans Code NF 13";
+}
+
+* {
+    border-width: 3px;
+    border-radius: 2em;
+}

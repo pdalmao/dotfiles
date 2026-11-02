@@ -1,0 +1,25 @@
+# -----------------------------------------------------
+# ALIASES
+# -----------------------------------------------------
+
+alias c='clear'
+alias nf='fastfetch'
+alias pf='fastfetch'
+alias ff='fastfetch'
+alias ls='eza -a --icons=always'
+alias ll='eza -al --icons=always'
+alias lt='eza -a --tree --level=1 --icons=always'
+alias shutdown='systemctl poweroff'
+alias v='$EDITOR'
+alias vim='$EDITOR'
+alias wifi='nmtui'
+alias screenshot='~/.config/hypr/scripts/screenshot.sh'
+alias filemanager='nautilus --new-window'
+alias lock='hyprlock'
+alias clock='tty-clock'
+alias system='htop'
+alias wallpaper='waypaper'
+alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
+alias revert-gpu-opts='~/.config/hypr/scripts/revert-gpu-opts.sh'
+alias dotpush='git -C ~/dotfiles add -A && git -C ~/dotfiles commit -m "Update dotfiles ($(date +%Y-%m-%d\ %H:%M))" && git -C ~/dotfiles push'
+alias dotstatus='git -C ~/dotfiles status -s'

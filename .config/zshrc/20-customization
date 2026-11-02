@@ -1,0 +1,30 @@
+# -----------------------------------------------------
+# Zsh Plugins, History, Keybindings & Prompt
+# -----------------------------------------------------
+
+# Oh-My-Zsh Plugins
+plugins=(
+    git
+    sudo
+    web-search
+    archlinux
+    zsh-autosuggestions
+    fast-syntax-highlighting
+    copyfile
+    copybuffer
+    dirhistory
+)
+
+source "$ZSH/oh-my-zsh.sh"
+
+# FZF key bindings (CTRL+R fuzzy history)
+source <(fzf --zsh)
+
+# History configuration
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt appendhistory
+
+# Oh-My-Posh Prompt
+eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/zen.toml")"
