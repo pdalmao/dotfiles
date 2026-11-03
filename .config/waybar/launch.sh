@@ -10,8 +10,15 @@ killall waybar 2>/dev/null || true
 pkill waybar 2>/dev/null || true
 sleep 0.3
 
-HYPRLAND_SIGNATURE=$(hyprctl instances -j | jq -r '.[0].instance')
-HYPRLAND_INSTANCE_SIGNATURE="$HYPRLAND_SIGNATURE" waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css &
+if [ -z "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+    HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j 2>/dev/null | jq -r '.[0].instance // empty' 2>/dev/null)
+fi
+
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+    HYPRLAND_INSTANCE_SIGNATURE="$HYPRLAND_INSTANCE_SIGNATURE" waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css &
+else
+    waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css &
+fi
 
 flock -u 200
 exec 200>&-
