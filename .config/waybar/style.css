@@ -57,9 +57,17 @@ tooltip label {
     color: #98c379;
 }
 
-#disk {
+#custom-temp {
     padding: 0 8px;
     color: #e5c07b;
+}
+
+#custom-temp.warning {
+    color: #d19a66;
+}
+
+#custom-temp.critical {
+    color: #e06c75;
 }
 
 /* Right side modules */

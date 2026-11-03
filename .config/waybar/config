@@ -9,7 +9,7 @@
       "cpu",
       "custom/gpu",
       "memory",
-      "disk"
+      "custom/temp"
     ],
     "modules-center": [
       "hyprland/window"
@@ -59,13 +59,6 @@
       ],
       "tooltip": true,
       "tooltip-format": "RAM: {used:0.1f}GiB / {total:0.1f}GiB ({percentage}%)\nSwap: {swapUsed:0.1f}GiB / {swapTotal:0.1f}GiB"
-    },
-    "disk": {
-      "interval": 30,
-      "path": "/",
-      "format": "\uf0c7 {percentage_used}%",
-      "tooltip": true,
-      "tooltip-format": "Disk (/): {used} / {total} ({percentage_used}% used)\nFree: {free}"
     },
     "mpris": {
       "format": "{player_icon} {dynamic}",
@@ -146,6 +139,11 @@
       "exec": "$HOME/.config/waybar/gpu-usage.py",
       "return-type": "json",
       "interval": 2
+    },
+    "custom/temp": {
+      "exec": "$HOME/.config/waybar/temp-monitor.py",
+      "return-type": "json",
+      "interval": 2
     }
   },
   {
@@ -158,7 +156,7 @@
       "cpu",
       "custom/gpu",
       "memory",
-      "disk"
+      "custom/temp"
     ],
     "modules-center": [
       "hyprland/window"
@@ -245,15 +243,13 @@
       "tooltip": true,
       "tooltip-format": "RAM: {used:0.1f}GiB / {total:0.1f}GiB ({percentage}%)\nSwap: {swapUsed:0.1f}GiB / {swapTotal:0.1f}GiB"
     },
-    "disk": {
-      "interval": 30,
-      "path": "/",
-      "format": "\uf0c7 {percentage_used}%",
-      "tooltip": true,
-      "tooltip-format": "Disk (/): {used} / {total} ({percentage_used}% used)\nFree: {free}"
-    },
     "custom/gpu": {
       "exec": "$HOME/.config/waybar/gpu-usage.py",
+      "return-type": "json",
+      "interval": 2
+    },
+    "custom/temp": {
+      "exec": "$HOME/.config/waybar/temp-monitor.py",
       "return-type": "json",
       "interval": 2
     }
