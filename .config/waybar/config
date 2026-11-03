@@ -70,9 +70,12 @@
       "format": "{player_icon} {dynamic}",
       "format-paused": "{status_icon} <i>{dynamic}</i>",
       "player-icons": {
-        "default": "\uf1bc ",
+        "default": "\uf001 ",
         "spotify": "\uf1bc ",
-        "spotifast": "\uf1bc "
+        "spotifast": "\uf1bc ",
+        "firefox": "\udb80\ude39 ",
+        "chromium": "\uf268 ",
+        "zen": "\udb80\ude39 "
       },
       "status-icons": {
         "paused": "\uf04c "

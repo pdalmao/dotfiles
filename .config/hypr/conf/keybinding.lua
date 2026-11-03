@@ -132,5 +132,5 @@ hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("pactl set-source-mute @DEFAULT_SOUR
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))
 hl.bind("code:238", hl.dsp.exec_cmd("brightnessctl -d smc::kbd_backlight s +10"))
 hl.bind("code:237", hl.dsp.exec_cmd("brightnessctl -d smc::kbd_backlight s 10-"))
-hl.bind("Scroll_Lock", hl.dsp.exec_cmd("obs-cmd replay save && paplay /usr/share/sounds/freedesktop/stereo/message.oga && notify-send -t 1000 \"Clip saved!\""))
+hl.bind("Scroll_Lock", hl.dsp.exec_cmd("paplay /usr/share/sounds/freedesktop/stereo/message.oga & notify-send -t 1000 'Clip saved!' & obs-cmd replay save"))
 
