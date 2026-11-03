@@ -7,6 +7,7 @@
     "modules-left": [
       "hyprland/workspaces",
       "cpu",
+      "custom/gpu",
       "memory",
       "disk"
     ],
@@ -140,6 +141,11 @@
     },
     "tray": {
       "spacing": 10
+    },
+    "custom/gpu": {
+      "exec": "$HOME/.config/waybar/gpu-usage.py",
+      "return-type": "json",
+      "interval": 2
     }
   },
   {
@@ -150,6 +156,7 @@
     "modules-left": [
       "hyprland/workspaces",
       "cpu",
+      "custom/gpu",
       "memory",
       "disk"
     ],
@@ -244,6 +251,11 @@
       "format": "\uf0c7 {percentage_used}%",
       "tooltip": true,
       "tooltip-format": "Disk (/): {used} / {total} ({percentage_used}% used)\nFree: {free}"
+    },
+    "custom/gpu": {
+      "exec": "$HOME/.config/waybar/gpu-usage.py",
+      "return-type": "json",
+      "interval": 2
     }
   }
 ]

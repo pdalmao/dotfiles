@@ -47,6 +47,11 @@ tooltip label {
     color: #61afef;
 }
 
+#custom-gpu {
+    padding: 0 8px;
+    color: #e06c75;
+}
+
 #memory {
     padding: 0 8px;
     color: #98c379;
