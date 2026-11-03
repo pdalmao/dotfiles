@@ -83,9 +83,16 @@
         "title",
         "artist"
       ],
-      "dynamic-len": 35,
+      "dynamic-len": 40,
       "tooltip": true,
-      "tooltip-format": "{player} ({status})\n{title} - {artist}\nAlbum: {album}"
+      "tooltip-format": "{player} ({status})\n{title} - {artist}\nAlbum: {album}",
+      "title-len": 25,
+      "artist-len": 15,
+      "ellipsis": "\u2026",
+      "dynamic-importance-order": [
+        "title",
+        "artist"
+      ]
     },
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
