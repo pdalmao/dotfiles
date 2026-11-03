@@ -2,11 +2,11 @@
 for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
     [ -e "$bat/capacity" ] || continue
     status=$(cat "$bat/status" 2>/dev/null)
-    if [ -f "$bat/present" ] && [ "$(cat "$bat/present" 2>/dev/null)" = "0" ]; then
-        exit 0
-    fi
     cap=$(cat "$bat/capacity" 2>/dev/null)
-    if [ -z "$cap" ] || [ "$cap" = "0" ] && [ "$status" != "Charging" ] && [ "$status" != "Discharging" ] && [ "$status" != "Full" ]; then
+
+    # If status is Unknown or missing, headset is turned off / standby
+    if [ "$status" = "Unknown" ] || [ -z "$status" ]; then
+        printf '{"text": " off", "tooltip": "SteelSeries Arctis Nova 7: Turned Off / Standby (last: %s%%)", "class": "offline"}\n' "$cap"
         exit 0
     fi
 

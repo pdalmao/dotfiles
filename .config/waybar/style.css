@@ -1,14 +1,14 @@
 * {
     border: none;
     border-radius: 0;
-    font-family: Jetbrains Mono Medium;
+    font-family: JetBrainsMono Nerd Font, monospace;
     font-size: 10pt;
     min-height: 0;
 }
 
 window#waybar {
     background: #1d1f21;
-    color: white;
+    color: #ffffff;
 }
 
 tooltip {
@@ -24,50 +24,64 @@ tooltip label {
 }
 
 #workspaces button {
-    padding: 0 5px;
+    padding: 0 6px;
     background: #1d1f21;
-    color: white;
+    color: #888888;
 }
 
 #workspaces button.focused,
 #workspaces button.active {
-    background: #333333;
+    background: #2a2d30;
+    color: #ffffff;
     border-bottom: 2px solid #327bd1;
 }
 
-#mpris {
-    padding-right: 12px;
-    color: #1db954;
+#window {
+    padding: 0 10px;
+    color: #cccccc;
 }
 
+/* Kali-style resource monitors (Left side) */
 #cpu {
-    padding-right: 10px;
+    padding: 0 8px;
     color: #61afef;
 }
 
 #memory {
-    padding-right: 10px;
+    padding: 0 8px;
     color: #98c379;
 }
 
 #disk {
-    padding-right: 12px;
+    padding: 0 8px;
     color: #e5c07b;
 }
 
+/* Right side modules */
+#mpris {
+    padding: 0 12px;
+    color: #1db954;
+}
+
 #custom-headset-battery {
-    padding-right: 10px;
+    padding: 0 10px;
     color: #ffffff;
 }
 
+#custom-headset-battery.offline {
+    color: #777777;
+}
+
 #pulseaudio {
-    padding-right: 10px;
+    padding: 0 10px;
+    color: #abb2bf;
 }
 
 #clock {
-    padding-right: 10px;
+    padding: 0 10px;
+    color: #ffffff;
 }
 
 #tray {
-    padding-right: 10px;
+    padding: 0 8px;
 }
