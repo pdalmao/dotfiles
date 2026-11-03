@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-import glob
-
 # Uptime
 try:
     with open("/proc/uptime") as f:
@@ -35,16 +33,4 @@ try:
 except Exception:
     ram_str = " --"
 
-# Headset Battery
-hs_str = ""
-for bat in glob.glob("/sys/class/power_supply/steelseries_headset_battery_*"):
-    try:
-        cap = open(f"{bat}/capacity").read().strip()
-        st = open(f"{bat}/status").read().strip()
-        if st in ["Discharging", "Charging", "Full"]:
-            icon = "" if st == "Charging" else ""
-            hs_str = f"   │    {cap}% {icon}"
-    except Exception:
-        pass
-
-print(f"{up_str}   │   {cpu_str}   │   {ram_str}{hs_str}")
+print(f"{up_str}   │   {cpu_str}   │   {ram_str}")
