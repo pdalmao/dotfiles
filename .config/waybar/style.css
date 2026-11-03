@@ -12,12 +12,15 @@ window#waybar {
 }
 
 tooltip {
-  background: #1d1f21;
-  border: 1px solid #327bd1;
+    background: #1d1f21;
+    border: 1px solid #327bd1;
+    border-radius: 4px;
+    padding: 6px 10px;
 }
 
 tooltip label {
-  color: white;
+    color: #ffffff;
+    font-family: JetBrainsMono Nerd Font Mono, monospace;
 }
 
 #workspaces button {
@@ -26,29 +29,45 @@ tooltip label {
     color: white;
 }
 
-#workspaces button.focused {
-    background: #333333;
-    border-bottom: 2px solid #327bd1;
-}
-
+#workspaces button.focused,
 #workspaces button.active {
     background: #333333;
     border-bottom: 2px solid #327bd1;
 }
 
+#mpris {
+    padding-right: 12px;
+    color: #1db954;
+}
+
+#cpu {
+    padding-right: 10px;
+    color: #61afef;
+}
+
+#memory {
+    padding-right: 10px;
+    color: #98c379;
+}
+
+#disk {
+    padding-right: 12px;
+    color: #e5c07b;
+}
+
 #custom-headset-battery {
-	padding-right: 10px
+    padding-right: 10px;
+    color: #ffffff;
 }
 
 #pulseaudio {
-	padding-right: 10px
+    padding-right: 10px;
 }
 
 #clock {
-	padding-right: 10px
+    padding-right: 10px;
 }
 
 #tray {
-	padding-right: 10px
+    padding-right: 10px;
 }
-
