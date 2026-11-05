@@ -1,0 +1,134 @@
+@import "colors.css";
+
+* {
+    border: none;
+    border-radius: 0;
+    font-family: JetBrainsMono Nerd Font, monospace;
+    font-size: 10pt;
+    min-height: 0;
+}
+
+window#waybar {
+    background: @surface;
+    color: @on_surface;
+}
+
+tooltip {
+    background: @surface;
+    border: 1px solid @primary;
+    border-radius: 4px;
+    padding: 6px 10px;
+}
+
+tooltip label {
+    color: @on_surface;
+    font-family: JetBrainsMono Nerd Font Mono, monospace;
+}
+
+#workspaces button {
+    padding: 0 6px;
+    background: @surface;
+    color: @outline;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+    background: @surface_container;
+    color: @primary;
+    border-bottom: 2px solid @primary;
+}
+
+#workspaces button.urgent {
+    background: @error_container;
+    color: @error;
+}
+
+#window {
+    padding: 0 10px;
+    color: @on_surface_variant;
+}
+
+/* Resource monitors (Left side) */
+#cpu {
+    padding: 0 8px;
+    color: @primary;
+}
+
+#custom-gpu {
+    padding: 0 8px;
+    color: @secondary;
+}
+
+#memory {
+    padding: 0 8px;
+    color: @tertiary;
+}
+
+#custom-temp {
+    padding: 0 8px;
+    color: @primary_fixed;
+}
+
+#custom-temp.warning {
+    color: @error;
+}
+
+#custom-temp.critical {
+    color: @error;
+    font-weight: bold;
+}
+
+/* Right side modules */
+#mpris {
+    padding: 0 12px;
+    color: @tertiary_fixed;
+}
+
+#custom-headset-battery {
+    padding: 0 10px;
+    color: @secondary;
+}
+
+#custom-headset-battery.charging {
+    color: @primary;
+}
+
+#custom-headset-battery.full {
+    color: @secondary;
+}
+
+#custom-headset-battery.good {
+    color: @secondary;
+}
+
+#custom-headset-battery.medium {
+    color: @primary_fixed;
+}
+
+#custom-headset-battery.low {
+    color: @error;
+}
+
+#custom-headset-battery.critical {
+    color: @error;
+    font-weight: bold;
+}
+
+#custom-headset-battery.offline {
+    color: @outline_variant;
+}
+
+#pulseaudio {
+    padding: 0 10px;
+    color: @on_surface;
+}
+
+#clock {
+    padding: 0 10px;
+    color: @primary;
+    font-weight: bold;
+}
+
+#tray {
+    padding: 0 8px;
+}

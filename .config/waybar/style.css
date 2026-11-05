@@ -1,3 +1,5 @@
+@import "colors.css";
+
 * {
     border: none;
     border-radius: 0;
@@ -7,116 +9,124 @@
 }
 
 window#waybar {
-    background: #1d1f21;
-    color: #ffffff;
+    background: @surface;
+    color: @on_surface;
 }
 
 tooltip {
-    background: #1d1f21;
-    border: 1px solid #327bd1;
+    background: @surface;
+    border: 1px solid @primary;
     border-radius: 4px;
     padding: 6px 10px;
 }
 
 tooltip label {
-    color: #ffffff;
+    color: @on_surface;
     font-family: JetBrainsMono Nerd Font Mono, monospace;
 }
 
 #workspaces button {
     padding: 0 6px;
-    background: #1d1f21;
-    color: #888888;
+    background: @surface;
+    color: @outline;
 }
 
 #workspaces button.focused,
 #workspaces button.active {
-    background: #2a2d30;
-    color: #ffffff;
-    border-bottom: 2px solid #327bd1;
+    background: @surface_container;
+    color: @primary;
+    border-bottom: 2px solid @primary;
+}
+
+#workspaces button.urgent {
+    background: @error_container;
+    color: @error;
 }
 
 #window {
     padding: 0 10px;
-    color: #cccccc;
+    color: @on_surface_variant;
 }
 
-/* Kali-style resource monitors (Left side) */
+/* Resource monitors (Left side) */
 #cpu {
     padding: 0 8px;
-    color: #61afef;
+    color: @primary;
 }
 
 #custom-gpu {
     padding: 0 8px;
-    color: #e06c75;
+    color: @secondary;
 }
 
 #memory {
     padding: 0 8px;
-    color: #98c379;
+    color: @tertiary;
 }
 
 #custom-temp {
     padding: 0 8px;
-    color: #e5c07b;
+    color: @primary_fixed;
 }
 
 #custom-temp.warning {
-    color: #d19a66;
+    color: @error;
 }
 
 #custom-temp.critical {
-    color: #e06c75;
+    color: @error;
+    font-weight: bold;
 }
 
 /* Right side modules */
 #mpris {
     padding: 0 12px;
-    color: #c678dd;
+    color: @tertiary_fixed;
 }
 
 #custom-headset-battery {
     padding: 0 10px;
-    color: #98c379;
+    color: @secondary;
 }
 
 #custom-headset-battery.charging {
-    color: #61afef;
+    color: @primary;
 }
 
 #custom-headset-battery.full {
-    color: #98c379;
+    color: @secondary;
 }
 
 #custom-headset-battery.good {
-    color: #98c379;
+    color: @secondary;
 }
 
 #custom-headset-battery.medium {
-    color: #e5c07b;
+    color: @primary_fixed;
 }
 
 #custom-headset-battery.low {
-    color: #d19a66;
+    color: @error;
 }
 
 #custom-headset-battery.critical {
-    color: #e06c75;
+    color: @error;
+    font-weight: bold;
 }
 
 #custom-headset-battery.offline {
-    color: #777777;
+    color: @outline_variant;
 }
 
 #pulseaudio {
     padding: 0 10px;
-    color: #ffffff;
+    color: @on_surface;
 }
 
 #clock {
     padding: 0 10px;
-    color: #ffffff;
+    color: @primary;
+    font-weight: bold;
 }
 
 #tray {
