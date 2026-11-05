@@ -33,3 +33,17 @@ hl.layer_rule({
     },
     blur = true,
 })
+
+hl.layer_rule({
+    match = {
+        namespace = "rofi",
+    },
+    blur = true,
+})
+
+hl.layer_rule({
+    match = {
+        namespace = "wlogout",
+    },
+    blur = true,
+})

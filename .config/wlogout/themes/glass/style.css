@@ -1,115 +1,77 @@
-/*
-          _                         _
-__      _| | ___   __ _  ___  _   _| |_
-\ \ /\ / / |/ _ \ / _` |/ _ \| | | | __|
- \ V  V /| | (_) | (_| | (_) | |_| | |_
-  \_/\_/ |_|\___/ \__, |\___/ \__,_|\__|
-                  |___/
+/* =============================================================================
+ * Wlogout - Modern Frosted Glass Theme (Matugen Integrated)
+ * ============================================================================= */
 
-by Stephan Raabe (2023)
------------------------------------------------------
-*/
-
-/* -----------------------------------------------------
- * Import Pywal colors
- * ----------------------------------------------------- */
 @import '../../colors.css';
 
-/* -----------------------------------------------------
- * General
- * ----------------------------------------------------- */
-
 * {
-    font-family: "Fira Sans Semibold", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
-	background-image: none;
-	transition: 20ms;
-	box-shadow: none;
+    font-family: "Google Sans Code NF", "Fira Sans Semibold", sans-serif;
+    background-image: none;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: none;
 }
 
 window {
-	background: url("../../../../.cache/ml4w/hyprland-dotfiles/blurred_wallpaper.png");
-	background-size: cover;
-	font-size: 16pt;
-
+    background-color: rgba(14, 20, 21, 0.72);
+    font-size: 14pt;
 }
 
 button {
-	background-repeat: no-repeat;
-	background-position: center;
-	background-size: 20%;
-	animation: gradient_f 20s ease-in infinite;
-	border-radius: 80px; /* Increased border radius for a more rounded look */
-	border:0px;
-	transition: all 0.3s cubic-bezier(.55, 0.0, .28, 1.682), box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out;
-	color: @foreground;
-	background-color: alpha(@primary, 0.2);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 26%;
+    border-radius: 20px;
+    border: 1px solid rgba(128, 212, 216, 0.25);
+    color: @on_surface;
+    background-color: rgba(22, 29, 29, 0.65);
+    margin: 14px;
+    padding: 10px;
 }
 
 button:focus {
-	background-color: alpha(@primary, 0.5);
-    background-size: 25%;
-	border: 0px;
+    background-color: rgba(128, 212, 216, 0.35);
+    border: 1px solid @primary;
+    color: @primary-fixed;
+    background-size: 30%;
 }
 
 button:hover {
-    background-color: alpha(@primary, 0.9);;
-	opacity: 0.8;
+    background-color: @primary;
     color: @on_primary;
-    background-size: 30%;
-    margin: 30px;
-    border-radius: 80px;
-    box-shadow: 0 0 50px @shadow;
+    border: 1px solid @primary_fixed;
+    background-size: 32%;
+    margin: 8px;
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(128, 212, 216, 0.35);
 }
 
-/* Adjust the size of the icon or content inside the button */
 button span {
-    font-size: 1.2em; /* Increase the font size */
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-top: 90px;
 }
 
-/*
------------------------------------------------------
-Buttons
------------------------------------------------------
-*/
-
+/* Button Icons */
 #lock {
-	margin: 10px;
-	border-radius: 20px;
-    border:1px solid @primary;
-	background-image: image(url("../../icons/lock.png"));
+    background-image: image(url("../../icons/lock.png"));
 }
 
 #logout {
-	margin: 10px;
-	border-radius: 20px;
-    border:1px solid @primary;
-	background-image: image(url("../../icons/logout.png"));
+    background-image: image(url("../../icons/logout.png"));
 }
 
 #suspend {
-	margin: 10px;
-	border-radius: 20px;
-    border:1px solid @primary;
-	background-image: image(url("../../icons/suspend.png"));
+    background-image: image(url("../../icons/suspend.png"));
 }
 
 #hibernate {
-	margin: 10px;
-	border-radius: 20px;
-    border:1px solid @primary;
-	background-image: image(url("../../icons/hibernate.png"));
+    background-image: image(url("../../icons/hibernate.png"));
 }
 
 #shutdown {
-	margin: 10px;
-	border-radius: 20px;
-    border:1px solid @primary;
-	background-image: image(url("../../icons/shutdown.png"));
+    background-image: image(url("../../icons/shutdown.png"));
 }
 
 #reboot {
-	margin: 10px;
-	border-radius: 20px;
-    border:1px solid @primary;
-	background-image: image(url("../../icons/reboot.png"));
+    background-image: image(url("../../icons/reboot.png"));
 }

@@ -1,20 +1,38 @@
 # =============================================================================
-# Mako Notification Daemon Configuration
+# Mako Notification Daemon Template (Matugen)
 # =============================================================================
 
-# Display & Positioning (overlay renders above fullscreen games)
+# Display & Positioning
 layer=overlay
 anchor=top-right
 margin=20
-max-visible=10
-default-timeout=10000
+padding=14
+width=360
+max-visible=5
+default-timeout=6000
 
 # Typography & Icons
-font=Sarasa UI SC 10
-max-icon-size=48
+font=Google Sans Code NF 10
+max-icon-size=44
 
 # Colors & Borders
-background-color=#4c566add
-text-color=#d8dee9
-border-color=#434c5e
-border-radius=7
+background-color=#0e1415e6
+text-color=#dde4e4
+border-color=#80d4d8
+border-size=2
+border-radius=12
+
+# Urgency Criteria
+[urgency=low]
+border-color=#899393
+default-timeout=4000
+
+[urgency=normal]
+border-color=#80d4d8
+default-timeout=6000
+
+[urgency=critical]
+background-color=#93000af0
+text-color=#ffdad6
+border-color=#ffb4ab
+default-timeout=0
