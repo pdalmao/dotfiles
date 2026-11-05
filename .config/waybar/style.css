@@ -78,7 +78,31 @@ tooltip label {
 
 #custom-headset-battery {
     padding: 0 10px;
-    color: #ffffff;
+    color: #98c379;
+}
+
+#custom-headset-battery.charging {
+    color: #61afef;
+}
+
+#custom-headset-battery.full {
+    color: #98c379;
+}
+
+#custom-headset-battery.good {
+    color: #98c379;
+}
+
+#custom-headset-battery.medium {
+    color: #e5c07b;
+}
+
+#custom-headset-battery.low {
+    color: #d19a66;
+}
+
+#custom-headset-battery.critical {
+    color: #e06c75;
 }
 
 #custom-headset-battery.offline {
