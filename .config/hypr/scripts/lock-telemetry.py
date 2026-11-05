@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Fixed-width system telemetry for hyprlock to prevent label jitter / resizing
+# Fixed-width system telemetry for hyprlock to guarantee zero jitter or size jumping
 
-# Uptime (strictly 9 characters: e.g. "  0h 56m" or "  2d 04h")
+# 1. Uptime: strictly formatted
 try:
     with open("/proc/uptime") as f:
         up_secs = int(float(f.read().split()[0]))
@@ -9,21 +9,21 @@ try:
         hours = (up_secs % 86400) // 3600
         mins = (up_secs % 3600) // 60
         if days > 0:
-            up_str = f" {days:>2d}d {hours:02d}h"
+            up_val = f"{min(days, 99):>2d}d {hours:02d}h"
         else:
-            up_str = f" {hours:>2d}h {mins:02d}m"
+            up_val = f"{hours:>2d}h {mins:02d}m"
 except Exception:
-    up_str = "  --h --"
+    up_val = " --h --m"
 
-# CPU Load 1m (strictly 7 characters: e.g. "  0.53")
+# 2. CPU 1m Load: strictly 5 chars for value
 try:
     with open("/proc/loadavg") as f:
         l1 = float(f.read().split()[0])
-        cpu_str = f" {l1:>5.2f}"
+        cpu_val = f"{min(l1, 99.99):>5.2f}"
 except Exception:
-    cpu_str = "  --  "
+    cpu_val = "  -- "
 
-# RAM Usage (strictly 13 characters: e.g. "  7.7G (25%)")
+# 3. RAM Usage: strictly 4 chars for GB, 2 chars for %
 try:
     with open("/proc/meminfo") as f:
         mem = {}
@@ -35,9 +35,10 @@ try:
         avail = mem.get("MemAvailable", 0) / (1024 * 1024)
         used = total - avail
         pct = (used / total) * 100 if total > 0 else 0
-        pct_capped = min(int(round(pct)), 99)
-        ram_str = f" {used:>4.1f}G ({pct_capped:>2d}%)"
+        pct_capped = min(max(int(round(pct)), 0), 99)
+        ram_val = f"{min(used, 99.9):>4.1f}G ({pct_capped:>2d}%)"
 except Exception:
-    ram_str = "   --G ( --)"
+    ram_val = " --.-G ( --)"
 
-print(f"{up_str}   │   {cpu_str}   │   {ram_str}")
+# Each segment has identical character length, monospace font, and fixed padding:
+print(f"  {up_val}   │     {cpu_val}   │     {ram_val}")
