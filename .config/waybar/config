@@ -162,6 +162,7 @@
       "hyprland/window"
     ],
     "modules-right": [
+      "custom/headset-battery",
       "pulseaudio",
       "clock"
     ],
@@ -252,6 +253,12 @@
       "exec": "$HOME/.config/waybar/temp-monitor.py",
       "return-type": "json",
       "interval": 2
+    },
+    "custom/headset-battery": {
+      "exec": "$HOME/.config/waybar/headset-battery.sh",
+      "return-type": "json",
+      "interval": 5,
+      "format": "{}"
     }
   }
 ]
