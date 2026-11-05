@@ -32,3 +32,6 @@ hl.env("HYPRCURSOR_SIZE", 24)
 -- Ozone
 hl.env("OZONE_PLATFORM", "wayland")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
+
+-- Gaming: RDNA 4 / RADV Optimisations (Ray Tracing & Next-Gen Geometry Pipeline)
+hl.env("RADV_PERFTEST", "rt,nggc")

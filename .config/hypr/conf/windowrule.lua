@@ -220,10 +220,32 @@ hl.window_rule({
 hl.window_rule({
     name  = "workspace_3_steam_apps",
     match = {
-        class = "^(steam_app_\\d+)$",
+        class = "^(steam_app_.*)$",
     },
-    workspace = "3 silent",
+    workspace = 3,
+    monitor = "DP-1",
     render_unfocused = true,
+    fullscreen = true,
+})
+
+hl.window_rule({
+    name  = "workspace_3_games_initial_class",
+    match = {
+        initial_class = "^(steam_app_.*|gamescope)$",
+    },
+    workspace = 3,
+    monitor = "DP-1",
+    render_unfocused = true,
+    fullscreen = true,
+})
+
+hl.window_rule({
+    name  = "workspace_3_gamescope",
+    match = {
+        class = "^(gamescope)$",
+    },
+    workspace = 3,
+    monitor = "DP-1",
     fullscreen = true,
 })
 
