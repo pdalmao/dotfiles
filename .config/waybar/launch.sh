@@ -15,11 +15,9 @@ if [ -z "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
 fi
 
 if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
-    HYPRLAND_INSTANCE_SIGNATURE="$HYPRLAND_INSTANCE_SIGNATURE" waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css >/dev/null 2>&1 &
-    disown
+    setsid waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css </dev/null >/dev/null 2>&1 &
 else
-    waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css >/dev/null 2>&1 &
-    disown
+    setsid waybar -c ~/.config/waybar/config -s ~/.config/waybar/style.css </dev/null >/dev/null 2>&1 &
 fi
 
 flock -u 200
