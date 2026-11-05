@@ -8,6 +8,8 @@ local mainMod = "SUPER"
 
 -- Applications
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("kitten quick-access-terminal"))
+hl.bind("F12", hl.dsp.exec_cmd("kitten quick-access-terminal"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus --new-window"))
 hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("gnome-calculator"))
