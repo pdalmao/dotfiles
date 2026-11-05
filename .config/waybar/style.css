@@ -34,7 +34,7 @@ tooltip label {
 #workspaces button.focused,
 #workspaces button.active {
     background: @surface_container;
-    color: @primary;
+    color: #ffffff;
     border-bottom: 2px solid @primary;
 }
 
