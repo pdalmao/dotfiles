@@ -26,11 +26,11 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
     fi
 
     # When charging:
-    # - Displays lightning charging bolt + battery tier icon without percentage readout (e.g. "  " or "  ")
+    # - Displays battery tier icon followed by lightning charging bolt (e.g. "  " or "  ")
     # - Turns green ("charging-full") when it reaches the "full" threshold (>75%) so you know when to unplug
     # - Stays blue ("charging") while in medium/low states
     if [ "$status" = "Charging" ]; then
-        text="  ${tier_icon}"
+        text=" ${tier_icon} "
         if [ "$cap" -gt 75 ]; then
             class="charging-full"
             tooltip="SteelSeries Arctis Nova 7: Fully Charged (${cap}%) - Ready to unplug!"
