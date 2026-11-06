@@ -2,13 +2,13 @@
 # INIT
 # -----------------------------------------------------
 
-set -U fish_greeting ""
+set -g fish_greeting ""
 
 # -----------------------------------------------------
 # Exports
 # -----------------------------------------------------
-export EDITOR=nvim
+set -gx EDITOR nvim
 
-set -U fish_user_paths "/usr/lib/ccache/bin/"
-set -U fish_user_paths "$fish_user_paths" "~/.cargo/bin/"
-set -U fish_user_paths "$fish_user_paths" "~/.local/bin/"
+fish_add_path /usr/lib/ccache/bin
+fish_add_path $HOME/.cargo/bin
+fish_add_path $HOME/.local/bin
