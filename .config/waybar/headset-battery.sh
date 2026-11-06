@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+NOTIFY_FLAG="${XDG_RUNTIME_DIR:-/tmp}/headset_battery_notified_full"
+
 for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
     [ -e "$bat/capacity" ] || continue
     status=$(cat "$bat/status" 2>/dev/null)
@@ -6,6 +8,7 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
 
     # State 4: Off / Standby / Disconnected
     if [ "$status" = "Unknown" ] || [ -z "$status" ]; then
+        rm -f "$NOTIFY_FLAG" 2>/dev/null
         printf '{"text": " off", "tooltip": "SteelSeries Arctis Nova 7: Turned Off / Standby (last: %s%%)", "class": "offline"}\n' "$cap"
         exit 0
     fi
@@ -36,20 +39,30 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
     # When charging:
     # - Displays progressive battery tier icon (filling up from 1 to 4 bars) + lightning bolt
     # - Turns green ("charging-full") when it reaches 100% so you know when to unplug
-    # - Stays blue ("charging") while progressing through lower tiers
-    if [ "$status" = "Charging" ]; then
+    # - Dispatches a desktop notification once upon hitting full charge
+    # When discharging:
+    # - Retains an empty space where the lightning bolt goes so bar elements don't shift
+    if [ "$status" = "Charging" ] || [ "$status" = "Full" ]; then
         text=" ${tier_icon} "
-        if [ "$cap" -ge 90 ]; then
+        if [ "$status" = "Full" ] || [ "$cap" -ge 90 ]; then
             class="charging-full"
             tooltip="SteelSeries Arctis Nova 7: Fully Charged (${cap}%) - Ready to unplug!"
+            if [ ! -f "$NOTIFY_FLAG" ]; then
+                touch "$NOTIFY_FLAG" 2>/dev/null
+                notify-send -u normal -a "SteelSeries Arctis Nova 7" -i audio-headset \
+                    "Headset Fully Charged" \
+                    "Battery reached 100% — ready to unplug!" 2>/dev/null &
+            fi
         else
             class="charging"
             tooltip="SteelSeries Arctis Nova 7: Charging (${cap}% - ${tier_class})"
+            rm -f "$NOTIFY_FLAG" 2>/dev/null
         fi
     else
-        text=" ${tier_icon}"
+        text=" ${tier_icon} "$'\u00a0'
         class="${tier_class}"
         tooltip="SteelSeries Arctis Nova 7: ${cap}% (${status})"
+        rm -f "$NOTIFY_FLAG" 2>/dev/null
     fi
 
     printf '{"text": "%s", "tooltip": "%s", "class": "%s"}\n' "$text" "$tooltip" "$class"
@@ -57,4 +70,5 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
 done
 
 # Fallback if no device node found (State 4: Off)
+rm -f "$NOTIFY_FLAG" 2>/dev/null
 printf '{"text": " off", "tooltip": "SteelSeries Arctis Nova 7: Disconnected", "class": "offline"}\n'

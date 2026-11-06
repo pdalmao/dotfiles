@@ -91,7 +91,7 @@
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
-      "interval": 5
+      "interval": 2
     },
     "pulseaudio": {
       "format": "{volume}% {icon}",
