@@ -10,7 +10,10 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
         exit 0
     fi
 
-    # Determine capacity tier (State 1: 100-76%, State 2: 75-26%, State 3: 25-0%)
+    # Determine capacity tier icons & classifications:
+    # State 1: Full (100% - 76%)   ->  (Green)
+    # State 2: Medium (75% - 26%) ->  (Yellow)
+    # State 3: Low (25% - 0%)     ->  (Red - 1-bar low battery, not empty)
     if [ "$cap" -gt 75 ]; then
         tier_icon=""
         tier_class="full"
@@ -18,15 +21,23 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
         tier_icon=""
         tier_class="medium"
     else
-        tier_icon=""
+        tier_icon=""
         tier_class="low"
     fi
 
-    # When charging: show bolt icon alongside the current capacity and percentage so you know when to unplug
+    # When charging:
+    # - Displays battery icon + percentage (e.g. "  76%" or "  50%")
+    # - Turns green ("charging-full") when it reaches the "full" threshold (>75%) so you know when to unplug
+    # - Stays blue ("charging") while in medium/low states
     if [ "$status" = "Charging" ]; then
-        text="  ${cap}%"
-        class="charging"
-        tooltip="SteelSeries Arctis Nova 7: Charging (${cap}% - ${tier_class})"
+        text=" ${tier_icon} ${cap}%"
+        if [ "$cap" -gt 75 ]; then
+            class="charging-full"
+            tooltip="SteelSeries Arctis Nova 7: Fully Charged (${cap}%) - Ready to unplug!"
+        else
+            class="charging"
+            tooltip="SteelSeries Arctis Nova 7: Charging (${cap}% - ${tier_class})"
+        fi
     else
         text=" ${tier_icon}"
         class="${tier_class}"

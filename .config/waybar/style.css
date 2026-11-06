@@ -90,7 +90,12 @@ tooltip label {
 }
 
 #custom-headset-battery.charging {
-    color: #61afef;
+    color: #61afef; /* Blue while charging below 76% */
+}
+
+#custom-headset-battery.charging-full {
+    color: #98c379; /* Green when charging reaches 76%-100% (Ready to unplug) */
+    font-weight: bold;
 }
 
 #custom-headset-battery.full {
