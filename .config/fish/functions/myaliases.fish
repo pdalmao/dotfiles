@@ -25,6 +25,8 @@ function myaliases --description "Display a formatted list of all available alia
     echo "  system             - btop interactive system monitor"
     
     echo -s (set_color yellow -o) "\n[Productivity Utilities & Functions]" (set_color normal)
+    echo "  z <dir>            - Smart jump to frequent directory (zoxide)"
+    echo "  zi                 - Interactive directory jump with fzf (zoxide)"
     echo "  mkcd <dir>         - Create directory path and cd into it immediately"
     echo "  extract <archive>  - Universal archive unpacker (tar, zip, 7z, zst, rar...)"
     echo "  cheat <cmd>        - Interactive cheat sheet for any command (cheat.sh)"

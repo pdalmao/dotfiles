@@ -10,25 +10,30 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
         exit 0
     fi
 
-    # Charging state
-    if [ "$status" = "Charging" ]; then
-        icon=""
-        class="charging"
-    # State 1: Full (100% - 75%) -> Green
-    elif [ "$cap" -ge 75 ]; then
-        icon=""
-        class="full"
-    # State 2: Medium (74% - 25%) -> Yellow
-    elif [ "$cap" -ge 25 ]; then
-        icon=""
-        class="medium"
-    # State 3: Low (24% - 0%) -> Red
+    # Determine capacity tier (State 1: 100-76%, State 2: 75-26%, State 3: 25-0%)
+    if [ "$cap" -gt 75 ]; then
+        tier_icon=""
+        tier_class="full"
+    elif [ "$cap" -gt 25 ]; then
+        tier_icon=""
+        tier_class="medium"
     else
-        icon=""
-        class="low"
+        tier_icon=""
+        tier_class="low"
     fi
 
-    printf '{"text": " %s", "tooltip": "SteelSeries Arctis Nova 7: %s%% (%s)", "class": "%s"}\n' "$icon" "$cap" "$status" "$class"
+    # When charging: show bolt icon alongside the current capacity and percentage so you know when to unplug
+    if [ "$status" = "Charging" ]; then
+        text="  ${cap}%"
+        class="charging"
+        tooltip="SteelSeries Arctis Nova 7: Charging (${cap}% - ${tier_class})"
+    else
+        text=" ${tier_icon}"
+        class="${tier_class}"
+        tooltip="SteelSeries Arctis Nova 7: ${cap}% (${status})"
+    fi
+
+    printf '{"text": "%s", "tooltip": "%s", "class": "%s"}\n' "$text" "$tooltip" "$class"
     exit 0
 done
 

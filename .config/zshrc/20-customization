@@ -20,6 +20,11 @@ source "$ZSH/oh-my-zsh.sh"
 # FZF key bindings (CTRL+R fuzzy history)
 source <(fzf --zsh)
 
+# Zoxide smart directory jumper (z)
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init zsh)"
+fi
+
 # History configuration
 HISTFILE=~/.zsh_history
 HISTSIZE=10000

@@ -190,6 +190,8 @@ myaliases() {
     echo "  df                 - df -h human-readable filesystem usage"
     echo "  system             - btop interactive system monitor"
     echo -e "\n\033[1;33m[Productivity Utilities & Functions]\033[0m"
+    echo "  z <dir>            - Smart jump to frequent directory (zoxide)"
+    echo "  zi                 - Interactive directory jump with fzf (zoxide)"
     echo "  myaliases          - Display this command catalogue"
     echo "  mkcd <dir>         - Create directory path and cd into it immediately"
     echo "  extract <archive>  - Universal archive unpacker (tar, zip, 7z, zst, rar...)"

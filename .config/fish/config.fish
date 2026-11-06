@@ -4,7 +4,7 @@ if command -v thefuck >/dev/null 2>&1
     thefuck --alias | source
 end
 
-# Linuxbrew environment
-if test -x /home/linuxbrew/.linuxbrew/bin/brew
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+# Zoxide smarter directory jumper
+if command -v zoxide >/dev/null 2>&1
+    zoxide init fish | source
 end
