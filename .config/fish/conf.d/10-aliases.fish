@@ -24,11 +24,16 @@ alias lt='eza -a --tree --level=1 --icons=always'
 alias tree='eza --tree --icons=always'
 alias cat='bat --paging=never --style=plain'
 alias grep='rg'
+alias find='fd'
 alias v='$EDITOR'
 alias vim='$EDITOR'
 alias shutdown='systemctl poweroff'
 alias reboot='systemctl reboot'
 alias wifi='nmtui'
+alias ports='sudo ss -tulpn'
+alias myip='curl -s ifconfig.me; echo'
+alias df='df -h'
+alias du='ncdu'
 
 # Quick parent directory jumps
 alias ..='cd ..'
@@ -36,7 +41,7 @@ alias ...='cd ../..'
 alias ....='cd ../../..'
 
 # -----------------------------------------------------
-# Hyprland & Desktop Utilities (Synchronised from Zsh)
+# Hyprland & Desktop Utilities
 # -----------------------------------------------------
 alias screenshot='~/.config/hypr/scripts/screenshot.sh'
 alias filemanager='nautilus --new-window'
@@ -70,12 +75,15 @@ alias gfo='git fetch origin'
 alias gcheck='git checkout'
 alias gcredential='git config credential.helper store'
 alias gl='git log --oneline --graph --decorate -n 15'
+alias gdiff='git diff'
 
 # -----------------------------------------------------
-# Pacman & System Maintenance
+# System Maintenance & Package Management
 # -----------------------------------------------------
 alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
-alias update='paru -Syu'
+alias update-mirrors='sudo cachyos-rate-mirrors'
+alias orphans='pacman -Qtdq'
+alias cleanup-orphans='sudo pacman -Rns (pacman -Qtdq)'
 alias cleanup='~/.config/ml4w/scripts/cleanup.sh'
 alias ts='~/.config/ml4w/scripts/arch/snapshot.sh'
 
