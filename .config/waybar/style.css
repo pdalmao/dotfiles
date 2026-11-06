@@ -98,8 +98,9 @@ tooltip label {
     font-weight: bold;
 }
 
-#custom-headset-battery.full {
-    color: #98c379; /* Green (100% - 76%) */
+#custom-headset-battery.full,
+#custom-headset-battery.high {
+    color: #98c379; /* Green (100% - 75%) */
 }
 
 #custom-headset-battery.medium {
