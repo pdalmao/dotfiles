@@ -225,7 +225,6 @@ hl.window_rule({
     workspace = 3,
     monitor = "DP-1",
     render_unfocused = true,
-    fullscreen = true,
 })
 
 hl.window_rule({
@@ -236,7 +235,6 @@ hl.window_rule({
     workspace = 3,
     monitor = "DP-1",
     render_unfocused = true,
-    fullscreen = true,
 })
 
 hl.window_rule({
@@ -246,7 +244,6 @@ hl.window_rule({
     },
     workspace = 3,
     monitor = "DP-1",
-    fullscreen = true,
 })
 
 hl.window_rule({

@@ -33,9 +33,6 @@ hl.env("HYPRCURSOR_SIZE", 24)
 hl.env("OZONE_PLATFORM", "wayland")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 
--- Gaming: RDNA 4 / RADV Optimisations (Ray Tracing & Next-Gen Geometry Pipeline)
-hl.env("RADV_PERFTEST", "rt,nggc")
-
 -- Gaming: Increase Mesa shader cache size to prevent shader compilation stutter
 hl.env("MESA_SHADER_CACHE_MAX_SIZE", "10G")
 
