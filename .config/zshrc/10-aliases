@@ -1,7 +1,18 @@
 # -----------------------------------------------------
-# ALIASES
+# ALIASES (Zsh)
 # -----------------------------------------------------
 
+# -----------------------------------------------------
+# Safety Guards & Confirmations
+# -----------------------------------------------------
+alias rm='rm -I'
+alias cp='cp -i'
+alias mv='mv -i'
+alias ln='ln -i'
+
+# -----------------------------------------------------
+# General & Navigation
+# -----------------------------------------------------
 alias c='clear'
 alias nf='fastfetch'
 alias pf='fastfetch'
@@ -9,17 +20,58 @@ alias ff='fastfetch'
 alias ls='eza -a --icons=always'
 alias ll='eza -al --icons=always'
 alias lt='eza -a --tree --level=1 --icons=always'
-alias shutdown='systemctl poweroff'
+alias tree='eza --tree --icons=always'
+alias cat='bat --paging=never --style=plain'
+alias grep='rg'
 alias v='$EDITOR'
 alias vim='$EDITOR'
+alias shutdown='systemctl poweroff'
+alias reboot='systemctl reboot'
 alias wifi='nmtui'
+
+# Quick parent directory jumps
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# -----------------------------------------------------
+# Hyprland & Desktop Utilities
+# -----------------------------------------------------
 alias screenshot='~/.config/hypr/scripts/screenshot.sh'
 alias filemanager='nautilus --new-window'
 alias lock='hyprlock'
-alias clock='tty-clock'
-alias system='htop'
+alias clock='tty-clock -c -C 6'
+alias system='btop'
 alias wallpaper='waypaper'
-alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
-alias revert-gpu-opts='~/.config/hypr/scripts/revert-gpu-opts.sh'
-alias dotpush='git -C ~/dotfiles add -A && git -C ~/dotfiles commit -m "Update dotfiles ($(date +%Y-%m-%d\ %H:%M))" && git -C ~/dotfiles push'
+alias reload-hypr='hyprctl reload'
+
+# -----------------------------------------------------
+# Dotfiles Management
+# -----------------------------------------------------
+alias dotfiles='cd ~/dotfiles'
 alias dotstatus='git -C ~/dotfiles status -s'
+alias dotdiff='git -C ~/dotfiles diff'
+alias dotpush='git -C ~/dotfiles add -A && git -C ~/dotfiles commit -m "Update dotfiles ($(date +%Y-%m-%d\ %H:%M))" && git -C ~/dotfiles push'
+alias revert-gpu-opts='~/.config/hypr/scripts/revert-gpu-opts.sh'
+
+# -----------------------------------------------------
+# Git Shortcuts
+# -----------------------------------------------------
+alias gs='git status -sb'
+alias ga='git add'
+alias gaa='git add -A'
+alias gc='git commit -m'
+alias gp='git push'
+alias gpl='git pull'
+alias gst='git stash'
+alias gsp='git stash; git pull'
+alias gfo='git fetch origin'
+alias gcheck='git checkout'
+alias gcredential='git config credential.helper store'
+alias gl='git log --oneline --graph --decorate -n 15'
+
+# -----------------------------------------------------
+# Pacman & System Maintenance
+# -----------------------------------------------------
+alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
+alias update='paru -Syu'

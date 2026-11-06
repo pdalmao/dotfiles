@@ -1,9 +1,18 @@
 # -----------------------------------------------------
-# ALIASES
+# ALIASES (Fish Shell)
 # -----------------------------------------------------
 
 # -----------------------------------------------------
-# General
+# Safety Guards & Confirmations
+# -----------------------------------------------------
+# Interactive confirmations to prevent accidental data loss
+alias rm='rm -I'                  # Prompts once if removing more than 3 files or recursive (-r)
+alias cp='cp -i'                  # Prompts before overwriting existing destination files
+alias mv='mv -i'                  # Prompts before overwriting existing destination files
+alias ln='ln -i'                  # Prompts before overwriting existing link destinations
+
+# -----------------------------------------------------
+# General & Navigation
 # -----------------------------------------------------
 alias c='clear'
 alias nf='fastfetch'
@@ -12,12 +21,63 @@ alias ff='fastfetch'
 alias ls='eza -a --icons=always'
 alias ll='eza -al --icons=always'
 alias lt='eza -a --tree --level=1 --icons=always'
-alias shutdown='systemctl poweroff'
+alias tree='eza --tree --icons=always'
+alias cat='bat --paging=never --style=plain'
+alias grep='rg'
 alias v='$EDITOR'
 alias vim='$EDITOR'
-alias ts='~/.config/ml4w/scripts/arch/snapshot.sh'
+alias shutdown='systemctl poweroff'
+alias reboot='systemctl reboot'
 alias wifi='nmtui'
+
+# Quick parent directory jumps
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# -----------------------------------------------------
+# Hyprland & Desktop Utilities (Synchronised from Zsh)
+# -----------------------------------------------------
+alias screenshot='~/.config/hypr/scripts/screenshot.sh'
+alias filemanager='nautilus --new-window'
+alias lock='hyprlock'
+alias clock='tty-clock -c -C 6'
+alias system='btop'
+alias wallpaper='waypaper'
+alias reload-hypr='hyprctl reload'
+
+# -----------------------------------------------------
+# Dotfiles Management
+# -----------------------------------------------------
+alias dotfiles='cd ~/dotfiles'
+alias dotstatus='git -C ~/dotfiles status -s'
+alias dotdiff='git -C ~/dotfiles diff'
+alias dotpush='git -C ~/dotfiles add -A && git -C ~/dotfiles commit -m "Update dotfiles ($(date +%Y-%m-%d\ %H:%M))" && git -C ~/dotfiles push'
+alias revert-gpu-opts='~/.config/hypr/scripts/revert-gpu-opts.sh'
+
+# -----------------------------------------------------
+# Git Shortcuts
+# -----------------------------------------------------
+alias gs='git status -sb'
+alias ga='git add'
+alias gaa='git add -A'
+alias gc='git commit -m'
+alias gp='git push'
+alias gpl='git pull'
+alias gst='git stash'
+alias gsp='git stash; git pull'
+alias gfo='git fetch origin'
+alias gcheck='git checkout'
+alias gcredential='git config credential.helper store'
+alias gl='git log --oneline --graph --decorate -n 15'
+
+# -----------------------------------------------------
+# Pacman & System Maintenance
+# -----------------------------------------------------
+alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
+alias update='paru -Syu'
 alias cleanup='~/.config/ml4w/scripts/cleanup.sh'
+alias ts='~/.config/ml4w/scripts/arch/snapshot.sh'
 
 # -----------------------------------------------------
 # ML4W Apps
@@ -30,47 +90,5 @@ alias ml4w-sidebar='flatpak run com.ml4w.sidebar'
 alias ml4w-options='ml4w-hyprland-setup -m options'
 alias ml4w-diagnosis='~/.config/hypr/scripts/diagnosis.sh'
 alias ml4w-hyprland-diagnosis='~/.config/hypr/scripts/diagnosis.sh'
-alias ml4w-qtile-diagnosis='~/.config/ml4w/qtile/scripts/diagnosis.sh'
 alias ml4w-update='~/.config/ml4w/scripts/installupdates.sh'
-
-# -----------------------------------------------------
-# Window Managers
-# -----------------------------------------------------
-
-alias Qtile='startx'
-# Hyprland with Hyprland
-
-# -----------------------------------------------------
-# Git
-# -----------------------------------------------------
-alias gs="git status"
-alias ga="git add"
-alias gc="git commit -m"
-alias gp="git push"
-alias gpl="git pull"
-alias gst="git stash"
-alias gsp="git stash; git pull"
-alias gfo="git fetch origin"
-alias gcheck="git checkout"
-alias gcredential="git config credential.helper store"
-
-# -----------------------------------------------------
-# Scripts
-# -----------------------------------------------------
 alias ascii='~/.config/ml4w/scripts/figlet.sh'
-
-# -----------------------------------------------------
-# System
-# -----------------------------------------------------
-alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
-
-# -----------------------------------------------------
-# Qtile
-# -----------------------------------------------------
-alias res1='xrandr --output DisplayPort-0 --mode 2560x1440 --rate 120'
-alias res2='xrandr --output DisplayPort-0 --mode 1920x1080 --rate 120'
-alias setkb='setxkbmap de;echo "Keyboard set back to de."'
-
-
-
-
