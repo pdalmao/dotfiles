@@ -94,28 +94,20 @@ tooltip label {
 }
 
 #custom-headset-battery.full {
-    color: #98c379;
-}
-
-#custom-headset-battery.good {
-    color: #98c379;
+    color: #98c379; /* Green (100% - 75%) */
 }
 
 #custom-headset-battery.medium {
-    color: #e5c07b;
+    color: #e5c07b; /* Yellow (74% - 25%) */
 }
 
 #custom-headset-battery.low {
-    color: #d19a66;
-}
-
-#custom-headset-battery.critical {
-    color: #e06c75;
+    color: #e06c75; /* Red (24% - 0%) */
     font-weight: bold;
 }
 
 #custom-headset-battery.offline {
-    color: #777777;
+    color: #777777; /* Grey (Off / Standby) */
 }
 
 #pulseaudio {

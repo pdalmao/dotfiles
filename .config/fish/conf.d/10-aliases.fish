@@ -5,7 +5,6 @@
 # -----------------------------------------------------
 # Safety Guards & Confirmations
 # -----------------------------------------------------
-# Interactive confirmations to prevent accidental data loss
 alias rm='rm -I'                  # Prompts once if removing more than 3 files or recursive (-r)
 alias cp='cp -i'                  # Prompts before overwriting existing destination files
 alias mv='mv -i'                  # Prompts before overwriting existing destination files
@@ -82,8 +81,6 @@ alias gdiff='git diff'
 # -----------------------------------------------------
 alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 alias update-mirrors='sudo cachyos-rate-mirrors'
-alias orphans='pacman -Qtdq'
-alias cleanup-orphans='sudo pacman -Rns (pacman -Qtdq)'
 alias cleanup='~/.config/ml4w/scripts/cleanup.sh'
 alias ts='~/.config/ml4w/scripts/arch/snapshot.sh'
 
