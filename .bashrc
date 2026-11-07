@@ -16,3 +16,7 @@ done
 if [ -f ~/.bashrc_custom ]; then
     source ~/.bashrc_custom
 fi
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/pda/.local/bin:$PATH"

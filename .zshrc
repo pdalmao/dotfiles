@@ -16,3 +16,7 @@ done
 if [ -f ~/.zshrc_custom ]; then
     source ~/.zshrc_custom
 fi
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/pda/.local/bin:$PATH"

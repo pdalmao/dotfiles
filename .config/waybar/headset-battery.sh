@@ -13,12 +13,10 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
         exit 0
     fi
 
-    # Determine capacity tier icons & classifications:
-    # 100%: Full   ->  (4 bars - Green)
-    #  75%: High   ->  (3 bars - Green)
-    #  50%: Medium ->  (2 bars - Yellow - middle)
-    #  25%: Low    ->  (1 bar  - Red)
-    #   0%: Empty  ->  (0 bars - Red)
+    # Determine capacity tier icons & classifications (aligned with SteelSeries Power Button LEDs):
+    # Green  (100-50%): 100% ->  (4 bars), 75% ->  (3 bars), 50% ->  (2 bars)
+    # Yellow  (49-20%):  25% ->  (1 bar)
+    # Red      (19-1%):   0% ->  (0 bars while still powered on)
     if [ "$cap" -ge 90 ]; then
         tier_icon=""
         tier_class="full"
@@ -33,7 +31,7 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
         tier_class="low"
     else
         tier_icon=""
-        tier_class="low"
+        tier_class="critical"
     fi
 
     # When charging:
