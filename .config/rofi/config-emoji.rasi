@@ -1,0 +1,132 @@
+/* =============================================================================
+ * Emoji Picker Rofi Configuration - Modern Glass Aesthetic
+ * ============================================================================= */
+
+configuration {
+    modi:                       "emoji";
+    font:                       "Google Sans Code NF 11";
+    show-icons:                 false;
+    hover-select:               false;
+    scroll-method:              1;
+    me-select-entry:            "";
+    me-accept-entry:            "MousePrimary";
+}
+
+/* ---- Theme Colours ---- */
+@theme "~/.config/rofi/colors.rasi"
+
+// Main Window //
+window {
+    width:                        38em;
+    spacing:                      0px;
+    padding:                      0px;
+    margin:                       0px;
+    border:                       2px;
+    border-color:                 @primary;
+    border-radius:                16px;
+    cursor:                       "default";
+    transparency:                 "real";
+    location:                     center;
+    anchor:                       center;
+    fullscreen:                   false;
+    enabled:                      true;
+    background-color:             transparent;
+}
+
+mainbox {
+    enabled:                      true;
+    spacing:                      0em;
+    padding:                      0em;
+    orientation:                  vertical;
+    children:                     [ "inputbar", "listview" ];
+    background-color:             rgba(14, 20, 21, 0.88);
+}
+
+// Search / Input Bar //
+inputbar {
+    enabled:                      true;
+    spacing:                      0.8em;
+    padding:                      1.1em 1.3em;
+    children:                     [ "textbox-prompt-colon", "entry" ];
+    background-color:             rgba(22, 29, 29, 0.95);
+    border:                       0px 0px 1px 0px;
+    border-color:                 rgba(128, 212, 216, 0.25);
+}
+
+textbox-prompt-colon {
+    enabled:                      true;
+    expand:                       false;
+    str:                          "󰞅";
+    text-color:                   @primary;
+    background-color:             transparent;
+    vertical-align:               0.5;
+}
+
+entry {
+    enabled:                      true;
+    spacing:                      0.5em;
+    padding:                      0.1em;
+    background-color:             transparent;
+    text-color:                   @on-surface;
+    cursor:                       text;
+    placeholder:                  "Search emojis...";
+    placeholder-color:            @outline;
+    vertical-align:               0.5;
+}
+
+// Emoji List //
+listview {
+    padding:                      0.8em 1.0em;
+    spacing:                      0.4em;
+    margin:                       0em;
+    enabled:                      true;
+    columns:                      1;
+    lines:                        9;
+    cycle:                        false;
+    dynamic:                      true;
+    scrollbar:                    false;
+    layout:                       vertical;
+    reverse:                      false;
+    fixed-height:                 true;
+    fixed-columns:                true;
+    cursor:                       "default";
+    background-color:             transparent;
+    text-color:                   @on-surface;
+}
+
+// Individual Items //
+element {
+    enabled:                      true;
+    padding:                      0.75em 1.0em;
+    margin:                       0em;
+    cursor:                       pointer;
+    background-color:             transparent;
+    text-color:                   @on-surface-variant;
+    border-radius:                10px;
+    border:                       1px;
+    border-color:                 transparent;
+}
+
+element selected.normal {
+    background-color:             rgba(128, 212, 216, 0.16);
+    text-color:                   @primary-fixed;
+    border-color:                 rgba(128, 212, 216, 0.45);
+}
+
+element normal.normal {
+    background-color:             transparent;
+    text-color:                   @on-surface;
+}
+
+element alternate.normal {
+    background-color:             transparent;
+    text-color:                   @on-surface;
+}
+
+element-text {
+    vertical-align:               0.5;
+    horizontal-align:             0.0;
+    cursor:                       inherit;
+    background-color:             transparent;
+    text-color:                   inherit;
+}
