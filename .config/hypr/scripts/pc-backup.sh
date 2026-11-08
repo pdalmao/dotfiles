@@ -52,6 +52,7 @@ find /home/pda -maxdepth 3 -type l -printf '%P -> %l\n' > "${STATE_DEST}/home-sy
 # 2. Archive ~/dotfiles (preserving all Linux symlinks, permissions & git history)
 echo ":: Archiving ~/dotfiles with full POSIX permissions and symlinks..."
 tar --zstd -cf "${STATE_DEST}/dotfiles.tar.zst" -C /home/pda dotfiles 2>/dev/null || true
+cp -f /home/pda/dotfiles/.config/hypr/scripts/restore-pc.sh "${BACKUP_ROOT}/restore-pc.sh" 2>/dev/null || true
 
 # 3. Archive readable /etc system configurations
 echo ":: Archiving /etc system configuration files..."
