@@ -83,6 +83,8 @@ alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 alias update-mirrors='sudo cachyos-rate-mirrors'
 alias cleanup='~/.config/ml4w/scripts/cleanup.sh'
 alias ts='~/.config/ml4w/scripts/arch/snapshot.sh'
+alias backup-now='~/.config/hypr/scripts/pc-backup.sh'
+alias backup-status='systemctl --user status pc-backup.timer pc-backup.service'
 
 # -----------------------------------------------------
 # ML4W Apps

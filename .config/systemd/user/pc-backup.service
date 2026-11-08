@@ -1,0 +1,10 @@
+[Unit]
+Description=Automated PC Backup to NAS (/run/media/pda/HDD/pda-desktop)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/hypr/scripts/pc-backup.sh
+Nice=19
+IOSchedulingClass=idle
