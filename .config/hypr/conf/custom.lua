@@ -19,10 +19,10 @@ hl.config({
         hypr_autoscroll = {
             enabled = true,
             direct_activation = true,
-            dead_zone = 18.0,
-            sensitivity = 0.15,
-            acceleration = 1.22,
-            max_speed = 1100.0,
+            dead_zone = 18.0,     -- Radius (px) around the middle-click point before scrolling starts
+            sensitivity = 0.20,   -- Base speed multiplier (higher = faster overall, min 0.01)
+            acceleration = 1.25,  -- Ramp-up exponent as you move further away (1.0 = linear, higher = steeper ramp)
+            max_speed = 1400.0,   -- Maximum scroll speed cap (px/s)
         },
     },
 })
