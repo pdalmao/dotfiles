@@ -19,10 +19,10 @@ hl.config({
         hypr_autoscroll = {
             enabled = true,
             direct_activation = true,
-            dead_zone = 14.0,
-            sensitivity = 1.2,
-            acceleration = 1.075,
-            max_speed = 500.0,
+            dead_zone = 15.0,
+            sensitivity = 0.1,
+            acceleration = 1.45,
+            max_speed = 3000.0,
         },
     },
 })

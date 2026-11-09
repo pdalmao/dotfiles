@@ -375,7 +375,7 @@ namespace {
         config.sensitivity = makeShared<Config::Values::CFloatValue>(
             "plugin:hypr_autoscroll:sensitivity", "Autoscroll velocity multiplier",
             static_cast<float>(Autoscroll::DEFAULT_SENSITIVITY),
-            Config::Values::SFloatValueOptions{.min = 0.1F, .max = 100.0F});
+            Config::Values::SFloatValueOptions{.min = 0.01F, .max = 100.0F});
         config.acceleration = makeShared<Config::Values::CFloatValue>(
             "plugin:hypr_autoscroll:acceleration", "Exponent applied to distance outside the dead zone",
             static_cast<float>(Autoscroll::DEFAULT_ACCELERATION),
