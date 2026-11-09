@@ -5,10 +5,10 @@
 
 namespace Autoscroll {
 
-    inline constexpr double DEFAULT_DEAD_ZONE    = 15.0;
-    inline constexpr double DEFAULT_SENSITIVITY  = 0.1;
-    inline constexpr double DEFAULT_ACCELERATION = 1.45;
-    inline constexpr double DEFAULT_MAX_SPEED    = 3000.0;
+    inline constexpr double DEFAULT_DEAD_ZONE    = 20.0;
+    inline constexpr double DEFAULT_SENSITIVITY  = 0.11;
+    inline constexpr double DEFAULT_ACCELERATION = 1.18;
+    inline constexpr double DEFAULT_MAX_SPEED    = 900.0;
 
     struct ScrollCurve {
         double deadZone     = DEFAULT_DEAD_ZONE;
