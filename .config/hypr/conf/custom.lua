@@ -14,6 +14,18 @@
 -- 1. To temporarily disable: press SUPER + A or run:
 --    hyprctl plugin unload ~/.config/hypr/plugins/hypr-autoscroll.so
 -- 2. To permanently remove: remove the plugin load line from conf/autostart.lua
+hl.config({
+    plugin = {
+        hypr_autoscroll = {
+            enabled = true,
+            direct_activation = true,
+            dead_zone = 14.0,
+            sensitivity = 1.2,
+            acceleration = 1.075,
+            max_speed = 500.0,
+        },
+    },
+})
 
 -- Optional hyprscrolling plugin example:
 -- hl.plugin("hyprscrolling", function()
