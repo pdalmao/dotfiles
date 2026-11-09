@@ -17,14 +17,17 @@ namespace Autoscroll {
         double maxSpeed     = DEFAULT_MAX_SPEED;
     };
 
-    [[nodiscard]] inline double velocityForDisplacement(const double displacement, const ScrollCurve& curve) {
+    [[nodiscard]] inline double velocityForDisplacement(const double displacement, const ScrollCurve& curve,
+                                                        const double windowSpan = 1000.0) {
         const double distance = std::abs(displacement);
 
         if (distance <= curve.deadZone || curve.sensitivity <= 0.0 || curve.maxSpeed <= 0.0) {
             return 0.0;
         }
 
-        const double outsideDeadZone = distance - curve.deadZone;
+        const double clampedSpan     = std::clamp(windowSpan, 200.0, 3000.0);
+        const double scaleFactor     = 1000.0 / clampedSpan;
+        const double outsideDeadZone = (distance - curve.deadZone) * scaleFactor;
         const double speed =
             std::min(curve.maxSpeed, curve.sensitivity * std::pow(outsideDeadZone, std::max(0.0, curve.acceleration)));
 
@@ -32,11 +35,11 @@ namespace Autoscroll {
     }
 
     [[nodiscard]] inline double deltaForFrame(const double displacement, const double elapsedSeconds,
-                                              const ScrollCurve& curve) {
+                                              const ScrollCurve& curve, const double windowSpan = 1000.0) {
         if (elapsedSeconds <= 0.0)
             return 0.0;
 
-        return velocityForDisplacement(displacement, curve) * elapsedSeconds;
+        return velocityForDisplacement(displacement, curve, windowSpan) * elapsedSeconds;
     }
 
 } // namespace Autoscroll

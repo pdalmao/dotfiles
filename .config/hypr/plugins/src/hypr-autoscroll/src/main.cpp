@@ -3,6 +3,7 @@
 #include "scroll_math.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdint>
 #include <format>
@@ -16,6 +17,10 @@
 #include <hyprland/src/config/values/types/BoolValue.hpp>
 #include <hyprland/src/config/values/types/FloatValue.hpp>
 #include <hyprland/src/config/values/types/IntValue.hpp>
+#include <hyprland/src/desktop/view/View.hpp>
+#include <hyprland/src/desktop/view/WLSurface.hpp>
+#include <hyprland/src/desktop/view/window/Window.hpp>
+#include <hyprland/src/desktop/view/window/WindowMetadata.hpp>
 #include <hyprland/src/devices/IPointer.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/helpers/time/Time.hpp>
@@ -67,6 +72,7 @@ namespace {
         bool                    sentHorizontal = false;
         bool                    sentVertical   = false;
         Vector2D                anchor;
+        Vector2D                targetSize = Vector2D(1000.0, 1000.0);
         WP<CWLSurfaceResource>  target;
         Time::steady_tp         lastTick;
         SP<CEventLoopTimer>     timer;
@@ -154,8 +160,33 @@ namespace {
         if (!target)
             return false;
 
+        Vector2D targetSize(1000.0, 1000.0);
+        if (const auto wlSurface = Desktop::View::CWLSurface::fromResource(target); wlSurface) {
+            if (const auto view = wlSurface->view(); view) {
+                if (const auto win = Desktop::View::CWindow::fromView(view); win) {
+                    auto toLower = [](std::string s) {
+                        std::transform(s.begin(), s.end(), s.begin(),
+                                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+                        return s;
+                    };
+                    const auto appID        = toLower(win->metadata().appID());
+                    const auto initialAppID = toLower(win->metadata().initialAppID());
+                    if (appID.find("zen") != std::string::npos || initialAppID.find("zen") != std::string::npos) {
+                        return false;
+                    }
+                }
+                if (const auto box = view->logicalBox(); box.has_value() && box->w > 1.0 && box->h > 1.0) {
+                    targetSize = Vector2D(box->w, box->h);
+                }
+            } else if (const auto box = wlSurface->getSurfaceBoxGlobal();
+                       box.has_value() && box->w > 1.0 && box->h > 1.0) {
+                targetSize = Vector2D(box->w, box->h);
+            }
+        }
+
         state.active         = true;
         state.anchor         = pointerPosition();
+        state.targetSize     = targetSize;
         state.target         = target;
         state.lastTick       = Time::steadyNow();
         state.sentHorizontal = false;
@@ -207,9 +238,13 @@ namespace {
         const Vector2D displacement = pointerPosition() - state.anchor;
         const auto     curve        = currentCurve();
         const double   horizontalDelta =
-            config.horizontal->value() ? Autoscroll::deltaForFrame(displacement.x, elapsed, curve) : 0.0;
+            config.horizontal->value()
+                ? Autoscroll::deltaForFrame(displacement.x, elapsed, curve, state.targetSize.x)
+                : 0.0;
         const double verticalDelta =
-            config.vertical->value() ? Autoscroll::deltaForFrame(displacement.y, elapsed, curve) : 0.0;
+            config.vertical->value()
+                ? Autoscroll::deltaForFrame(displacement.y, elapsed, curve, state.targetSize.y)
+                : 0.0;
 
         const bool hadActiveStream = state.sentHorizontal || state.sentVertical;
 
