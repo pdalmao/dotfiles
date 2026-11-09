@@ -4,6 +4,17 @@
 -- Custom Overrides & Experimental Settings
 -- -----------------------------------------------------
 
+-- Middle-Click Windows-Style Autoscroll:
+-- - Direct activation: middle-clicking on any scrollable window starts scrolling
+-- - Distance from anchor controls speed, moving pointer sets direction
+-- - Click any button or move the scroll wheel to exit
+-- - Shortcut: SUPER + A toggles autoscroll mode on / off
+--
+-- Rollback instructions:
+-- 1. To temporarily disable: press SUPER + A or run:
+--    hyprctl plugin unload ~/.config/hypr/plugins/hypr-autoscroll.so
+-- 2. To permanently remove: remove the plugin load line from conf/autostart.lua
+
 -- Optional hyprscrolling plugin example:
 -- hl.plugin("hyprscrolling", function()
 --     column_width = 0.5,

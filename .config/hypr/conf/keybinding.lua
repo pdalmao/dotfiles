@@ -57,6 +57,16 @@ end, { repeating = true })
 hl.bind(mainMod .. " + CTRL + R", hl.dsp.reload_config())
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.reload_config())
 
+-- Toggle Middle-Click Autoscroll (SUPER + A)
+hl.bind(mainMod .. " + A", function()
+    if hypr_autoscroll then
+        local enabled = hypr_autoscroll.middle_mode("toggle")
+        hl.exec_cmd("notify-send 'Autoscroll' 'Middle-click autoscroll: " .. (enabled and "ON" or "OFF") .. "'")
+    else
+        hl.exec_cmd("notify-send 'Autoscroll' 'Plugin not loaded'")
+    end
+end)
+
 hl.bind(mainMod .. " + SHIFT + A", function()
     local enabled = hl.get_config("animations.enabled")
     hl.config({ animations = { enabled = not enabled } })
