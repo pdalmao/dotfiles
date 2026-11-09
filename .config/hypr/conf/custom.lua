@@ -20,7 +20,7 @@ hl.config({
             enabled = true,
             direct_activation = true,
             dead_zone = 15.0,
-            sensitivity = 0.1,
+            sensitivity = 0.11,
             acceleration = 1.45,
             max_speed = 3000.0,
         },
