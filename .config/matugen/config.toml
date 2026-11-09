@@ -52,3 +52,9 @@ output_path = '~/.cache/wal/sequences'
 [templates.ohmyposh]
 input_path = '~/.config/matugen/templates/ohmyposh-colors.json'
 output_path = '~/.config/ohmyposh/colors.json'
+
+[templates.sddm]
+input_path = '~/.config/matugen/templates/sddm-theme.conf'
+output_path = '~/.config/sddm/pixie/theme.conf'
+post_hook = 'cp -f ~/.config/sddm/pixie/theme.conf /usr/share/sddm/themes/pixie/theme.conf 2>/dev/null || true'
+

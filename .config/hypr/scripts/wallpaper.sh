@@ -121,9 +121,9 @@ THEME_PREF=$(grep -E '^gtk-application-prefer-dark-theme=' "$SETTINGS_FILE" | aw
 
 _writeLog "Execute matugen with $used_wallpaper"
 if [ "$THEME_PREF" -eq 1 ]; then
-    matugen image $used_wallpaper -m "dark"
+    matugen image $used_wallpaper -m "dark" --source-color-index 0
 else
-    matugen image $used_wallpaper -m "light"
+    matugen image $used_wallpaper -m "light" --source-color-index 0
 fi
 
 # -----------------------------------------------------
@@ -194,3 +194,15 @@ else
     magick "$tmpwallpaper" -gravity Center -extent 1:1 "$squarewallpaper"
     cp "$squarewallpaper" "$generatedversions/square-$wallpaperfilename.png"
 fi
+
+# -----------------------------------------------------
+# Sync active & blurred wallpaper to SDDM (pixie theme)
+# -----------------------------------------------------
+
+if [ -w "/usr/share/sddm/themes/pixie/assets" ]; then
+    cp -f "$blurredwallpaper" "/usr/share/sddm/themes/pixie/assets/blurred_wallpaper.png"
+    cp -f "$used_wallpaper" "/usr/share/sddm/themes/pixie/assets/background.jpg"
+    chmod 644 "/usr/share/sddm/themes/pixie/assets/blurred_wallpaper.png" "/usr/share/sddm/themes/pixie/assets/background.jpg" 2>/dev/null || true
+    _writeLog "Synced blurred wallpaper to SDDM theme"
+fi
+
