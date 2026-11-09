@@ -422,14 +422,9 @@ namespace {
                 }
 
                 if (state.active) {
-                    if (event.button == activationButton && event.state == WL_POINTER_BUTTON_STATE_PRESSED) {
+                    if (event.state == WL_POINTER_BUTTON_STATE_PRESSED) {
                         state.swallowedButton = event.button;
                         info.cancelled        = true;
-                        deactivate(false);
-                        return;
-                    }
-
-                    if (event.state == WL_POINTER_BUTTON_STATE_PRESSED) {
                         deactivate(true);
                     }
                     return;
