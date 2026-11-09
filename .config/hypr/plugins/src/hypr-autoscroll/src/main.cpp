@@ -510,8 +510,6 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
     state.hyprctlCommand = HyprlandAPI::registerHyprCtlCommand(
         pluginHandle, IPC::Socket1::SCommand{.name = "hypr-autoscroll", .match = IPC::Socket1::COMMAND_MATCH_PREFIX, .handler = hyprctlAutoscroll});
-    if (!state.hyprctlCommand)
-        throw std::runtime_error("hypr-autoscroll: failed to register hyprctl command");
 
     if (Config::mgr()->type() == Config::CONFIG_LUA &&
         !HyprlandAPI::addLuaFunction(pluginHandle, "hypr_autoscroll", "toggle", luaToggle)) {
