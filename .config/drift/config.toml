@@ -18,32 +18,32 @@ oled_shift       = false  # shift scene content by 1 cell every 10s to reduce OL
 exit_on_mouse    = false  # quit on mouse click; also captures the mouse, disabling terminal text selection
 
 [scene.constellation]
-star_count      = 80
-connect_radius  = 0.18  # connection threshold as a fraction of screen diagonal (0.0–1.0)
+star_count      = 160
+connect_radius  = 0.22  # connection threshold as a fraction of screen diagonal (0.0–1.0)
 twinkle         = true  # animate star brightness; false = steady glow
-max_connections = 4     # max lines drawn from each star
+max_connections = 5     # max lines drawn from each star
 
 [scene.rain]
 charset = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ0123456789"
-density = 0.4
+density = 0.65
 speed   = 1.0
 
 [scene.particles]
-count    = 120
+count    = 240
 gravity  = 0.0   # downward acceleration in cells/s²; negative pulls upward
 friction = 0.98  # velocity damping per frame (0.0 = instant stop, 1.0 = no damping)
 
 [scene.waveform]
 layers    = 3    # number of overlapping sine waves (1–3)
-amplitude = 0.70
+amplitude = 0.85
 speed     = 1.0
 
 [scene.orrery]
 bodies      = 8    # number of planets (4–8)
-trail_decay = 2.4  # seconds for orbit trails to fade; lower = shorter trails
+trail_decay = 3.0  # seconds for orbit trails to fade; lower = shorter trails
 
 [scene.pipes]
-heads         = 6
+heads         = 10
 turn_chance   = 0.15  # probability of turning per step (0.0–1.0)
 speed         = 1.0
 reset_seconds = 45.0  # seconds before screen clears and restarts
@@ -54,7 +54,7 @@ fade_seconds  = 2.0   # seconds the fade-out takes
 speed         = 1.0   # build speed multiplier
 
 [scene.life]
-density       = 0.35  # initial fill probability (0.0–1.0)
+density       = 0.45  # initial fill probability (0.0–1.0)
 speed         = 1.0   # step rate multiplier
 reset_seconds = 30.0  # seconds before forced reset
 
@@ -62,7 +62,7 @@ reset_seconds = 30.0  # seconds before forced reset
 show_date = true  # show date below the time
 
 [scene.starfield]
-count = 200   # number of stars
+count = 450   # number of stars
 speed = 1.0   # warp speed multiplier
 
 [scene.dvd]
@@ -70,7 +70,7 @@ speed = 1.0     # movement speed multiplier
 label = "drift" # text displayed inside the bouncing logo
 
 [scene.boids]
-count = 60    # number of boids
+count = 140    # number of boids
 speed = 1.0   # movement speed multiplier
 
 [scene.plasma]

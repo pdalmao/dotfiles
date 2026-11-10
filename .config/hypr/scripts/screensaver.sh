@@ -108,10 +108,12 @@ start_screensaver() {
     local scene2="${scenes[RANDOM % ${#scenes[@]}]}"
 
     # Launch fullscreen Alacritty running drift for each monitor
+    # font.size is scaled up so scenes richly fill both monitors (3440x1440 ultrawide and 1440x2560 vertical)
     alacritty --class drift-screensaver-dp1,drift-screensaver-dp1 \
         -o 'window.startup_mode="Fullscreen"' \
         -o 'window.padding.x=0' \
         -o 'window.padding.y=0' \
+        -o 'font.size=15.0' \
         -o 'cursor.style.shape="Block"' \
         -o 'cursor.style.blinking="Never"' \
         -e drift -s "$scene1" --duration 0 --exit-on-mouse &
@@ -121,6 +123,7 @@ start_screensaver() {
         -o 'window.startup_mode="Fullscreen"' \
         -o 'window.padding.x=0' \
         -o 'window.padding.y=0' \
+        -o 'font.size=14.0' \
         -o 'cursor.style.shape="Block"' \
         -o 'cursor.style.blinking="Never"' \
         -e drift -s "$scene2" --duration 0 --exit-on-mouse &
