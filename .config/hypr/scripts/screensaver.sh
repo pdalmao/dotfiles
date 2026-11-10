@@ -7,6 +7,8 @@
 # - Tracks idle phase so dismissing returns to desktop (<10m) or lockscreen (>=10m)
 # =============================================================================
 
+export PATH="$HOME/.local/bin:$PATH"
+
 STATE_DIR="/tmp/drift-screensaver"
 PID_FILE="${STATE_DIR}/pids"
 LOCK_MARK="${STATE_DIR}/locked"
