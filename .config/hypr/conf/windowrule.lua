@@ -307,3 +307,22 @@ hl.window_rule({
     },
     workspace = 2,
 })
+
+-- Drift screensaver dual-monitor rules
+hl.window_rule({
+    name = "drift_screensaver_dp1",
+    match = { class = "^(drift-screensaver-dp1)$" },
+    monitor = "DP-1",
+    no_anim = true,
+    border_size = 0,
+    rounding = 0,
+})
+
+hl.window_rule({
+    name = "drift_screensaver_dp2",
+    match = { class = "^(drift-screensaver-dp2)$" },
+    monitor = "DP-2",
+    no_anim = true,
+    border_size = 0,
+    rounding = 0,
+})
