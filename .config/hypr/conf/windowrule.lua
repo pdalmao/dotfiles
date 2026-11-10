@@ -268,27 +268,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name  = "interactable_steam_toasts",
+    name  = "no_focus_steam_toasts",
     match = {
         class = "^(steam)$",
-        title = "^(notificationtoasts_.*)$",
+        title = "^(notificationtoasts_.*_desktop)$",
     },
-    float = true,
-    no_initial_focus = true,
-    suppress_event = "activate activatefocus",
-    monitor = "DP-1",
-})
-
-hl.window_rule({
-    name  = "interactable_steam_toasts_initial",
-    match = {
-        class = "^(steam)$",
-        initial_title = "^(notificationtoasts_.*)$",
-    },
-    float = true,
-    no_initial_focus = true,
-    suppress_event = "activate activatefocus",
-    monitor = "DP-1",
+    no_focus = true,
+    monitor = "DP-1 silent",
 })
 
 -- Workspace 2 apps
