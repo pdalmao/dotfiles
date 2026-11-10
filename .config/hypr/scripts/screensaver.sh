@@ -123,7 +123,7 @@ start_screensaver() {
         -o 'window.startup_mode="Fullscreen"' \
         -o 'window.padding.x=0' \
         -o 'window.padding.y=0' \
-        -o 'font.size=14.0' \
+        -o 'font.size=24.0' \
         -o 'cursor.style.shape="Block"' \
         -o 'cursor.style.blinking="Never"' \
         -e drift -s "$scene2" --duration 0 --exit-on-mouse &
