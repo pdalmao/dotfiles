@@ -222,10 +222,10 @@ hl.window_rule({
     match = {
         class = "^(steam_app_.*)$",
     },
-    workspace = "3 silent",
+    workspace = 3,
     monitor = "DP-1",
+    fullscreen = true,
     render_unfocused = true,
-    suppress_event = "activate activatefocus",
 })
 
 hl.window_rule({
@@ -233,10 +233,10 @@ hl.window_rule({
     match = {
         initial_class = "^(steam_app_.*|gamescope)$",
     },
-    workspace = "3 silent",
+    workspace = 3,
     monitor = "DP-1",
+    fullscreen = true,
     render_unfocused = true,
-    suppress_event = "activate activatefocus",
 })
 
 hl.window_rule({
@@ -244,10 +244,10 @@ hl.window_rule({
     match = {
         class = "^(gamescope)$",
     },
-    workspace = "3 silent",
+    workspace = 3,
     monitor = "DP-1",
+    fullscreen = true,
     render_unfocused = true,
-    suppress_event = "activate activatefocus",
 })
 
 hl.window_rule({
