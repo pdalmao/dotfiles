@@ -134,19 +134,59 @@ start_screensaver() {
     echo "$pid1" > "$PID_FILE"
     echo "$pid2" >> "$PID_FILE"
 
-    # Start mouse-movement watcher in background to dismiss immediately on mouse movement
+    # Background supervisor:
+    # 1. Settle delay to let windows map without false cursor triggers
+    # 2. Monitors for keyboard activity (drift exit) or deliberate mouse movement (>15px)
+    # 3. Manages 10m lock mark and 11m screen power-off
     (
-        sleep 1.0
+        local start_time=$(date +%s)
+        sleep 1.5
+
         local start_pos
         start_pos=$(hyprctl cursorpos 2>/dev/null || echo "0, 0")
+        local start_x=$(echo "$start_pos" | cut -d',' -f1 | tr -d ' ')
+        local start_y=$(echo "$start_pos" | cut -d',' -f2 | tr -d ' ')
+
         while [[ -s "$PID_FILE" ]]; do
-            sleep 0.25
-            local cur_pos
-            cur_pos=$(hyprctl cursorpos 2>/dev/null || echo "0, 0")
-            if [[ "$cur_pos" != "$start_pos" && -n "$cur_pos" && "$start_pos" != "0, 0" ]]; then
+            # Detect keypress or click exit from either terminal
+            if ! kill -0 "$pid1" 2>/dev/null || ! kill -0 "$pid2" 2>/dev/null; then
                 "$0" on-activity
                 break
             fi
+
+            # Detect mouse movement beyond optical jitter threshold (15 pixels)
+            local cur_pos
+            cur_pos=$(hyprctl cursorpos 2>/dev/null || echo "0, 0")
+            local cur_x=$(echo "$cur_pos" | cut -d',' -f1 | tr -d ' ')
+            local cur_y=$(echo "$cur_pos" | cut -d',' -f2 | tr -d ' ')
+
+            if [[ -n "$cur_x" && -n "$cur_y" && -n "$start_x" && -n "$start_y" ]]; then
+                local dx=$(( cur_x - start_x ))
+                local dy=$(( cur_y - start_y ))
+                if (( dx*dx + dy*dy > 225 )); then
+                    "$0" on-activity
+                    break
+                fi
+            fi
+
+            # Elapsed time phases:
+            local now=$(date +%s)
+            local elapsed=$(( now - start_time ))
+
+            # 300s (5m of screensaver = 10m total idle) -> enter locked state
+            if (( elapsed >= 300 )) && [[ ! -f "$LOCK_MARK" ]]; then
+                touch "$LOCK_MARK"
+            fi
+
+            # 360s (6m of screensaver = 11m total idle) -> power down displays and lock
+            if (( elapsed >= 360 )); then
+                "$0" stop
+                loginctl lock-session
+                hyprctl dispatch 'hl.dsp.dpms("off")'
+                break
+            fi
+
+            sleep 0.25
         done
     ) &
 }
