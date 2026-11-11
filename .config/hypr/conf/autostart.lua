@@ -24,7 +24,4 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("discord")
     hl.exec_cmd("sleep 5 && SDL_DBUS_SCREEN_SAVER_INHIBIT=0 DBUS_FATAL_WARNINGS=0 steam --password-store=basic")
     hl.exec_cmd("sleep 30 && rm -rf /home/pda/.config/obs-studio/.sentinel && obs --startreplaybuffer --minimize-to-tray")
-
-    -- Plugins
-    hl.exec_cmd("hyprctl plugin load ~/.config/hypr/plugins/hypr-autoscroll.so")
 end)
