@@ -44,21 +44,15 @@ hl.window_rule({
     tile = true,
 })
 
--- Bitwarden instant tiling
+-- Browser extension popups (e.g. Bitwarden in Zen Browser / Firefox)
 hl.window_rule({
-    name  = "tile_bitwarden",
+    name  = "browser_extension_popups",
     match = {
-        class = "^([Bb]itwarden)$",
+        class = "^(zen.*|firefox.*)$",
+        title = "^(Extension:.*|.*Bitwarden.*)$",
     },
-    tile = true,
-})
-
-hl.window_rule({
-    name  = "tile_bitwarden_initial",
-    match = {
-        initial_class = "^([Bb]itwarden)$",
-    },
-    tile = true,
+    float = true,
+    no_anim = true,
 })
 
 -- Floating utility windows
