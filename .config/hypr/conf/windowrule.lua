@@ -104,6 +104,16 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name  = "float_bitwarden",
+    match = {
+        class = "^(Bitwarden)$",
+    },
+    float = true,
+    size = { 1000, 700 },
+    center = true,
+})
+
+hl.window_rule({
     name  = "float_nwg_look",
     match = {
         class = "nwg-look",
