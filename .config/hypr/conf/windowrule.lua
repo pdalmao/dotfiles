@@ -49,10 +49,30 @@ hl.window_rule({
     name  = "browser_extension_popups",
     match = {
         class = "^(zen.*|firefox.*)$",
-        title = "^(Extension:.*|.*Bitwarden.*)$",
+        title = "^(Extension:.*)$",
     },
     float = true,
     no_anim = true,
+})
+
+hl.window_rule({
+    name  = "bitwarden_extension_popups",
+    match = {
+        class = "^(zen.*|firefox.*)$",
+        title = ".*Bitwarden Password Manager.*",
+    },
+    float = true,
+    no_anim = true,
+})
+
+-- Bitwarden desktop application floating
+hl.window_rule({
+    name  = "float_bitwarden_app",
+    match = {
+        class = "^([Bb]itwarden)$",
+    },
+    float = true,
+    size = { 1000, 700 },
 })
 
 -- Floating utility windows
