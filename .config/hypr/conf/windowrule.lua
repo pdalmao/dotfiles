@@ -44,6 +44,23 @@ hl.window_rule({
     tile = true,
 })
 
+-- Bitwarden instant tiling
+hl.window_rule({
+    name  = "tile_bitwarden",
+    match = {
+        class = "^([Bb]itwarden)$",
+    },
+    tile = true,
+})
+
+hl.window_rule({
+    name  = "tile_bitwarden_initial",
+    match = {
+        initial_class = "^([Bb]itwarden)$",
+    },
+    tile = true,
+})
+
 -- Floating utility windows
 hl.window_rule({
     name  = "float_pavucontrol",
@@ -100,16 +117,6 @@ hl.window_rule({
     },
     float = true,
     size = { 700, 600 },
-    center = true,
-})
-
-hl.window_rule({
-    name  = "float_bitwarden",
-    match = {
-        class = "^(Bitwarden)$",
-    },
-    float = true,
-    size = { 1000, 700 },
     center = true,
 })
 
