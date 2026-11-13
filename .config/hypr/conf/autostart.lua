@@ -13,6 +13,7 @@ hl.on("hyprland.start", function()
     -- Core desktop services
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper-restore.sh")
+    hl.exec_cmd("~/.config/waybar/launch.sh")
     hl.exec_cmd("mako")
     hl.exec_cmd("~/.config/hypr/scripts/gtk.sh")
     hl.exec_cmd("hypridle")
