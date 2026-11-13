@@ -11,6 +11,8 @@ hl.config({
         initial_workspace_tracking   = 1,
         animate_mouse_windowdragging = true,
         middle_click_paste           = false,
+        mouse_move_enables_dpms      = true,
+        key_press_enables_dpms       = true,
     },
     xwayland = {
         force_zero_scaling   = true,

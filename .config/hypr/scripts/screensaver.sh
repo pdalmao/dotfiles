@@ -178,14 +178,6 @@ start_screensaver() {
                 touch "$LOCK_MARK"
             fi
 
-            # 360s (6m of screensaver = 11m total idle) -> power down displays and lock
-            if (( elapsed >= 360 )); then
-                "$0" stop
-                loginctl lock-session
-                hyprctl dispatch 'hl.dsp.dpms("off")'
-                break
-            fi
-
             sleep 0.25
         done
     ) &
