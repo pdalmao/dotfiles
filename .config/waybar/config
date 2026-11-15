@@ -18,7 +18,6 @@
       "mpris",
       "custom/chatmix",
       "custom/headset-battery",
-      "pulseaudio",
       "clock",
       "tray"
     ],
@@ -90,39 +89,17 @@
       ]
     },
     "custom/chatmix": {
-      "exec": "$HOME/.config/waybar/chatmix.sh",
+      "exec": "$HOME/.config/waybar/chatmix.sh --watch",
       "return-type": "json",
-      "interval": 1,
-      "signal": 8,
       "on-scroll-up": "$HOME/.config/waybar/chatmix.sh game",
       "on-scroll-down": "$HOME/.config/waybar/chatmix.sh chat",
-      "on-click": "$HOME/.config/waybar/chatmix.sh reset"
+      "on-click": "$HOME/.config/waybar/chatmix.sh reset",
+      "on-click-right": "pavucontrol"
     },
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
       "interval": 2
-    },
-    "pulseaudio": {
-      "format": "{volume}% {icon}",
-      "format-bluetooth": "{volume}% {icon}\uf294",
-      "format-bluetooth-muted": "\uf6a9 {icon}\uf294",
-      "format-muted": "\uf6a9",
-      "format-icons": {
-        "headphone": "\uf025",
-        "hands-free": "\uf590",
-        "headset": "\uf590",
-        "phone": "\uf095",
-        "portable": "\uf095",
-        "car": "\uf1b9",
-        "default": [
-          "\uf026",
-          "\uf027",
-          "\uf028"
-        ]
-      },
-      "on-click": "pavucontrol",
-      "tooltip": false
     },
     "clock": {
       "format": "<span color=\"#ffffff\">{:%H:%M   %d/%m/%Y}</span>",
@@ -174,7 +151,6 @@
     "modules-right": [
       "custom/chatmix",
       "custom/headset-battery",
-      "pulseaudio",
       "clock"
     ],
     "hyprland/workspaces": {
@@ -183,27 +159,6 @@
     },
     "hyprland/window": {
       "tooltip": true
-    },
-    "pulseaudio": {
-      "format": "{volume}% {icon}",
-      "format-bluetooth": "{volume}% {icon}\uf294",
-      "format-bluetooth-muted": "\uf6a9 {icon}\uf294",
-      "format-muted": "\uf6a9",
-      "format-icons": {
-        "headphone": "\uf025",
-        "hands-free": "\uf590",
-        "headset": "\uf590",
-        "phone": "\uf095",
-        "portable": "\uf095",
-        "car": "\uf1b9",
-        "default": [
-          "\uf026",
-          "\uf027",
-          "\uf028"
-        ]
-      },
-      "on-click": "pavucontrol",
-      "tooltip": false
     },
     "clock": {
       "format": "<span color=\"#ffffff\">{:%H:%M}</span>",
@@ -266,13 +221,12 @@
       "interval": 2
     },
     "custom/chatmix": {
-      "exec": "$HOME/.config/waybar/chatmix.sh",
+      "exec": "$HOME/.config/waybar/chatmix.sh --watch",
       "return-type": "json",
-      "interval": 1,
-      "signal": 8,
       "on-scroll-up": "$HOME/.config/waybar/chatmix.sh game",
       "on-scroll-down": "$HOME/.config/waybar/chatmix.sh chat",
-      "on-click": "$HOME/.config/waybar/chatmix.sh reset"
+      "on-click": "$HOME/.config/waybar/chatmix.sh reset",
+      "on-click-right": "pavucontrol"
     },
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
