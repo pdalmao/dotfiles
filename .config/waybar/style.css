@@ -90,11 +90,11 @@ tooltip label {
 }
 
 #custom-chatmix.balanced {
-    color: #e5c07b;
+    color: #ffffff;
 }
 
 #custom-chatmix.game-focus {
-    color: #56b6c2;
+    color: #e5c07b;
 }
 
 #custom-chatmix.chat-focus {
@@ -106,7 +106,6 @@ tooltip label {
 }
 
 #custom-headset-battery {
-    min-width: 48px;
     padding: 0 10px;
     color: #98c379;
 }

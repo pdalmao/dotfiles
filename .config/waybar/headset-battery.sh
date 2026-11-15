@@ -35,13 +35,11 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
     fi
 
     # When charging:
-    # - Displays progressive battery tier icon (filling up from 1 to 4 bars) + lightning bolt
+    # - Replaces the battery icon with a lightning bolt (no extra spacing)
     # - Turns green ("charging-full") when it reaches 100% so you know when to unplug
     # - Dispatches a desktop notification once upon hitting full charge
-    # When discharging:
-    # - Retains an empty space where the lightning bolt goes so bar elements don't shift
     if [ "$status" = "Charging" ] || [ "$status" = "Full" ]; then
-        text=" ${tier_icon} "
+        text=" "
         if [ "$status" = "Full" ] || [ "$cap" -ge 90 ]; then
             class="charging-full"
             tooltip="SteelSeries Arctis Nova 7: Fully Charged (${cap}%) - Ready to unplug!"
@@ -57,7 +55,7 @@ for bat in /sys/class/power_supply/steelseries_headset_battery_*; do
             rm -f "$NOTIFY_FLAG" 2>/dev/null
         fi
     else
-        text=" ${tier_icon} "$'\u00a0'
+        text=" ${tier_icon}"
         class="${tier_class}"
         tooltip="SteelSeries Arctis Nova 7: ${cap}% (${status})"
         rm -f "$NOTIFY_FLAG" 2>/dev/null
