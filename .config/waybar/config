@@ -99,7 +99,8 @@
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
-      "interval": 2
+      "interval": 2,
+      "signal": 9
     },
     "clock": {
       "format": "<span color=\"#ffffff\">{:%H:%M   %d/%m/%Y}</span>",
@@ -231,7 +232,8 @@
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
-      "interval": 5,
+      "interval": 2,
+      "signal": 9,
       "format": "{}"
     }
   }

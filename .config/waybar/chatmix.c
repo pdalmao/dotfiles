@@ -1,33 +1,73 @@
 /*
  * Native libpulse Waybar watcher for Game / Chat ChatMix sink volumes.
- * Emits one JSON line per volume change with zero subprocess overhead.
+ * Emits one JSON line per volume or headset power state change with zero subprocess overhead.
  */
+#include <glob.h>
 #include <math.h>
 #include <pulse/pulseaudio.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 static int game_vol = -1;
 static int chat_vol = -1;
+static int headset_online = -1;
 static int last_game = -2;
 static int last_chat = -2;
+static int last_online = -2;
 static uint32_t game_idx = PA_INVALID_INDEX;
 static uint32_t chat_idx = PA_INVALID_INDEX;
 static int pending_queries = 0;
 
+static int check_headset_online(void) {
+    glob_t g;
+    int online = 0;
+    if (glob("/sys/class/power_supply/steelseries_headset_battery_*/status", 0, NULL, &g) == 0) {
+        for (size_t i = 0; i < g.gl_pathc; i++) {
+            FILE *f = fopen(g.gl_pathv[i], "r");
+            if (f) {
+                char buf[64] = {0};
+                if (fgets(buf, sizeof(buf), f)) {
+                    buf[strcspn(buf, "\r\n")] = '\0';
+                    if (buf[0] != '\0' && strcmp(buf, "Unknown") != 0)
+                        online = 1;
+                }
+                fclose(f);
+            }
+            if (online)
+                break;
+        }
+        globfree(&g);
+    }
+    return online;
+}
+
+static void signal_headset_battery(void) {
+    FILE *p = popen("pkill -RTMIN+9 waybar 2>/dev/null", "r");
+    if (p)
+        pclose(p);
+}
+
 static void emit_if_changed(void) {
-    if (game_vol == last_game && chat_vol == last_chat)
+    if (game_vol == last_game && chat_vol == last_chat && headset_online == last_online)
         return;
+
+    int online_changed = (last_online != -2 && headset_online != last_online);
     last_game = game_vol;
     last_chat = chat_vol;
+    last_online = headset_online;
 
-    if (game_vol < 0 || chat_vol < 0) {
-        printf("{\"text\": \" -- | -- \", "
-               "\"tooltip\": \"ChatMix: Game/Chat sinks inactive\\n"
-               "Left-click: enable via linuxmix • Right-click: pavucontrol\", "
-               "\"class\": \"offline\"}\n");
+    if (online_changed)
+        signal_headset_battery();
+
+    if (!headset_online || game_vol < 0 || chat_vol < 0) {
+        const char *reason = !headset_online
+            ? "ChatMix: Headset off / standby"
+            : "ChatMix: Game/Chat sinks inactive\\nLeft-click: enable via linuxmix • Right-click: pavucontrol";
+        printf("{\"text\": \" -- | -- \", \"tooltip\": \"%s\", \"class\": \"offline\"}\n", reason);
     } else {
         const char *cls = "balanced";
         if (game_vol > chat_vol)
@@ -121,10 +161,23 @@ static void subscribe_cb(pa_context *c, pa_subscription_event_type_t t, uint32_t
     }
 }
 
+static void timer_cb(pa_mainloop_api *api, pa_time_event *e, const struct timeval *tv, void *userdata) {
+    (void)tv;
+    (void)userdata;
+    headset_online = check_headset_online();
+    emit_if_changed();
+
+    struct timeval next;
+    pa_gettimeofday(&next);
+    pa_timeval_add(&next, 1000000); /* 1s */
+    api->time_restart(e, &next);
+}
+
 static void state_cb(pa_context *c, void *userdata) {
     pa_mainloop *ml = (pa_mainloop *)userdata;
     switch (pa_context_get_state(c)) {
         case PA_CONTEXT_READY:
+            headset_online = check_headset_online();
             pa_context_set_subscribe_callback(c, subscribe_cb, NULL);
             pa_operation_unref(pa_context_subscribe(c, PA_SUBSCRIPTION_MASK_SINK, NULL, NULL));
             query_sink(c, "Game");
@@ -143,8 +196,10 @@ int main(void) {
     for (;;) {
         game_vol = -1;
         chat_vol = -1;
+        headset_online = check_headset_online();
         last_game = -2;
         last_chat = -2;
+        last_online = -2;
         game_idx = PA_INVALID_INDEX;
         chat_idx = PA_INVALID_INDEX;
         pending_queries = 0;
@@ -153,12 +208,19 @@ int main(void) {
         pa_mainloop_api *api = pa_mainloop_get_api(ml);
         pa_context *ctx = pa_context_new(api, "waybar-chatmix");
 
+        struct timeval next;
+        pa_gettimeofday(&next);
+        pa_timeval_add(&next, 1000000);
+        pa_time_event *te = api->time_new(api, &next, timer_cb, NULL);
+
         pa_context_set_state_callback(ctx, state_cb, ml);
         if (pa_context_connect(ctx, NULL, PA_CONTEXT_NOFLAGS, NULL) >= 0) {
             int ret = 0;
             pa_mainloop_run(ml, &ret);
         }
 
+        if (te)
+            api->time_free(te);
         pa_context_unref(ctx);
         pa_mainloop_free(ml);
         sleep(1);
