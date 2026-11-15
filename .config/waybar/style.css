@@ -94,11 +94,11 @@ tooltip label {
 }
 
 #custom-chatmix.game-focus {
-    color: #61afef;
+    color: #56b6c2;
 }
 
 #custom-chatmix.chat-focus {
-    color: #c678dd;
+    color: #61afef;
 }
 
 #custom-chatmix.offline {
@@ -108,7 +108,7 @@ tooltip label {
 #custom-headset-battery {
     min-width: 48px;
     padding: 0 10px;
-    color: #2ee656;
+    color: #98c379;
 }
 
 #custom-headset-battery.charging {
@@ -116,14 +116,14 @@ tooltip label {
 }
 
 #custom-headset-battery.charging-full {
-    color: #2ee656; /* Vivid green when charging reaches 100% (Ready to unplug) */
+    color: #98c379; /* One Dark green when charging reaches 100% (Ready to unplug) */
     font-weight: bold;
 }
 
 #custom-headset-battery.full,
 #custom-headset-battery.high,
 #custom-headset-battery.medium {
-    color: #2ee656; /* Vivid green (100% - 50%: matches power button LED) */
+    color: #98c379; /* One Dark green (100% - 50%) */
 }
 
 #custom-headset-battery.low {
