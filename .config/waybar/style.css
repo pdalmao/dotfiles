@@ -84,6 +84,27 @@ tooltip label {
     color: #c678dd;
 }
 
+#custom-chatmix {
+    padding: 0 10px;
+    color: #abb2bf;
+}
+
+#custom-chatmix.balanced {
+    color: #e5c07b;
+}
+
+#custom-chatmix.game-focus {
+    color: #61afef;
+}
+
+#custom-chatmix.chat-focus {
+    color: #c678dd;
+}
+
+#custom-chatmix.offline {
+    color: #777777;
+}
+
 #custom-headset-battery {
     min-width: 48px;
     padding: 0 10px;
