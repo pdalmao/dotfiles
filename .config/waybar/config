@@ -89,7 +89,7 @@
       ]
     },
     "custom/chatmix": {
-      "exec": "$HOME/.config/waybar/chatmix.sh --watch",
+      "exec": "$HOME/.config/waybar/chatmix",
       "return-type": "json",
       "on-scroll-up": "$HOME/.config/waybar/chatmix.sh game",
       "on-scroll-down": "$HOME/.config/waybar/chatmix.sh chat",
@@ -221,7 +221,7 @@
       "interval": 2
     },
     "custom/chatmix": {
-      "exec": "$HOME/.config/waybar/chatmix.sh --watch",
+      "exec": "$HOME/.config/waybar/chatmix",
       "return-type": "json",
       "on-scroll-up": "$HOME/.config/waybar/chatmix.sh game",
       "on-scroll-down": "$HOME/.config/waybar/chatmix.sh chat",
