@@ -96,6 +96,7 @@ EXCLUDE_ARGS=(
     --exclude='.var/'
     --exclude='.cargo/registry/'
     --exclude='.cargo/git/'
+    --exclude='go/pkg/mod/'
     --exclude='.bun/install/cache/'
     --exclude='.npm/'
     --exclude='.gemini/antigravity-cli/brain/'
@@ -121,6 +122,7 @@ EXCLUDE_ARGS=(
 
 rsync -rtv \
     --no-links \
+    --chmod=Du+rwx \
     --modify-window=2 \
     --delete \
     --backup \
