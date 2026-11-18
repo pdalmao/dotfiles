@@ -79,23 +79,6 @@ alias gdiff='git diff'
 # -----------------------------------------------------
 # System Maintenance & Package Management
 # -----------------------------------------------------
-alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 alias update-mirrors='sudo cachyos-rate-mirrors'
-alias cleanup='~/.config/ml4w/scripts/cleanup.sh'
-alias ts='~/.config/ml4w/scripts/arch/snapshot.sh'
 alias backup-now='~/.config/hypr/scripts/pc-backup.sh'
 alias backup-status='systemctl --user status pc-backup.timer pc-backup.service'
-
-# -----------------------------------------------------
-# ML4W Apps
-# -----------------------------------------------------
-alias ml4w='flatpak run com.ml4w.welcome'
-alias ml4w-settings='flatpak run com.ml4w.settings'
-alias ml4w-calendar='flatpak run com.ml4w.calendar'
-alias ml4w-hyprland='flatpak run com.ml4w.hyprlandsettings'
-alias ml4w-sidebar='flatpak run com.ml4w.sidebar'
-alias ml4w-options='ml4w-hyprland-setup -m options'
-alias ml4w-diagnosis='~/.config/hypr/scripts/diagnosis.sh'
-alias ml4w-hyprland-diagnosis='~/.config/hypr/scripts/diagnosis.sh'
-alias ml4w-update='~/.config/ml4w/scripts/installupdates.sh'
-alias ascii='~/.config/ml4w/scripts/figlet.sh'

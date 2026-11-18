@@ -79,7 +79,6 @@ alias gdiff='git diff'
 # -----------------------------------------------------
 # System Maintenance & Package Management
 # -----------------------------------------------------
-alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 alias update-mirrors='sudo cachyos-rate-mirrors'
 
 # Comprehensive update command
@@ -178,7 +177,6 @@ myaliases() {
     echo "  update             - Multi-repo update (Paru + Arch + AUR + Flatpak)"
     echo "  autoremove         - Search & purge orphan packages from repos & AUR"
     echo "  update-mirrors     - Rate and optimise download mirrors (cachyos-rate-mirrors)"
-    echo "  update-grub        - Regenerate GRUB bootloader configuration"
     echo "  please             - Re-run previous command with sudo privileges"
     echo -e "\n\033[1;33m[Modern CLI Replacements]\033[0m"
     echo "  ls / ll / lt       - eza with icons (list, detail, tree)"

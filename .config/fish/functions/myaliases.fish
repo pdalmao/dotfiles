@@ -13,7 +13,6 @@ function myaliases --description "Display a formatted list of all available alia
     echo "  update             - Multi-repo update (Paru + Arch + AUR + Flatpak)"
     echo "  autoremove         - Search & purge orphan packages from repos & AUR"
     echo "  update-mirrors     - Rate and optimise download mirrors (cachyos-rate-mirrors)"
-    echo "  update-grub        - Regenerate GRUB bootloader configuration"
     echo "  please             - Re-run previous command with sudo privileges"
     echo "  backup-now         - Run PC backup to /run/media/pda/HDD/pda-desktop"
     echo "  backup-status      - Check automated daily backup timer & last run status"
