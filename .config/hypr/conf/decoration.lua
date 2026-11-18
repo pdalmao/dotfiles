@@ -39,6 +39,8 @@ hl.layer_rule({
         namespace = "rofi",
     },
     blur = true,
+    ignore_alpha = 0.5,
+    no_anim = true,
 })
 
 hl.layer_rule({
