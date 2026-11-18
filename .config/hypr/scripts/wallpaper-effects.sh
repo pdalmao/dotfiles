@@ -6,10 +6,10 @@
 #    \_/\_/  |_|     |_____|_| |_|  \___|\___|\__|___/
 #
 
-ml4w_cache_folder="$HOME/.cache/ml4w/hyprland-dotfiles"
+cache_folder="$HOME/.cache/hyprland-dotfiles"
 
 # Get current wallpaper
-cache_file="$ml4w_cache_folder/current_wallpaper"
+cache_file="$cache_folder/current_wallpaper"
 
 if [ $1 == "reload" ]; then
     # Releod wallpaper with current effect
@@ -21,7 +21,7 @@ else
     # Open rofi
     choice=$(echo -e "$options" | rofi -dmenu -replace -config ~/.config/rofi/config-themes.rasi -i -no-show-icons -l 5 -width 30 -p "Hyprshade")
     if [ ! -z $choice ]; then
-        echo "$choice" >"$ml4w_cache_folder/wallpaper-effect"
+        echo "$choice" >"$cache_folder/wallpaper-effect"
         notify-send "Changing Wallpaper Effect to " "$choice"
         waypaper --wallpaper $(cat $cache_file)
     fi

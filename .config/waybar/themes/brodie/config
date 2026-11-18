@@ -33,7 +33,6 @@
     // "timezone": "America/New_York",
     //"tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
     "format": "<span color='#ffffff'>{:%H:%M   %d/%m/%Y}</span>",
-    //"on-click": "hyprctl dispatch exec flatpak run com.ml4w.calendar",
     "spacing": 10
   },
   "pulseaudio": {

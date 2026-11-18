@@ -15,10 +15,10 @@ use_cache=1
 # -----------------------------------------------------
 # Create cache folder
 # -----------------------------------------------------
-ml4w_cache_folder="$HOME/.cache/ml4w/hyprland-dotfiles"
+cache_folder="$HOME/.cache/hyprland-dotfiles"
 
-if [ ! -d $ml4w_cache_folder ]; then
-    mkdir -p $ml4w_cache_folder
+if [ ! -d $cache_folder ]; then
+    mkdir -p $cache_folder
 fi
 
 # -----------------------------------------------------
@@ -28,23 +28,23 @@ fi
 force_generate=0
 
 # Cache for generated wallpapers with effects
-generatedversions="$ml4w_cache_folder/wallpaper-generated"
+generatedversions="$cache_folder/wallpaper-generated"
 if [ ! -d $generatedversions ]; then
     mkdir -p $generatedversions
 fi
 
 # Will be set when waypaper is running
-waypaperrunning=$ml4w_cache_folder/waypaper-running
+waypaperrunning=$cache_folder/waypaper-running
 if [ -f $waypaperrunning ]; then
     rm $waypaperrunning
     exit
 fi
 
-cachefile="$ml4w_cache_folder/current_wallpaper"
-wallpapereffect="$ml4w_cache_folder/wallpaper-effect"
-blurredwallpaper="$ml4w_cache_folder/blurred_wallpaper.png"
-squarewallpaper="$ml4w_cache_folder/square_wallpaper.png"
-rasifile="$ml4w_cache_folder/current_wallpaper.rasi"
+cachefile="$cache_folder/current_wallpaper"
+wallpapereffect="$cache_folder/wallpaper-effect"
+blurredwallpaper="$cache_folder/blurred_wallpaper.png"
+squarewallpaper="$cache_folder/square_wallpaper.png"
+rasifile="$cache_folder/current_wallpaper.rasi"
 defaultwallpaper="$HOME/.config/hypr/assets/default.jpg"
 blur="50x30"
 

@@ -34,7 +34,7 @@ configuration {
 @theme "~/.config/rofi/colors.rasi"
 
 /* ---- Load wallpaper ---- */
-@import "~/.cache/ml4w/hyprland-dotfiles/current_wallpaper.rasi"
+@import "~/.cache/hyprland-dotfiles/current_wallpaper.rasi"
 
 // Main //
 window {

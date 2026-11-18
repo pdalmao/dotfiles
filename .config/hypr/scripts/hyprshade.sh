@@ -20,8 +20,8 @@ if [[ "$1" == "rofi" ]]; then
     # Open rofi
     choice=$(echo -e "$options" | rofi -dmenu -replace -config ~/.config/rofi/config-hyprshade.rasi -i -no-show-icons -l 4 -width 30 -p "Hyprshade")
     if [ ! -z $choice ]; then
-        mkdir -p ~/.cache/ml4w/hyprland-dotfiles
-        echo "hyprshade_filter=\"$choice\"" >~/.cache/ml4w/hyprland-dotfiles/hyprshade.sh
+        mkdir -p ~/.cache/hyprland-dotfiles
+        echo "hyprshade_filter=\"$choice\"" >~/.cache/hyprland-dotfiles/hyprshade.sh
         if [ "$choice" == "off" ]; then
             hyprshade off
             notify-send "Hyprshade deactivated"
@@ -37,8 +37,8 @@ else
     hyprshade_filter="blue-light-filter-50"
 
     # Check if hyprshade.sh settings file exists and load
-    if [ -f ~/.cache/ml4w/hyprland-dotfiles/hyprshade.sh ]; then
-        source ~/.cache/ml4w/hyprland-dotfiles/hyprshade.sh
+    if [ -f ~/.cache/hyprland-dotfiles/hyprshade.sh ]; then
+        source ~/.cache/hyprland-dotfiles/hyprshade.sh
     fi
 
     # Toggle Hyprshade

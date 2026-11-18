@@ -14,11 +14,11 @@
 # Set defaults
 # -----------------------------------------------------
 
-ml4w_cache_folder="$HOME/.cache/ml4w/hyprland-dotfiles"
+cache_folder="$HOME/.cache/hyprland-dotfiles"
 
 defaultwallpaper="$HOME/.config/hypr/assets/default.jpg"
 
-cachefile="$ml4w_cache_folder/current_wallpaper"
+cachefile="$cache_folder/current_wallpaper"
 
 # -----------------------------------------------------
 # Get current wallpaper
