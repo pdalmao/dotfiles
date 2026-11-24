@@ -25,13 +25,13 @@ set --global fish_color_operator brcyan
 set --global fish_color_param cyan
 set --global fish_color_quote yellow
 set --global fish_color_redirection cyan --bold
-set --global fish_color_search_match white --background=brblack
-set --global fish_color_selection white --bold --background=brblack
+set --global fish_color_search_match white --background=3e4451
+set --global fish_color_selection white --bold --background=3e4451
 set --global fish_color_status red
 set --global fish_color_user brgreen
 set --global fish_color_valid_path --underline
 set --global fish_pager_color_completion normal
 set --global fish_pager_color_description yellow -i
 set --global fish_pager_color_prefix normal --bold --underline
-set --global fish_pager_color_progress brwhite --background=cyan
-set --global fish_pager_color_selected_background -r
+set --global fish_pager_color_progress 0e1415 --background=61afef
+set --global fish_pager_color_selected_background --background=3e4451
