@@ -241,14 +241,13 @@ hl.window_rule({
 -- Steam & Gaming rules
 local LAUNCHER_SPLASH_REGEX = "(?i)^(.*(launcher|splash|easy anti-cheat|battleye|crash|updater|patcher|setup|install|configuration|redistributable|vcredist|directx|mod manager|bepinex|error|warning|fatal).*|)$"
 
--- Modal dialogs should always float & centre like Windows
+-- Modal dialogs should always float where the app positions them
 hl.window_rule({
     name  = "float_modal_dialogs",
     match = {
         modal = true,
     },
-    float  = true,
-    center = true,
+    float = true,
 })
 
 hl.window_rule({
@@ -299,7 +298,7 @@ hl.window_rule({
     fullscreen = true,
 })
 
--- Launchers, anti-cheat splash screens, updaters, and setup/error popups open floating & centred
+-- Launchers, anti-cheat splash screens, updaters, tooltips, and setup/error popups open floating at their requested position
 hl.window_rule({
     name  = "float_steam_launchers_and_splashes",
     match = {
@@ -307,7 +306,6 @@ hl.window_rule({
         title = LAUNCHER_SPLASH_REGEX,
     },
     float      = true,
-    center     = true,
     fullscreen = false,
 })
 
@@ -318,14 +316,13 @@ hl.window_rule({
         class = "(?i)^(.*(battle\\.net|world of warcraft launcher|paradox launcher|larianlauncher|redlauncher|upc\\.exe|eadesktop|rockstar).*)$",
     },
     float      = true,
-    center     = true,
     force_rgbx = true,
     opaque     = true,
     no_blur    = true,
 })
 
 -- Dynamic Lua hook for Wine/Proton windows that change their title after opening:
--- 1. Demotes windows whose title updates to a launcher/splash/anti-cheat window into centred floating mode.
+-- 1. Demotes windows whose title updates to a launcher/splash/anti-cheat window into floating mode (preserving app coordinates so tooltips/menus stay under cursor).
 -- 2. Promotes real game windows (whose title started blank during init and updated to the game title) to fullscreen.
 local function is_launcher_or_splash_title(title)
     if not title or title == "" then
@@ -347,7 +344,7 @@ local function is_launcher_or_splash_title(title)
 end
 
 local function sync_steam_window_mode(w)
-    if not w or not w.mapped then
+    if not w or not w.mapped or not w.accepts_input then
         return
     end
     local cls = w.class or ""
@@ -364,7 +361,6 @@ local function sync_steam_window_mode(w)
         if not w.floating then
             hl.dispatch(hl.dsp.window.float({ window = w }))
         end
-        hl.dispatch(hl.dsp.window.center({ window = w }))
     else
         -- Transitioned from blank splash/init window into the actual game window
         if w.floating and not w.pinned then
