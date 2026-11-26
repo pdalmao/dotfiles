@@ -2,6 +2,8 @@
 # ALIASES (Fish Shell)
 # -----------------------------------------------------
 
+status is-interactive; or exit 0
+
 # -----------------------------------------------------
 # Safety Guards & Confirmations
 # -----------------------------------------------------
@@ -80,5 +82,3 @@ alias gdiff='git diff'
 # System Maintenance & Package Management
 # -----------------------------------------------------
 alias update-mirrors='sudo cachyos-rate-mirrors'
-alias backup-now='~/.config/hypr/scripts/pc-backup.sh'
-alias backup-status='systemctl --user status pc-backup.timer pc-backup.service'

@@ -16,7 +16,7 @@ hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("gnome-calculator"))
 
 -- Windows
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("hyprctl activewindow | grep pid | tr -d 'pid:' | xargs kill"))
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("hyprctl activewindow -j | jq -r '.pid // empty' | xargs -r kill"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind(mainMod .. " + T", hl.dsp.window.float())
@@ -80,7 +80,7 @@ hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/waybar/themeswitche
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hyprshade.sh"))
-hl.bind(mainMod .. "+SHIFT+Escape", hl.dsp.exec_cmd("hyprctl kill"))
+hl.bind(mainMod .. " + SHIFT + Escape", hl.dsp.exec_cmd("hyprctl kill"))
 
 -- Toggle Game Mode (disables compositor eye-candy for performance)
 hl.bind(mainMod .. " + ALT + G", function()

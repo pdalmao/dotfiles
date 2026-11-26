@@ -5,7 +5,7 @@
 
 WAYBAR_DIR="$HOME/.config/waybar"
 STYLE="$WAYBAR_DIR/style.css"
-STATIC_BACKUP="$WAYBAR_DIR/style.css.bak"
+STATIC_BACKUP="$WAYBAR_DIR/style.css.backup"
 MATUGEN_STYLE="$WAYBAR_DIR/style.css.matugen"
 
 case "${1:-toggle}" in

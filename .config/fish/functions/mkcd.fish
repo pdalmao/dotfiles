@@ -3,5 +3,5 @@ function mkcd --description "Create a directory and immediately change into it"
         echo "Usage: mkcd <directory_path>"
         return 1
     end
-    mkdir -p $argv[1]; and cd $argv[1]
+    mkdir -p -- "$argv[1]"; and cd -- "$argv[1]"
 end

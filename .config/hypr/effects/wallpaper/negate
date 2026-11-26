@@ -1,1 +1,1 @@
-magick $wallpaper -negate $used_wallpaper
+magick "$wallpaper" -negate "$used_wallpaper"

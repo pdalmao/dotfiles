@@ -1,43 +1,26 @@
 #!/usr/bin/env bash
-#  _      __     ____                      
+#  _      __     ____
 # | | /| / /__ _/ / /__  ___ ____  ___ ____
 # | |/ |/ / _ `/ / / _ \/ _ `/ _ \/ -_) __/
-# |__/|__/\_,_/_/_/ .__/\_,_/ .__/\__/_/   
-#                /_/       /_/             
+# |__/|__/\_,_/_/_/ .__/\_,_/ .__/\__/_/
+#                /_/       /_/
 
-# Simple logging helper
 _writeLog() {
     echo ":: $1"
 }
 
 use_cache=1
-
-# -----------------------------------------------------
-# Create cache folder
-# -----------------------------------------------------
-cache_folder="$HOME/.cache/hyprland-dotfiles"
-
-if [ ! -d $cache_folder ]; then
-    mkdir -p $cache_folder
-fi
-
-# -----------------------------------------------------
-# Set defaults
-# -----------------------------------------------------
-
 force_generate=0
 
-# Cache for generated wallpapers with effects
+cache_folder="$HOME/.cache/hyprland-dotfiles"
 generatedversions="$cache_folder/wallpaper-generated"
-if [ ! -d $generatedversions ]; then
-    mkdir -p $generatedversions
-fi
+mkdir -p "$cache_folder" "$generatedversions"
 
-# Will be set when waypaper is running
-waypaperrunning=$cache_folder/waypaper-running
-if [ -f $waypaperrunning ]; then
-    rm $waypaperrunning
-    exit
+# Guard against recursive trigger when waypaper sets an effect-processed image
+waypaperrunning="$cache_folder/waypaper-running"
+if [[ -f "$waypaperrunning" ]]; then
+    rm -f "$waypaperrunning"
+    exit 0
 fi
 
 cachefile="$cache_folder/current_wallpaper"
@@ -51,158 +34,119 @@ blur="50x30"
 # -----------------------------------------------------
 # Get selected wallpaper
 # -----------------------------------------------------
-
-if [ -z $1 ]; then
-    if [ -f $cachefile ]; then
-        wallpaper=$(cat $cachefile)
+if [[ -z "${1:-}" ]]; then
+    if [[ -f "$cachefile" ]]; then
+        IFS= read -r wallpaper < "$cachefile"
     else
-        wallpaper=$defaultwallpaper
+        wallpaper="$defaultwallpaper"
     fi
 else
-    wallpaper=$1
+    wallpaper="$1"
 fi
-used_wallpaper=$wallpaper
+
+used_wallpaper="$wallpaper"
+tmpwallpaper="$wallpaper"
 _writeLog "Setting wallpaper with source image $wallpaper"
-tmpwallpaper=$wallpaper
 
-# -----------------------------------------------------
-# Copy path of current wallpaper to cache file
-# -----------------------------------------------------
-
-if [ ! -f $cachefile ]; then
-    touch $cachefile
-fi
-echo "$wallpaper" > $cachefile
+printf '%s\n' "$wallpaper" > "$cachefile"
 _writeLog "Path of current wallpaper copied to $cachefile"
 
-# -----------------------------------------------------
-# Get wallpaper filename
-# -----------------------------------------------------
-
-wallpaperfilename=$(basename $wallpaper)
+wallpaperfilename="$(basename "$wallpaper")"
 _writeLog "Wallpaper Filename: $wallpaperfilename"
 
 # -----------------------------------------------------
 # Wallpaper Effects
 # -----------------------------------------------------
+effect="off"
+if [[ -f "$wallpapereffect" ]]; then
+    IFS= read -r effect < "$wallpapereffect"
+fi
 
-if [ -f $wallpapereffect ]; then
-    effect=$(cat $wallpapereffect)
-    if [ ! "$effect" == "off" ]; then
-        used_wallpaper=$generatedversions/$effect-$wallpaperfilename
-        if [ -f $generatedversions/$effect-$wallpaperfilename ] && [ "$force_generate" == "0" ] && [ "$use_cache" == "1" ]; then
-            _writeLog "Use cached wallpaper $effect-$wallpaperfilename"
-        else
-            _writeLog "Generate new cached wallpaper $effect-$wallpaperfilename with effect $effect"
-            notify-send --replace-id=1 "Using wallpaper effect $effect..." "with image $wallpaperfilename" -h int:value:33
-            source $HOME/.config/hypr/effects/wallpaper/$effect
-        fi
-        _writeLog "Loading wallpaper $generatedversions/$effect-$wallpaperfilename with effect $effect"
-        _writeLog "Setting wallpaper with $used_wallpaper"
-        touch $waypaperrunning
-        waypaper --wallpaper $used_wallpaper
+if [[ -n "$effect" && "$effect" != "off" && -f "$HOME/.config/hypr/effects/wallpaper/$effect" ]]; then
+    used_wallpaper="$generatedversions/$effect-$wallpaperfilename"
+    if [[ -f "$used_wallpaper" && "$force_generate" == "0" && "$use_cache" == "1" ]]; then
+        _writeLog "Use cached wallpaper $effect-$wallpaperfilename"
     else
-        _writeLog "Wallpaper effect is set to off"
+        _writeLog "Generate new cached wallpaper $effect-$wallpaperfilename with effect $effect"
+        notify-send --replace-id=1 "Using wallpaper effect $effect..." "with image $wallpaperfilename" -h int:value:33
+        # shellcheck source=/dev/null
+        source "$HOME/.config/hypr/effects/wallpaper/$effect"
     fi
+    _writeLog "Setting wallpaper with $used_wallpaper"
+    touch "$waypaperrunning"
+    waypaper --wallpaper "$used_wallpaper"
 else
     effect="off"
+    _writeLog "Wallpaper effect is set to off"
 fi
 
 # -----------------------------------------------------
-# Detect Theme
+# Detect Theme & Execute Matugen
 # -----------------------------------------------------
-
 SETTINGS_FILE="$HOME/.config/gtk-3.0/settings.ini"
-THEME_PREF=$(grep -E '^gtk-application-prefer-dark-theme=' "$SETTINGS_FILE" | awk -F'=' '{print $2}')
-
-# -----------------------------------------------------
-# Execute matugen
-# -----------------------------------------------------
+THEME_PREF="1"
+if [[ -f "$SETTINGS_FILE" ]]; then
+    THEME_PREF=$(awk -F'=' '/^gtk-application-prefer-dark-theme[[:space:]]*=/ { gsub(/[[:space:]]/, "", $2); print $2 }' "$SETTINGS_FILE")
+fi
 
 _writeLog "Execute matugen with $used_wallpaper"
-if [ "$THEME_PREF" -eq 1 ]; then
-    matugen image $used_wallpaper -m "dark" --source-color-index 0
+if [[ "${THEME_PREF:-1}" == "0" || "${THEME_PREF:-}" == "false" ]]; then
+    matugen image "$used_wallpaper" -m "light" --source-color-index 0
 else
-    matugen image $used_wallpaper -m "light" --source-color-index 0
+    matugen image "$used_wallpaper" -m "dark" --source-color-index 0
 fi
 
 # -----------------------------------------------------
-# Reload Waybar
+# Reload Waybar & Pywalfox
 # -----------------------------------------------------
-
 sleep 1
-$HOME/.config/waybar/launch.sh
+"$HOME/.config/waybar/launch.sh"
 
-# -----------------------------------------------------
-# Reload nwg-dock-hyprland
-# -----------------------------------------------------
-
-# $HOME/.config/nwg-dock-hyprland/launch.sh &
-
-# -----------------------------------------------------
-# Update Pywalfox
-# -----------------------------------------------------
-
-if type pywalfox >/dev/null 2>&1; then
+if command -v pywalfox >/dev/null 2>&1; then
     pywalfox update
 fi
 
 # -----------------------------------------------------
-# Update SwayNC
+# Create blurred wallpaper (single-pass resize + blur)
 # -----------------------------------------------------
-
-# sleep 0.1
-# swaync-client -rs
-
-# -----------------------------------------------------
-# Created blurred wallpaper
-# -----------------------------------------------------
-
-if [ -f $generatedversions/blur-$blur-$effect-$wallpaperfilename.png ] && [ "$force_generate" == "0" ] && [ "$use_cache" == "1" ]; then
+cached_blur="$generatedversions/blur-$blur-$effect-$wallpaperfilename.png"
+if [[ -f "$cached_blur" && "$force_generate" == "0" && "$use_cache" == "1" ]]; then
     _writeLog "Use cached wallpaper blur-$blur-$effect-$wallpaperfilename"
+    cp -f "$cached_blur" "$blurredwallpaper"
 else
     _writeLog "Generate new cached wallpaper blur-$blur-$effect-$wallpaperfilename with blur $blur"
-    # notify-send --replace-id=1 "Generate new blurred version" "with blur $blur" -h int:value:66
-    magick $used_wallpaper -resize 75% $blurredwallpaper
-    _writeLog "Resized to 75%"
-    if [ ! "$blur" == "0x0" ]; then
-        magick $blurredwallpaper -blur $blur $blurredwallpaper
-        cp $blurredwallpaper $generatedversions/blur-$blur-$effect-$wallpaperfilename.png
-        _writeLog "Blurred"
+    if [[ "$blur" != "0x0" ]]; then
+        magick "$used_wallpaper" -resize 75% -blur "$blur" "$blurredwallpaper"
+    else
+        magick "$used_wallpaper" -resize 75% "$blurredwallpaper"
     fi
+    cp -f "$blurredwallpaper" "$cached_blur"
 fi
-cp $generatedversions/blur-$blur-$effect-$wallpaperfilename.png $blurredwallpaper
 
 # -----------------------------------------------------
 # Create rasi file
 # -----------------------------------------------------
-
-if [ ! -f $rasifile ]; then
-    touch $rasifile
-fi
-echo "* { current-image: url(\"$blurredwallpaper\", height); }" >"$rasifile"
+printf '* { current-image: url("%s", height); }\n' "$blurredwallpaper" > "$rasifile"
 
 # -----------------------------------------------------
-# Created square wallpaper
+# Create square wallpaper
 # -----------------------------------------------------
-
-if [ -f "$generatedversions/square-$wallpaperfilename.png" ] && [ "$force_generate" == "0" ] && [ "$use_cache" == "1" ]; then
+cached_square="$generatedversions/square-$wallpaperfilename.png"
+if [[ -f "$cached_square" && "$force_generate" == "0" && "$use_cache" == "1" ]]; then
     _writeLog "Use cached wallpaper square-$wallpaperfilename.png"
-    cp "$generatedversions/square-$wallpaperfilename.png" "$squarewallpaper"
+    cp -f "$cached_square" "$squarewallpaper"
 else
     _writeLog "Generate new cached wallpaper square-$wallpaperfilename"
     magick "$tmpwallpaper" -gravity Center -extent 1:1 "$squarewallpaper"
-    cp "$squarewallpaper" "$generatedversions/square-$wallpaperfilename.png"
+    cp -f "$squarewallpaper" "$cached_square"
 fi
 
 # -----------------------------------------------------
 # Sync active & blurred wallpaper to SDDM (pixie theme)
 # -----------------------------------------------------
-
-if [ -w "/usr/share/sddm/themes/pixie/assets" ]; then
+if [[ -w "/usr/share/sddm/themes/pixie/assets" ]]; then
     cp -f "$blurredwallpaper" "/usr/share/sddm/themes/pixie/assets/blurred_wallpaper.png"
     cp -f "$used_wallpaper" "/usr/share/sddm/themes/pixie/assets/background.jpg"
     chmod 644 "/usr/share/sddm/themes/pixie/assets/blurred_wallpaper.png" "/usr/share/sddm/themes/pixie/assets/background.jpg" 2>/dev/null || true
     _writeLog "Synced blurred wallpaper to SDDM theme"
 fi
-

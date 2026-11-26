@@ -7,22 +7,23 @@
 #
 
 cache_folder="$HOME/.cache/hyprland-dotfiles"
-
-# Get current wallpaper
 cache_file="$cache_folder/current_wallpaper"
+mkdir -p "$cache_folder"
 
-if [ $1 == "reload" ]; then
-    # Releod wallpaper with current effect
-    waypaper --wallpaper $(cat $cache_file)
+if [[ "${1:-}" == "reload" ]]; then
+    if [[ -f "$cache_file" ]]; then
+        IFS= read -r current_wp < "$cache_file"
+        [[ -n "$current_wp" ]] && waypaper --wallpaper "$current_wp"
+    fi
 else
-    # Open rofi to select the Hyprshade filter for toggle
-    options="$(ls ~/.config/hypr/effects/wallpaper/)\noff"
-
-    # Open rofi
-    choice=$(echo -e "$options" | rofi -dmenu -replace -config ~/.config/rofi/config-themes.rasi -i -no-show-icons -l 5 -width 30 -p "Hyprshade")
-    if [ ! -z $choice ]; then
-        echo "$choice" >"$cache_folder/wallpaper-effect"
-        notify-send "Changing Wallpaper Effect to " "$choice"
-        waypaper --wallpaper $(cat $cache_file)
+    options="$(ls -1 "$HOME/.config/hypr/effects/wallpaper/")"
+    choice=$(printf '%s\noff\n' "$options" | rofi -dmenu -replace -config "$HOME/.config/rofi/config-themes.rasi" -i -no-show-icons -l 5 -width 30 -p "Wallpaper Effect")
+    if [[ -n "$choice" ]]; then
+        printf '%s\n' "$choice" > "$cache_folder/wallpaper-effect"
+        notify-send "Changing Wallpaper Effect to" "$choice"
+        if [[ -f "$cache_file" ]]; then
+            IFS= read -r current_wp < "$cache_file"
+            [[ -n "$current_wp" ]] && waypaper --wallpaper "$current_wp"
+        fi
     fi
 fi

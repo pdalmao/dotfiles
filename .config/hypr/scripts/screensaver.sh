@@ -137,15 +137,14 @@ start_screensaver() {
     # Background supervisor:
     # 1. Settle delay to let windows map without false cursor triggers
     # 2. Monitors for keyboard activity (drift exit) or deliberate mouse movement (>15px)
-    # 3. Manages 10m lock mark and 11m screen power-off
+    # 3. Manages 10m lock mark (20m DPMS screen-off is handled by hypridle)
     (
-        local start_time=$(date +%s)
+        local start_time start_pos start_x start_y cur_pos cur_x cur_y now elapsed dx dy
+        printf -v start_time '%(%s)T' -1
         sleep 1.5
 
-        local start_pos
         start_pos=$(hyprctl cursorpos 2>/dev/null || echo "0, 0")
-        local start_x=$(echo "$start_pos" | cut -d',' -f1 | tr -d ' ')
-        local start_y=$(echo "$start_pos" | cut -d',' -f2 | tr -d ' ')
+        IFS=', ' read -r start_x start_y <<< "$start_pos"
 
         while [[ -s "$PID_FILE" ]]; do
             # Detect keypress or click exit from either terminal
@@ -155,14 +154,12 @@ start_screensaver() {
             fi
 
             # Detect mouse movement beyond optical jitter threshold (15 pixels)
-            local cur_pos
             cur_pos=$(hyprctl cursorpos 2>/dev/null || echo "0, 0")
-            local cur_x=$(echo "$cur_pos" | cut -d',' -f1 | tr -d ' ')
-            local cur_y=$(echo "$cur_pos" | cut -d',' -f2 | tr -d ' ')
+            IFS=', ' read -r cur_x cur_y <<< "$cur_pos"
 
-            if [[ -n "$cur_x" && -n "$cur_y" && -n "$start_x" && -n "$start_y" ]]; then
-                local dx=$(( cur_x - start_x ))
-                local dy=$(( cur_y - start_y ))
+            if [[ "$cur_x" =~ ^-?[0-9]+$ && "$cur_y" =~ ^-?[0-9]+$ && "$start_x" =~ ^-?[0-9]+$ && "$start_y" =~ ^-?[0-9]+$ ]]; then
+                dx=$(( cur_x - start_x ))
+                dy=$(( cur_y - start_y ))
                 if (( dx*dx + dy*dy > 225 )); then
                     "$0" on-activity
                     break
@@ -170,8 +167,8 @@ start_screensaver() {
             fi
 
             # Elapsed time phases:
-            local now=$(date +%s)
-            local elapsed=$(( now - start_time ))
+            printf -v now '%(%s)T' -1
+            elapsed=$(( now - start_time ))
 
             # 300s (5m of screensaver = 10m total idle) -> enter locked state
             if (( elapsed >= 300 )) && [[ ! -f "$LOCK_MARK" ]]; then
@@ -199,10 +196,10 @@ stop_screensaver() {
 
     # Restore previous window focus
     if [[ -f "${STATE_DIR}/prev_window" ]]; then
-        local prev_win
-        prev_win=$(cat "${STATE_DIR}/prev_window" 2>/dev/null || true)
-        if [[ -n "$prev_win" ]]; then
-            hyprctl dispatch focuswindow "address:${prev_win}" >/dev/null 2>&1 || true
+        local prev_win=""
+        IFS= read -r prev_win < "${STATE_DIR}/prev_window" || true
+        if [[ "$prev_win" =~ ^0x[0-9a-fA-F]+$ ]]; then
+            hyprctl dispatch "hl.dsp.focus({ window = \"address:${prev_win}\" })" >/dev/null 2>&1 || true
         fi
         rm -f "${STATE_DIR}/prev_window"
     fi

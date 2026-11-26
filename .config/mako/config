@@ -16,19 +16,19 @@ font=Google Sans Code NF 10
 max-icon-size=44
 
 # Colors & Borders
-background-color=#1a1111e6
-text-color=#f0dedd
-border-color=#ffb3af
+background-color=#191114e6
+text-color=#eedfe3
+border-color=#fdb0d3
 border-size=2
 border-radius=12
 
 # Urgency Criteria
 [urgency=low]
-border-color=#a08c8b
+border-color=#9d8d92
 default-timeout=4000
 
 [urgency=normal]
-border-color=#ffb3af
+border-color=#fdb0d3
 default-timeout=6000
 
 [urgency=critical]

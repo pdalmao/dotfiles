@@ -10,37 +10,23 @@
 # Restore last wallpaper
 # -----------------------------------------------------
 
-# -----------------------------------------------------
-# Set defaults
-# -----------------------------------------------------
-
 cache_folder="$HOME/.cache/hyprland-dotfiles"
-
 defaultwallpaper="$HOME/.config/hypr/assets/default.jpg"
-
 cachefile="$cache_folder/current_wallpaper"
 
-# -----------------------------------------------------
-# Get current wallpaper
-# -----------------------------------------------------
-
-if [ -f "$cachefile" ]; then
+if [[ -f "$cachefile" ]]; then
     sed -i "s|~|$HOME|g" "$cachefile"
-    wallpaper=$(cat $cachefile)
-    if [ -f $wallpaper ]; then
+    IFS= read -r wallpaper < "$cachefile"
+    if [[ -n "$wallpaper" && -f "$wallpaper" ]]; then
         echo ":: Wallpaper $wallpaper exists"
     else
         echo ":: Wallpaper $wallpaper does not exist. Using default."
-        wallpaper=$defaultwallpaper
+        wallpaper="$defaultwallpaper"
     fi
 else
     echo ":: $cachefile does not exist. Using default wallpaper."
-    wallpaper=$defaultwallpaper
+    wallpaper="$defaultwallpaper"
 fi
-
-# -----------------------------------------------------
-# Set wallpaper
-# -----------------------------------------------------
 
 echo ":: Setting wallpaper with source image $wallpaper"
 waypaper --wallpaper "$wallpaper"

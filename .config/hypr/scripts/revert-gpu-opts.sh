@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------
-# Toggle / Revert GPU Optimizations (#2 Hardware Cursor & #3 Direct Scanout)
+# Toggle / Revert GPU Optimisations (#2 Hardware Cursor & #3 Direct Scanout)
 # Usage:
-#   revert-gpu-opts           -> Toggle both #2 and #3 between Optimized and Reverted
+#   revert-gpu-opts           -> Toggle both #2 and #3 between Optimised and Reverted
 #   revert-gpu-opts --revert  -> Revert both #2 (software cursor) and #3 (direct scanout off)
 #   revert-gpu-opts --enable  -> Enable both #2 (hardware cursor) and #3 (direct scanout auto)
 #   revert-gpu-opts --cursor  -> Toggle only #2 (Hardware Cursor)

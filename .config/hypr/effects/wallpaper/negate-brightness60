@@ -1,2 +1,1 @@
-magick $wallpaper -negate $used_wallpaper
-magick $used_wallpaper -brightness-contrast -40% $used_wallpaper
+magick "$wallpaper" -negate -brightness-contrast -40% "$used_wallpaper"

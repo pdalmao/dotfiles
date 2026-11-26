@@ -2,7 +2,6 @@
 # AUTOSTART
 # -----------------------------------------------------
 
-# -----------------------------------------------------
-# Fastfetch
-# -----------------------------------------------------
-fastfetch -l none
+if status is-interactive; and command -q fastfetch
+    fastfetch -l none
+end
