@@ -27,11 +27,11 @@ configuration {
     
 }
 
+/* ---- Load colours ---- */
+@theme "~/.config/rofi/colors.rasi"
+
 /* ---- Load font & border settings ---- */
 @import "~/.config/rofi/settings.rasi"
-
-/* ---- Load colors ---- */
-@theme "~/.config/rofi/colors.rasi"
 
 /* ---- Load wallpaper ---- */
 @import "~/.cache/hyprland-dotfiles/current_wallpaper.rasi"
