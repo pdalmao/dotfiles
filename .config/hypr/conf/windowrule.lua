@@ -343,10 +343,18 @@ local function is_launcher_or_splash_title(title)
     return false
 end
 
+local handled_game_windows = {}
+local handled_launcher_windows = {}
+
 local function sync_steam_window_mode(w)
     if not w or not w.mapped or not w.accepts_input then
         return
     end
+    local addr = w.address
+    if not addr or handled_game_windows[addr] then
+        return
+    end
+
     local cls = w.class or ""
     local icls = w.initial_class or ""
     local is_steam_app = string.match(cls, "^steam_app_") or string.match(icls, "^steam_app_")
@@ -355,14 +363,18 @@ local function sync_steam_window_mode(w)
     end
 
     if is_launcher_or_splash_title(w.title) then
-        if w.fullscreen and w.fullscreen ~= 0 then
-            hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = w }))
-        end
-        if not w.floating then
-            hl.dispatch(hl.dsp.window.float({ window = w }))
+        if not handled_launcher_windows[addr] then
+            handled_launcher_windows[addr] = true
+            if w.fullscreen and w.fullscreen ~= 0 then
+                hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = w }))
+            end
+            if not w.floating then
+                hl.dispatch(hl.dsp.window.float({ window = w }))
+            end
         end
     else
-        -- Transitioned from blank splash/init window into the actual game window
+        -- First time this window resolves to an actual game title: promote to fullscreen once only
+        handled_game_windows[addr] = true
         if w.floating and not w.pinned then
             hl.dispatch(hl.dsp.window.float({ window = w }))
         end
@@ -372,8 +384,17 @@ local function sync_steam_window_mode(w)
     end
 end
 
+local function cleanup_steam_window_tracking(w)
+    if w and w.address then
+        handled_game_windows[w.address] = nil
+        handled_launcher_windows[w.address] = nil
+    end
+end
+
 hl.on("window.open", sync_steam_window_mode)
 hl.on("window.title", sync_steam_window_mode)
+hl.on("window.close", cleanup_steam_window_tracking)
+hl.on("window.destroy", cleanup_steam_window_tracking)
 
 hl.window_rule({
     name  = "workspace_3_steam_main",
