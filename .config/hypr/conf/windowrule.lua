@@ -239,6 +239,18 @@ hl.window_rule({
 })
 
 -- Steam & Gaming rules
+local LAUNCHER_SPLASH_REGEX = "(?i)^(.*(launcher|splash|easy anti-cheat|battleye|crash|updater|patcher|setup|install|configuration|redistributable|vcredist|directx|mod manager|bepinex|error|warning|fatal).*|)$"
+
+-- Modal dialogs should always float & centre like Windows
+hl.window_rule({
+    name  = "float_modal_dialogs",
+    match = {
+        modal = true,
+    },
+    float  = true,
+    center = true,
+})
+
 hl.window_rule({
     name  = "float_steam_subwindows",
     match = {
@@ -248,38 +260,124 @@ hl.window_rule({
     float = true,
 })
 
+-- Base rule for all Steam/Proton apps & Gamescope:
+-- - Pins to Workspace 3 (DP-1)
+-- - force_rgbx + opaque + no_blur fixes broken alpha=0 WPF/Wine backgrounds (e.g. Arma 3 Launcher)
 hl.window_rule({
-    name  = "workspace_3_steam_apps",
+    name  = "workspace_3_steam_base",
     match = {
-        class = "^(steam_app_.*)$",
+        class = "^(steam_app_.*|gamescope)$",
     },
-    workspace = 3,
-    monitor = "DP-1",
-    fullscreen = true,
+    workspace        = 3,
+    monitor          = "DP-1",
+    force_rgbx       = true,
+    opaque           = true,
+    no_blur          = true,
     render_unfocused = true,
 })
 
 hl.window_rule({
-    name  = "workspace_3_games_initial_class",
+    name  = "workspace_3_games_initial_base",
     match = {
         initial_class = "^(steam_app_.*|gamescope)$",
     },
-    workspace = 3,
-    monitor = "DP-1",
-    fullscreen = true,
+    workspace        = 3,
+    monitor          = "DP-1",
+    force_rgbx       = true,
+    opaque           = true,
+    no_blur          = true,
     render_unfocused = true,
 })
 
+-- Actual games (non-launcher / non-splash titles) run in true fullscreen on Workspace 3
 hl.window_rule({
-    name  = "workspace_3_gamescope",
+    name  = "fullscreen_steam_games",
     match = {
-        class = "^(gamescope)$",
+        class = "^(steam_app_.*|gamescope)$",
+        title = "negative:" .. LAUNCHER_SPLASH_REGEX,
     },
-    workspace = 3,
-    monitor = "DP-1",
     fullscreen = true,
-    render_unfocused = true,
 })
+
+-- Launchers, anti-cheat splash screens, updaters, and setup/error popups open floating & centred
+hl.window_rule({
+    name  = "float_steam_launchers_and_splashes",
+    match = {
+        class = "^(steam_app_.*)$",
+        title = LAUNCHER_SPLASH_REGEX,
+    },
+    float      = true,
+    center     = true,
+    fullscreen = false,
+})
+
+-- Standalone Wine/Proton & third-party game launchers (Battle.net, Paradox, Larian, EA, Ubisoft, Rockstar)
+hl.window_rule({
+    name  = "float_standalone_game_launchers",
+    match = {
+        class = "(?i)^(.*(battle\\.net|world of warcraft launcher|paradox launcher|larianlauncher|redlauncher|upc\\.exe|eadesktop|rockstar).*)$",
+    },
+    float      = true,
+    center     = true,
+    force_rgbx = true,
+    opaque     = true,
+    no_blur    = true,
+})
+
+-- Dynamic Lua hook for Wine/Proton windows that change their title after opening:
+-- 1. Demotes windows whose title updates to a launcher/splash/anti-cheat window into centred floating mode.
+-- 2. Promotes real game windows (whose title started blank during init and updated to the game title) to fullscreen.
+local function is_launcher_or_splash_title(title)
+    if not title or title == "" then
+        return true
+    end
+    local t = string.lower(title)
+    local keywords = {
+        "launcher", "splash", "easy anti-cheat", "battleye", "crash",
+        "updater", "patcher", "setup", "install", "configuration",
+        "redistributable", "vcredist", "directx", "mod manager",
+        "bepinex", "error", "warning", "fatal",
+    }
+    for _, kw in ipairs(keywords) do
+        if string.find(t, kw, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+local function sync_steam_window_mode(w)
+    if not w or not w.mapped then
+        return
+    end
+    local cls = w.class or ""
+    local icls = w.initial_class or ""
+    local is_steam_app = string.match(cls, "^steam_app_") or string.match(icls, "^steam_app_")
+    if not is_steam_app then
+        return
+    end
+
+    if is_launcher_or_splash_title(w.title) then
+        if w.fullscreen and w.fullscreen ~= 0 then
+            hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = w }))
+        end
+        if not w.floating then
+            hl.dispatch(hl.dsp.window.float({ window = w }))
+        end
+        hl.dispatch(hl.dsp.window.center({ window = w }))
+    else
+        -- Transitioned from blank splash/init window into the actual game window
+        if w.floating and not w.pinned then
+            hl.dispatch(hl.dsp.window.float({ window = w }))
+        end
+        if w.fullscreen == 0 then
+            hl.dispatch(hl.dsp.window.fullscreen({ action = "set", window = w }))
+        end
+    end
+end
+
+hl.on("window.open", sync_steam_window_mode)
+hl.on("window.title", sync_steam_window_mode)
 
 hl.window_rule({
     name  = "workspace_3_steam_main",
