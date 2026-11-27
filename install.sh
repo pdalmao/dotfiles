@@ -9,7 +9,7 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo ":: Linking ~/.config directories..."
 mkdir -p "$HOME/.config" "$HOME/.local/lib"
 
-for dir in hypr waybar rofi kitty mako matugen wlogout waypaper fastfetch ohmyposh zshrc bashrc fish; do
+for dir in hypr waybar rofi kitty mako matugen wlogout waypaper fastfetch ohmyposh zshrc bashrc fish fontconfig; do
     target="$HOME/.config/$dir"
     if [ -e "$target" ] && [ ! -L "$target" ]; then
         echo "   Backing up existing $target -> ${target}.bak"
@@ -34,6 +34,12 @@ if command -v gcc >/dev/null 2>&1; then
     gcc -shared -fPIC -O2 "$HOME/.local/lib/hyprpicker_notransform.c" \
         -o "$HOME/.local/lib/libhyprpicker_notransform.so" -ldl -lwayland-client
     echo "   Compiled ~/.local/lib/libhyprpicker_notransform.so"
+
+    gcc -O2 "$DOTFILES_DIR/.config/waybar/chatmix.c" \
+        -o "$DOTFILES_DIR/.config/waybar/chatmix" -lpulse -lm
+    gcc -O2 "$DOTFILES_DIR/.config/waybar/visualiser.c" \
+        -o "$DOTFILES_DIR/.config/waybar/visualiser" -lpulse -lm
+    echo "   Compiled Waybar native binaries (chatmix & visualiser)"
 fi
 
 echo ":: Done! All dotfiles are linked."

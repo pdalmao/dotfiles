@@ -81,7 +81,12 @@ tooltip label {
 /* Right side modules */
 #mpris,
 #custom-mpris {
-    padding: 0 12px;
+    padding: 0 8px 0 12px;
+    color: #c678dd;
+}
+
+#custom-visualiser {
+    padding: 0 10px 0 2px;
     color: #c678dd;
 }
 

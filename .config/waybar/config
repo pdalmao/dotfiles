@@ -16,6 +16,7 @@
     ],
     "modules-right": [
       "custom/mpris",
+      "custom/visualiser",
       "custom/chatmix",
       "custom/headset-battery",
       "clock",
@@ -67,6 +68,11 @@
       "on-click": "playerctl play-pause",
       "on-click-middle": "playerctl previous",
       "on-click-right": "playerctl next"
+    },
+    "custom/visualiser": {
+      "exec": "$HOME/.config/waybar/visualiser",
+      "return-type": "json",
+      "on-click": "playerctl play-pause"
     },
     "custom/chatmix": {
       "exec": "$HOME/.config/waybar/chatmix",
