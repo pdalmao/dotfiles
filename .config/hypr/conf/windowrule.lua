@@ -309,11 +309,11 @@ hl.window_rule({
     fullscreen = false,
 })
 
--- Standalone Wine/Proton & third-party game launchers (Battle.net, Paradox, Larian, EA, Ubisoft, Rockstar)
+-- Standalone Wine/Proton & third-party game launchers / companions (Battle.net, Paradox, Larian, EA, Ubisoft, Rockstar, BeyondATC)
 hl.window_rule({
     name  = "float_standalone_game_launchers",
     match = {
-        class = "(?i)^(.*(battle\\.net|world of warcraft launcher|paradox launcher|larianlauncher|redlauncher|upc\\.exe|eadesktop|rockstar).*)$",
+        class = "(?i)^(.*(battle\\.net|world of warcraft launcher|paradox launcher|larianlauncher|redlauncher|upc\\.exe|eadesktop|rockstar|beyondatc).*)$",
     },
     float      = true,
     force_rgbx = true,
