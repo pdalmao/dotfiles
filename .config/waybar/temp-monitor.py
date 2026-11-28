@@ -2,13 +2,16 @@
 import glob
 import json
 import os
+import signal
+import sys
+import time
 
-cpu_temp = 0
-gpu_temp = 0
-gpu_junc = 0
-gpu_mem = 0
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 
-for p in glob.glob("/sys/class/hwmon/hwmon*"):
+K10_INPUTS: list[str] = []
+AMDGPU_INPUTS: list[tuple[str, str]] = []
+
+for p in sorted(glob.glob("/sys/class/hwmon/hwmon*")):
     name_path = f"{p}/name"
     if not os.path.exists(name_path):
         continue
@@ -19,14 +22,9 @@ for p in glob.glob("/sys/class/hwmon/hwmon*"):
         continue
 
     if "k10temp" in name:
-        for tf in glob.glob(f"{p}/temp*_input"):
-            try:
-                with open(tf, encoding="utf-8") as f:
-                    cpu_temp = max(cpu_temp, int(f.read().strip()) // 1000)
-            except Exception:
-                pass
+        K10_INPUTS.extend(sorted(glob.glob(f"{p}/temp*_input")))
     elif "amdgpu" in name:
-        for tf in glob.glob(f"{p}/temp*_input"):
+        for tf in sorted(glob.glob(f"{p}/temp*_input")):
             label_f = tf.replace("_input", "_label")
             label = ""
             if os.path.exists(label_f):
@@ -35,38 +33,66 @@ for p in glob.glob("/sys/class/hwmon/hwmon*"):
                         label = f.read().strip()
                 except Exception:
                     pass
-            try:
-                with open(tf, encoding="utf-8") as f:
-                    t = int(f.read().strip()) // 1000
-                if "edge" in label or "temp1" in tf:
-                    gpu_temp = t
-                elif "junction" in label:
-                    gpu_junc = t
-                elif "mem" in label:
-                    gpu_mem = t
-            except Exception:
-                pass
+            AMDGPU_INPUTS.append((tf, label))
 
-if cpu_temp >= 80:
-    icon = ""
-    cls = "critical"
-elif cpu_temp >= 70:
-    icon = ""
-    cls = "warning"
-elif cpu_temp >= 60:
-    icon = ""
-    cls = "normal"
-else:
-    icon = ""
-    cls = "normal"
 
-text = f"{icon} {cpu_temp}°C"
-tooltip = (
-    f"Temperatures:\n"
-    f"CPU (Ryzen 7 9800X3D): {cpu_temp}°C\n"
-    f"GPU Edge (RX 9070 XT): {gpu_temp}°C\n"
-    f"GPU Junction: {gpu_junc}°C\n"
-    f"GPU VRAM: {gpu_mem}°C"
-)
+def read_millideg(path: str) -> int | None:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return int(f.read().strip()) // 1000
+    except Exception:
+        return None
 
-print(json.dumps({"text": text, "tooltip": tooltip, "class": cls}))
+
+while True:
+    cpu_temp = 0
+    for tf in K10_INPUTS:
+        val = read_millideg(tf)
+        if val is not None and val > cpu_temp:
+            cpu_temp = val
+
+    gpu_temp = 0
+    gpu_junc = 0
+    gpu_mem = 0
+    for tf, label in AMDGPU_INPUTS:
+        val = read_millideg(tf)
+        if val is None:
+            continue
+        if "edge" in label or "temp1" in tf:
+            gpu_temp = val
+        elif "junction" in label:
+            gpu_junc = val
+        elif "mem" in label:
+            gpu_mem = val
+
+    if cpu_temp >= 80:
+        icon = ""
+        cls = "critical"
+    elif cpu_temp >= 70:
+        icon = ""
+        cls = "warning"
+    elif cpu_temp >= 60:
+        icon = ""
+        cls = "normal"
+    else:
+        icon = ""
+        cls = "normal"
+
+    payload = {
+        "text": f"{icon} {cpu_temp}°C",
+        "tooltip": (
+            f"Temperatures:\n"
+            f"CPU (Ryzen 7 9800X3D): {cpu_temp}°C\n"
+            f"GPU Edge (RX 9070 XT): {gpu_temp}°C\n"
+            f"GPU Junction: {gpu_junc}°C\n"
+            f"GPU VRAM: {gpu_mem}°C"
+        ),
+        "class": cls,
+    }
+    try:
+        sys.stdout.write(json.dumps(payload) + "\n")
+        sys.stdout.flush()
+    except BrokenPipeError:
+        sys.exit(0)
+
+    time.sleep(2.0)

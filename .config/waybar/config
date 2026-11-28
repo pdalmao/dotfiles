@@ -85,7 +85,7 @@
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
-      "interval": 2,
+      "interval": 10,
       "signal": 9
     },
     "clock": {
@@ -111,13 +111,11 @@
     },
     "custom/gpu": {
       "exec": "$HOME/.config/waybar/gpu-usage.py",
-      "return-type": "json",
-      "interval": 2
+      "return-type": "json"
     },
     "custom/temp": {
       "exec": "$HOME/.config/waybar/temp-monitor.py",
-      "return-type": "json",
-      "interval": 2
+      "return-type": "json"
     }
   },
   {
@@ -199,13 +197,11 @@
     },
     "custom/gpu": {
       "exec": "$HOME/.config/waybar/gpu-usage.py",
-      "return-type": "json",
-      "interval": 2
+      "return-type": "json"
     },
     "custom/temp": {
       "exec": "$HOME/.config/waybar/temp-monitor.py",
-      "return-type": "json",
-      "interval": 2
+      "return-type": "json"
     },
     "custom/chatmix": {
       "exec": "$HOME/.config/waybar/chatmix",
@@ -218,7 +214,7 @@
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
-      "interval": 2,
+      "interval": 10,
       "signal": 9,
       "format": "{}"
     }

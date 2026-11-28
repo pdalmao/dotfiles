@@ -18,7 +18,7 @@ local function ensure_extension_float(win)
     local class = win.class or ""
     if (class:match("^zen") or class:match("^firefox")) and (title:match("^Extension:") or title:match("Bitwarden Password Manager")) then
         if not win.floating then
-            hl.exec_cmd("hyprctl dispatch setfloating address:" .. win.address)
+            hl.dispatch(hl.dsp.window.float({ window = "address:" .. win.address }))
         end
     end
 end

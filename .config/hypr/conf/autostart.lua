@@ -5,10 +5,8 @@
 -- -----------------------------------------------------
 
 hl.on("hyprland.start", function()
-    -- Sync Wayland environment with DBus & systemd and restart XDG portal
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland")
-    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland")
-    hl.exec_cmd("systemctl --user restart xdg-desktop-portal")
+    -- Sync Wayland environment with DBus & systemd before restarting XDG portal
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland && systemctl --user restart xdg-desktop-portal")
 
     -- Core desktop services
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
