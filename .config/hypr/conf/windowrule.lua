@@ -91,25 +91,32 @@ hl.window_rule({
 local expanded_little_zen = {}
 
 hl.on("window.open", function(w)
-    if not w or not w.mapped then
+    if not w or not w.mapped or not w.address then
         return
     end
     local cls = w.class or ""
     local ititle = w.initial_title or ""
     local title = w.title or ""
+    local addr_sel = "address:" .. w.address
+
     if cls:match("^zen") and (ititle == "Little Zen" or title:match("Little Zen$")) then
         local active_ws = hl.get_active_workspace()
         if active_ws and active_ws.id and w.workspace and w.workspace.id ~= active_ws.id then
-            hl.dispatch(hl.dsp.window.move({ workspace = active_ws.id, window = w }))
+            hl.dispatch(hl.dsp.window.move({ workspace = active_ws.id, window = addr_sel }))
         end
         if w.fullscreen and w.fullscreen ~= 0 then
-            hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = w }))
+            hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = addr_sel }))
         end
         if not w.floating then
-            hl.dispatch(hl.dsp.window.float({ window = w }))
+            hl.dispatch(hl.dsp.window.float({ window = addr_sel }))
         end
-        hl.dispatch(hl.dsp.focus({ window = w }))
+        hl.dispatch(hl.dsp.focus({ window = addr_sel }))
         hl.dispatch(hl.dsp.window.center())
+    elseif cls:match("^zen") and _G.pending_little_zen_launch then
+        _G.pending_little_zen_launch = false
+        hl.timer(function()
+            hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = addr_sel }))
+        end, { timeout = 800, type = "oneshot" })
     end
 end)
 

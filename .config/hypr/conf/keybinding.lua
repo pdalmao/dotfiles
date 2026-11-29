@@ -17,28 +17,32 @@ hl.bind("ALT + L", function()
     local active = hl.get_active_window()
     if active and active.class and active.class:match("^zen") then
         if active.title == "Little Zen" then
-            hl.dispatch(hl.dsp.window.close({ window = active }))
+            hl.dispatch(hl.dsp.window.close({ window = "address:" .. active.address }))
             return
         end
-        hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = active }))
+        hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = "address:" .. active.address }))
         return
     end
 
-    local zen_windows = hl.get_windows({ class = "^zen" })
     local target = nil
-    for _, w in ipairs(zen_windows) do
-        local t = w.title or ""
-        if not t:match("Little Zen$") then
-            target = w
-            break
+    local fallback = nil
+    for _, w in ipairs(hl.get_windows()) do
+        if w.class and w.class:match("^zen") then
+            fallback = fallback or w
+            local t = w.title or ""
+            if not t:match("Little Zen$") then
+                target = w
+                break
+            end
         end
     end
-    target = target or zen_windows[1]
+    target = target or fallback
 
     if target then
-        hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = target }))
+        hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = "address:" .. target.address }))
     else
-        hl.exec_cmd("zen-browser || zen")
+        _G.pending_little_zen_launch = true
+        hl.exec_cmd("zen-browser || zen", { workspace = "1 silent" })
     end
 end)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus --new-window"))
