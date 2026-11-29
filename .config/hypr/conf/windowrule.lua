@@ -51,8 +51,9 @@ hl.window_rule({
         class = "^(zen.*|firefox.*)$",
         title = "^(Extension:.*)$",
     },
-    float = true,
-    no_anim = true,
+    float          = true,
+    center         = true,
+    suppress_event = "maximize",
 })
 
 hl.window_rule({
@@ -61,8 +62,10 @@ hl.window_rule({
         class = "^(zen.*|firefox.*)$",
         title = ".*Bitwarden Password Manager.*",
     },
-    float = true,
-    no_anim = true,
+    float          = true,
+    size           = { 480, 630 },
+    center         = true,
+    suppress_event = "maximize",
 })
 
 -- Zen Browser "Little Zen" spotlight searchbar & mini-browser (Alt+L)
