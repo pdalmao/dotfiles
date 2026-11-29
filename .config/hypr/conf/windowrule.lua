@@ -65,6 +65,82 @@ hl.window_rule({
     no_anim = true,
 })
 
+-- Zen Browser "Little Zen" spotlight searchbar & mini-browser (Alt+L)
+-- Suppress GTK/Firefox's persisted main-window maximize request so Little Zen stays a centred 680x66 searchbar.
+hl.window_rule({
+    name  = "zen_little_window_initial",
+    match = {
+        class         = "^(zen.*)$",
+        initial_title = "^(Little Zen)$",
+    },
+    float          = true,
+    center         = true,
+    suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name  = "zen_little_window_active",
+    match = {
+        class = "^(zen.*)$",
+        title = "^(.* — )?Little Zen$",
+    },
+    float          = true,
+    suppress_event = "maximize",
+})
+
+local expanded_little_zen = {}
+
+hl.on("window.open", function(w)
+    if not w or not w.mapped then
+        return
+    end
+    local cls = w.class or ""
+    local ititle = w.initial_title or ""
+    local title = w.title or ""
+    if cls:match("^zen") and (ititle == "Little Zen" or title:match("Little Zen$")) then
+        local active_ws = hl.get_active_workspace()
+        if active_ws and active_ws.id and w.workspace and w.workspace.id ~= active_ws.id then
+            hl.dispatch(hl.dsp.window.move({ workspace = active_ws.id, window = w }))
+        end
+        if w.fullscreen and w.fullscreen ~= 0 then
+            hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = w }))
+        end
+        if not w.floating then
+            hl.dispatch(hl.dsp.window.float({ window = w }))
+        end
+        hl.dispatch(hl.dsp.focus({ window = w }))
+        hl.dispatch(hl.dsp.window.center())
+    end
+end)
+
+hl.on("window.title", function(w)
+    if not w or not w.mapped or not w.address then
+        return
+    end
+    local cls = w.class or ""
+    local title = w.title or ""
+    -- Re-centre once when Little Zen expands from its 680x66 URL bar to a 1200x800 page window
+    if cls:match("^zen") and title:match(" — Little Zen$") and not expanded_little_zen[w.address] then
+        expanded_little_zen[w.address] = true
+        local addr = w.address
+        hl.timer(function()
+            local cur = hl.get_active_window()
+            if cur and cur.address == addr and cur.floating then
+                hl.dispatch(hl.dsp.window.center())
+            end
+        end, { timeout = 80, type = "oneshot" })
+    end
+end)
+
+local function cleanup_little_zen_tracking(w)
+    if w and w.address then
+        expanded_little_zen[w.address] = nil
+    end
+end
+
+hl.on("window.close", cleanup_little_zen_tracking)
+hl.on("window.destroy", cleanup_little_zen_tracking)
+
 -- Bitwarden desktop application floating
 hl.window_rule({
     name  = "float_bitwarden_app",

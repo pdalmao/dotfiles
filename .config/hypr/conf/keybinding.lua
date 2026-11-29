@@ -11,6 +11,36 @@ hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + code:49", hl.dsp.exec_cmd("kitten quick-access-terminal"))
 hl.bind(mainMod .. " + u", hl.dsp.exec_cmd("kitten quick-access-terminal"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser || zen"))
+
+-- Global Zen Browser "Little Zen" spotlight searchbar (Alt+L across all windows)
+hl.bind("ALT + L", function()
+    local active = hl.get_active_window()
+    if active and active.class and active.class:match("^zen") then
+        if active.title == "Little Zen" then
+            hl.dispatch(hl.dsp.window.close({ window = active }))
+            return
+        end
+        hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = active }))
+        return
+    end
+
+    local zen_windows = hl.get_windows({ class = "^zen" })
+    local target = nil
+    for _, w in ipairs(zen_windows) do
+        local t = w.title or ""
+        if not t:match("Little Zen$") then
+            target = w
+            break
+        end
+    end
+    target = target or zen_windows[1]
+
+    if target then
+        hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = target }))
+    else
+        hl.exec_cmd("zen-browser || zen")
+    end
+end)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus --new-window"))
 hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("gnome-calculator"))
 
