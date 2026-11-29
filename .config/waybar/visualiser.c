@@ -1,6 +1,7 @@
 /*
  * Lightweight event-driven PulseAudio/PipeWire spectrum visualiser for Waybar.
- * - Disconnects capture stream completely (0% CPU) when no non-loopback audio stream is active.
+ * - Monitors strictly the ChatMix "Game" channel (Game.monitor) so Discord/Chat voice never triggers it.
+ * - Disconnects capture stream completely (0% CPU) when no uncorked stream is active on Game.
  * - Auto-hides during digital silence (>1.2s) and renders a 6-band logarithmic bar spectrum when active.
  */
 #define _GNU_SOURCE
@@ -11,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <unistd.h>
 
 #define SAMPLE_RATE 16000
@@ -55,10 +57,11 @@ static pa_mainloop     *mainloop_g = NULL;
 static pa_context      *context_g  = NULL;
 static pa_stream       *stream_g   = NULL;
 static char             current_sink_monitor[256] = "";
-static char             desired_sink_monitor[256] = "";
-static uint32_t         active_sink_idx = PA_INVALID_INDEX;
+static char             game_sink_monitor[256] = "";
+static uint32_t         game_sink_idx = PA_INVALID_INDEX;
 static int              found_active_input = 0;
 static int              query_in_flight = 0;
+static int              pending_refresh = 0;
 static char             last_json[256] = "";
 
 static void init_dsp_tables(void) {
@@ -98,10 +101,12 @@ static void emit_json(const char *text, const char *cls) {
 
 static void stop_capture_stream(void) {
     if (stream_g) {
-        pa_stream_set_read_callback(stream_g, NULL, NULL);
-        pa_stream_disconnect(stream_g);
-        pa_stream_unref(stream_g);
+        pa_stream *s = stream_g;
         stream_g = NULL;
+        pa_stream_set_read_callback(s, NULL, NULL);
+        pa_stream_set_state_callback(s, NULL, NULL);
+        pa_stream_disconnect(s);
+        pa_stream_unref(s);
     }
     current_sink_monitor[0] = '\0';
     ring_fill = 0;
@@ -218,9 +223,22 @@ static void stream_read_cb(pa_stream *s, size_t length, void *userdata) {
     }
 }
 
-static void start_capture_stream(pa_context *c, const char *monitor_source) {
-    if (stream_g && strcmp(current_sink_monitor, monitor_source) == 0)
+static void stream_state_cb(pa_stream *s, void *userdata) {
+    (void)userdata;
+    if (s != stream_g)
         return;
+    pa_stream_state_t st = pa_stream_get_state(s);
+    if (st == PA_STREAM_FAILED || st == PA_STREAM_TERMINATED) {
+        stop_capture_stream();
+    }
+}
+
+static void start_capture_stream(pa_context *c, const char *monitor_source) {
+    if (stream_g && strcmp(current_sink_monitor, monitor_source) == 0) {
+        pa_stream_state_t st = pa_stream_get_state(stream_g);
+        if (st == PA_STREAM_READY || st == PA_STREAM_CREATING)
+            return;
+    }
 
     stop_capture_stream();
 
@@ -237,6 +255,7 @@ static void start_capture_stream(pa_context *c, const char *monitor_source) {
     strncpy(current_sink_monitor, monitor_source, sizeof(current_sink_monitor) - 1);
     current_sink_monitor[sizeof(current_sink_monitor) - 1] = '\0';
 
+    pa_stream_set_state_callback(stream_g, stream_state_cb, NULL);
     pa_stream_set_read_callback(stream_g, stream_read_cb, NULL);
 
     pa_buffer_attr attr = {
@@ -256,14 +275,13 @@ static void start_capture_stream(pa_context *c, const char *monitor_source) {
     }
 }
 
-static void sink_info_cb(pa_context *c, const pa_sink_info *i, int eol, void *userdata) {
-    (void)userdata;
-    if (eol > 0 || !i)
-        return;
-    if (i->monitor_source_name && i->monitor_source_name[0] != '\0') {
-        strncpy(desired_sink_monitor, i->monitor_source_name, sizeof(desired_sink_monitor) - 1);
-        desired_sink_monitor[sizeof(desired_sink_monitor) - 1] = '\0';
-        start_capture_stream(c, desired_sink_monitor);
+static void refresh_active_streams(pa_context *c);
+
+static void finish_query(pa_context *c) {
+    query_in_flight = 0;
+    if (pending_refresh) {
+        pending_refresh = 0;
+        refresh_active_streams(c);
     }
 }
 
@@ -286,41 +304,70 @@ static int is_ignored_loopback(const pa_sink_input_info *i) {
 static void sink_input_list_cb(pa_context *c, const pa_sink_input_info *i, int eol, void *userdata) {
     (void)userdata;
     if (eol < 0) {
-        query_in_flight = 0;
         stop_capture_stream();
+        finish_query(c);
         return;
     }
     if (eol > 0) {
-        query_in_flight = 0;
-        if (!found_active_input) {
-            stop_capture_stream();
-        } else if (active_sink_idx != PA_INVALID_INDEX) {
-            pa_operation *op = pa_context_get_sink_info_by_index(c, active_sink_idx, sink_info_cb, NULL);
-            if (op) pa_operation_unref(op);
+        if (found_active_input && game_sink_monitor[0] != '\0') {
+            start_capture_stream(c, game_sink_monitor);
         } else {
-            start_capture_stream(c, "@DEFAULT_SINK@.monitor");
+            stop_capture_stream();
         }
+        finish_query(c);
         return;
     }
 
-    if (!i || i->corked || i->mute || is_ignored_loopback(i))
+    if (!i || i->corked || i->mute || i->sink != game_sink_idx || is_ignored_loopback(i))
         return;
 
-    /* Prefer music/browser streams if multiple apps are open */
-    const char *app = i->proplist ? pa_proplist_gets(i->proplist, PA_PROP_APPLICATION_NAME) : NULL;
-    if (!found_active_input || (app && (strcasestr(app, "spotify") || strcasestr(app, "spotifast") || strcasestr(app, "firefox") || strcasestr(app, "zen")))) {
-        found_active_input = 1;
-        active_sink_idx = i->sink;
+    found_active_input = 1;
+}
+
+static void game_sink_info_cb(pa_context *c, const pa_sink_info *i, int eol, void *userdata) {
+    (void)userdata;
+    if (eol < 0) {
+        /* "Game" virtual sink is not currently present (e.g. headset asleep/off) */
+        stop_capture_stream();
+        finish_query(c);
+        return;
+    }
+    if (eol == 0 && i) {
+        game_sink_idx = i->index;
+        if (i->monitor_source_name && i->monitor_source_name[0] != '\0') {
+            strncpy(game_sink_monitor, i->monitor_source_name, sizeof(game_sink_monitor) - 1);
+            game_sink_monitor[sizeof(game_sink_monitor) - 1] = '\0';
+        } else {
+            strcpy(game_sink_monitor, "Game.monitor");
+        }
+        return;
+    }
+    if (eol > 0) {
+        if (game_sink_idx == PA_INVALID_INDEX) {
+            stop_capture_stream();
+            finish_query(c);
+            return;
+        }
+        pa_operation *op = pa_context_get_sink_input_info_list(c, sink_input_list_cb, NULL);
+        if (op) {
+            pa_operation_unref(op);
+        } else {
+            stop_capture_stream();
+            finish_query(c);
+        }
     }
 }
 
 static void refresh_active_streams(pa_context *c) {
-    if (query_in_flight)
+    if (query_in_flight) {
+        pending_refresh = 1;
         return;
+    }
     query_in_flight = 1;
     found_active_input = 0;
-    active_sink_idx = PA_INVALID_INDEX;
-    pa_operation *op = pa_context_get_sink_input_info_list(c, sink_input_list_cb, NULL);
+    game_sink_idx = PA_INVALID_INDEX;
+    game_sink_monitor[0] = '\0';
+    pa_operation *op = pa_context_get_sink_info_by_name(c, "Game", game_sink_info_cb, NULL);
     if (op)
         pa_operation_unref(op);
     else
@@ -373,6 +420,7 @@ static void stdout_hup_cb(pa_mainloop_api *api, pa_io_event *e, int fd, pa_io_ev
 }
 
 int main(void) {
+    prctl(PR_SET_PDEATHSIG, SIGTERM);
     signal(SIGPIPE, SIG_DFL);
     init_dsp_tables();
     emit_json("", "idle");
@@ -384,6 +432,7 @@ int main(void) {
 
         context_g = pa_context_new(api, "waybar-visualiser");
         query_in_flight = 0;
+        pending_refresh = 0;
 
         pa_context_set_state_callback(context_g, state_cb, mainloop_g);
         if (pa_context_connect(context_g, NULL, PA_CONTEXT_NOFLAGS, NULL) >= 0) {
