@@ -144,6 +144,28 @@ tooltip label {
     color: #777777; /* Grey (Off / Standby) */
 }
 
+#custom-obs-replay {
+    padding: 0 8px;
+    color: #777777;
+}
+
+#custom-obs-replay.active {
+    color: #e06c75;
+}
+
+#custom-obs-replay.saved {
+    color: #98c379;
+    font-weight: bold;
+}
+
+#custom-obs-replay.inactive {
+    color: #e5c07b;
+}
+
+#custom-obs-replay.offline {
+    color: #5c6370;
+}
+
 #pulseaudio {
     padding: 0 10px;
     color: #ffffff;

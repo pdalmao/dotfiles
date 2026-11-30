@@ -4,6 +4,7 @@
 -- Key Bindings
 -- -----------------------------------------------------
 
+local features = require("conf.features")
 local mainMod = "SUPER"
 
 -- Applications
@@ -57,6 +58,7 @@ hl.bind(mainMod .. " + T", hl.dsp.window.float())
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggleallfloat.sh"))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + K", hl.dsp.layout("swapsplit"))
+hl.bind(mainMod .. " + R", hl.dsp.layout("colresize +conf"))
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
 
 -- Focus
@@ -97,6 +99,7 @@ hl.bind(mainMod .. " + SHIFT + A", function()
 end)
 
 hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))
+hl.bind(mainMod .. " + SHIFT + PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --annotate"))
 hl.bind("CTRL + PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --upload-area"))
 hl.bind("PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --upload-full"))
 
@@ -104,11 +107,19 @@ hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd("~/.config/hypr/scripts/wlogou
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/waypaper.sh --random"))
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/waypaper.sh"))
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-automation.sh"))
-hl.bind(mainMod .. " + CTRL + RETURN", hl.dsp.exec_cmd("pkill rofi || rofi -show drun -replace -i"))
+local launcher_cmd = features.launcher == "vicinae"
+    and "command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)"
+    or "pkill rofi || rofi -show drun -replace -i"
+local clipboard_cmd = features.launcher == "vicinae"
+    and "command -v vicinae >/dev/null 2>&1 && vicinae deeplink vicinae://extensions/vicinae/clipboard/history || ~/.config/hypr/scripts/cliphist.sh"
+    or "~/.config/hypr/scripts/cliphist.sh"
+
+hl.bind(mainMod .. " + CTRL + RETURN", hl.dsp.exec_cmd(launcher_cmd))
 hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybindings.sh"))
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("makoctl mode -t do-not-disturb && if ! makoctl mode | grep -qx do-not-disturb; then notify-send -t 1500 'Mako' 'Notifications resumed'; fi"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/waybar/launch.sh"))
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("~/.config/waybar/toggle.sh"))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/cliphist.sh"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipboard_cmd))
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.sh"))
 hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/waybar/themeswitcher.sh"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
@@ -116,27 +127,32 @@ hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hyprshade.sh"))
 hl.bind(mainMod .. " + SHIFT + Escape", hl.dsp.exec_cmd("hyprctl kill"))
 
--- Toggle Game Mode (disables compositor eye-candy for performance)
+-- Toggle Game Mode (disables compositor eye-candy & enables Mako DND)
 hl.bind(mainMod .. " + ALT + G", function()
     local anim = hl.get_config("animations.enabled")
     if anim then
+        _G.hypr_manual_gamemode = true
         hl.config({
             animations = { enabled = false },
             decoration = {
                 rounding = 0,
-                shadow = { enabled = false },
-                blur = { enabled = false },
+                shadow   = { enabled = false },
+                blur     = { enabled = false },
+                glow     = { enabled = false },
+                wobble   = { enabled = false },
             },
             general = {
-                gaps_in = 0,
-                gaps_out = 0,
+                gaps_in     = 0,
+                gaps_out    = 0,
                 border_size = 1,
             },
         })
-        hl.exec_cmd("notify-send 'Gamemode activated' 'Animations and blur disabled'")
+        hl.exec_cmd("makoctl mode -a do-not-disturb >/dev/null 2>&1; notify-send -u critical -t 1500 'Gamemode activated' 'Animations, blur, glow, wobble, and notifications disabled'")
     else
+        _G.hypr_manual_gamemode = false
+        hl.exec_cmd("makoctl mode -r do-not-disturb >/dev/null 2>&1")
         hl.dispatch(hl.dsp.reload_config())
-        hl.exec_cmd("notify-send 'Gamemode deactivated' 'Animations and blur enabled'")
+        hl.exec_cmd("notify-send -t 1500 'Gamemode deactivated' 'Visual effects and notifications restored'")
     end
 end)
 
@@ -170,5 +186,5 @@ hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("pactl set-source-mute @DEFAULT_SOUR
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))
 hl.bind("code:238", hl.dsp.exec_cmd("brightnessctl -d smc::kbd_backlight s +10"))
 hl.bind("code:237", hl.dsp.exec_cmd("brightnessctl -d smc::kbd_backlight s 10-"))
-hl.bind("Scroll_Lock", hl.dsp.exec_cmd("paplay /usr/share/sounds/freedesktop/stereo/message.oga & notify-send -t 1000 'Clip saved!' & obs-cmd replay save"))
+hl.bind("Scroll_Lock", hl.dsp.exec_cmd("paplay /usr/share/sounds/freedesktop/stereo/message.oga & obs-cmd replay save && pkill -USR1 -f obs-replay.py & notify-send -t 1000 'Clip saved!'"))
 

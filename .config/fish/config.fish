@@ -11,4 +11,9 @@ if status is-interactive
     if command -q zoxide
         zoxide init fish | source
     end
+
+    # Atuin fuzzy cross-session shell history (Ctrl+R; preserves normal Up arrow)
+    if command -q atuin
+        atuin init fish --disable-up-arrow | source
+    end
 end

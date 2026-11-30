@@ -22,6 +22,11 @@ border-color=#fdb0d3
 border-size=2
 border-radius=12
 
+# Actions
+on-button-left=dismiss
+on-button-middle=invoke-default-action
+on-button-right=dismiss-all
+
 # Urgency Criteria
 [urgency=low]
 border-color=#9d8d92
@@ -36,3 +41,10 @@ background-color=#93000af0
 text-color=#ffdad6
 border-color=#ffb4ab
 default-timeout=0
+
+# Do Not Disturb mode (SUPER+SHIFT+N or automatic during fullscreen games)
+[mode=do-not-disturb]
+invisible=1
+
+[mode=do-not-disturb urgency=critical]
+invisible=0

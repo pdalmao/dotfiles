@@ -19,6 +19,7 @@
       "custom/visualiser",
       "custom/chatmix",
       "custom/headset-battery",
+      "custom/obs-replay",
       "clock",
       "tray"
     ],
@@ -85,8 +86,14 @@
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
-      "interval": 10,
+      "interval": 30,
       "signal": 9
+    },
+    "custom/obs-replay": {
+      "exec": "$HOME/.config/waybar/obs-replay.py",
+      "return-type": "json",
+      "on-click": "obs-cmd replay toggle && pkill -USR2 -f obs-replay.py",
+      "on-click-right": "obs-cmd replay save && pkill -USR1 -f obs-replay.py"
     },
     "clock": {
       "format": "<span color=\"#ffffff\">{:%H:%M   %d/%m/%Y}</span>",
@@ -214,7 +221,7 @@
     "custom/headset-battery": {
       "exec": "$HOME/.config/waybar/headset-battery.sh",
       "return-type": "json",
-      "interval": 10,
+      "interval": 30,
       "signal": 9,
       "format": "{}"
     }

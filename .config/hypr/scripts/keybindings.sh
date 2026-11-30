@@ -1,20 +1,55 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------
-# Show Keybindings from ~/.config/hypr/conf/keybinding.lua
+# Live Keybindings Command Palette (Hyprland Lua)
+# Displays active binds from ~/.config/hypr/conf/keybinding.lua & hyprctl binds -j,
+# and executes the selected action on Enter.
 # -----------------------------------------------------
 
 config_file="$HOME/.config/hypr/conf/keybinding.lua"
+features_file="$HOME/.config/hypr/conf/features.lua"
 
-keybinds=$(python3 - "$config_file" <<'PY'
+python3 - "$config_file" "$features_file" <<'PY'
+import json
+import os
 import re
+import subprocess
 import sys
 
-path = sys.argv[1]
-entries = []
+kb_path, feat_path = sys.argv[1], sys.argv[2]
 
-with open(path, encoding="utf-8") as f:
+with open(kb_path, encoding="utf-8") as f:
     lines = f.readlines()
 
+features = {"launcher": "vicinae"}
+if os.path.exists(feat_path):
+    ft = open(feat_path, encoding="utf-8").read()
+    m = re.search(r'launcher\s*=\s*"([^"]+)"', ft)
+    if m:
+        features["launcher"] = m.group(1)
+
+launcher_cmd = (
+    "command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)"
+    if features["launcher"] == "vicinae"
+    else "pkill rofi || rofi -show drun -replace -i"
+)
+clipboard_cmd = (
+    "command -v vicinae >/dev/null 2>&1 && vicinae deeplink vicinae://extensions/vicinae/clipboard/history || ~/.config/hypr/scripts/cliphist.sh"
+    if features["launcher"] == "vicinae"
+    else "~/.config/hypr/scripts/cliphist.sh"
+)
+
+live_keys = set()
+try:
+    binds = json.loads(subprocess.check_output(["hyprctl", "binds", "-j"], text=True, timeout=1.5))
+    mod_bits = [(64, "SUPER"), (4, "CTRL"), (8, "ALT"), (1, "SHIFT")]
+    for b in binds:
+        mods = [name for bit, name in mod_bits if b.get("modmask", 0) & bit]
+        k = b.get("key") or f"code:{b.get('keycode', 0)}"
+        live_keys.add("+".join([*mods, k]).upper())
+except Exception:
+    pass
+
+entries = []
 for idx, raw in enumerate(lines):
     line = raw.strip()
     if not line.startswith("hl.bind("):
@@ -24,7 +59,6 @@ for idx, raw in enumerate(lines):
     if body.endswith(")"):
         body = body[:-1]
 
-    # Split key expression from action expression at first comma outside quotes
     in_str = False
     split_pos = -1
     for pos, ch in enumerate(body):
@@ -33,7 +67,6 @@ for idx, raw in enumerate(lines):
         elif ch == "," and not in_str:
             split_pos = pos
             break
-
     if split_pos == -1:
         continue
 
@@ -45,33 +78,66 @@ for idx, raw in enumerate(lines):
     key = re.sub(r'"\s*\.\.\s*i', "[1-9]", key)
     key = key.strip('"')
 
-    # Strip trailing bind option tables like `, { locked = true, repeating = true }`
     act = re.sub(r',\s*\{[^{}]*\}\s*$', "", act_expr).strip()
 
-    m_exec = re.match(r'^hl\.dsp\.exec_cmd\("(.*)"\)$', act)
+    # Resolve run payload for Rofi command-palette execution
+    run_kind = ""
+    run_payload = ""
+    m_exec = re.match(r'^hl\.dsp\.exec_cmd\((.*)\)$', act)
     if m_exec:
-        desc = m_exec.group(1)
-    elif act.startswith("hl.dsp.exec_cmd("):
-        desc = act[len("hl.dsp.exec_cmd("):-1].replace('" .. i', "[1-9]").strip('"')
+        inner = m_exec.group(1).strip()
+        if inner == "launcher_cmd":
+            desc = "App Launcher (" + features["launcher"] + ")"
+            run_kind, run_payload = "sh", launcher_cmd
+        elif inner == "clipboard_cmd":
+            desc = "Clipboard History (" + features["launcher"] + ")"
+            run_kind, run_payload = "sh", clipboard_cmd
+        elif '" .. i' in inner:
+            cmd_tmpl = inner.replace('" .. i', "1").strip('"')
+            desc = inner.replace('" .. i', "[1-9]").strip('"')
+            run_kind, run_payload = "sh", cmd_tmpl
+        else:
+            cmd = inner.strip('"')
+            desc = cmd
+            run_kind, run_payload = "sh", cmd
     elif act.startswith("function("):
-        # Look ahead for comment or action hint
         prev_comment = lines[idx - 1].strip() if idx > 0 else ""
         if prev_comment.startswith("--"):
             desc = prev_comment.lstrip("- ").strip()
         elif "animations.enabled" in "".join(lines[idx:idx + 5]):
             desc = "Toggle animations"
+            run_kind, run_payload = "eval", 'hl.config({ animations = { enabled = not hl.get_config("animations.enabled") } })'
         else:
             desc = "Custom Lua action"
+        if "Little Zen" in desc:
+            run_kind, run_payload = "eval", 'hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = "class:^(zen)$" }))'
+        elif "Game Mode" in desc:
+            run_kind, run_payload = "sh", "makoctl mode -t do-not-disturb && hyprctl reload"
     elif act.startswith("hl.dsp."):
         desc = act[len("hl.dsp."):]
+        if ".. i" not in act:
+            run_kind, run_payload = "eval", f"hl.dispatch({act})"
     else:
         desc = act
 
-    entries.append(f"{key}\r{desc}")
+    live_tag = "" if not live_keys or "[1-9]" in key or "mouse" in key.lower() or key.replace(" ", "").upper() in live_keys else " [inactive]"
+    entries.append((f"{key}{live_tag}\r{desc}", f"{run_kind}\t{run_payload}"))
 
-print("\n".join(entries))
-PY
+# Launch Rofi and execute the selected binding if runnable
+rofi_input = "\n".join(label for label, _ in entries)
+proc = subprocess.run(
+    ["rofi", "-dmenu", "-i", "-eh", "2", "-format", "i", "-replace", "-p", "Command Palette", "-config", os.path.expanduser("~/.config/rofi/config-compact.rasi")],
+    input=rofi_input,
+    text=True,
+    capture_output=True,
 )
+if proc.returncode != 0 or not proc.stdout.strip():
+    sys.exit(0)
 
-sleep 0.2
-rofi -dmenu -i -eh 2 -replace -p "Keybinds" -config "$HOME/.config/rofi/config-compact.rasi" <<<"$keybinds"
+choice_idx = int(proc.stdout.strip())
+run_kind, run_payload = entries[choice_idx][1].split("\t", 1)
+if run_kind == "sh" and run_payload:
+    subprocess.Popen(["setsid", "-f", "bash", "-lc", run_payload], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+elif run_kind == "eval" and run_payload:
+    subprocess.run(["hyprctl", "eval", run_payload], capture_output=True)
+PY

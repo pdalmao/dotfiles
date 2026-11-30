@@ -4,6 +4,8 @@
 -- Layer and Window Rules
 -- -----------------------------------------------------
 
+local features = require("conf.features")
+
 -- Disable layer animations on screenshot freeze & region selection overlays
 hl.layer_rule({
     match = {
@@ -54,18 +56,20 @@ hl.window_rule({
     float          = true,
     center         = true,
     suppress_event = "maximize",
+    dim_around     = features.dim_around_popups,
 })
 
 hl.window_rule({
     name  = "bitwarden_extension_popups",
     match = {
         class = "^(zen.*|firefox.*)$",
-        title = ".*Bitwarden Password Manager.*",
+        title = "^(Bitwarden( — (Zen Browser|Mozilla Firefox))?|.*Bitwarden Password Manager.*)$",
     },
     float          = true,
     size           = { 480, 630 },
     center         = true,
     suppress_event = "maximize",
+    dim_around     = features.dim_around_popups,
 })
 
 -- Zen Browser "Little Zen" spotlight searchbar & mini-browser (Alt+L)
@@ -79,6 +83,7 @@ hl.window_rule({
     float          = true,
     center         = true,
     suppress_event = "maximize",
+    dim_around     = features.dim_around_popups,
 })
 
 hl.window_rule({
@@ -89,6 +94,7 @@ hl.window_rule({
     },
     float          = true,
     suppress_event = "maximize",
+    dim_around     = features.dim_around_popups,
 })
 
 local expanded_little_zen = {}
@@ -431,11 +437,69 @@ end
 
 local handled_game_windows = {}
 local handled_launcher_windows = {}
+local fullscreen_games = {}
+local auto_gamemode_active = false
+
+local function is_fullscreen_game(w)
+    if not w or not w.mapped or not w.fullscreen or w.fullscreen == 0 then
+        return false
+    end
+    local cls = string.lower(w.class or "")
+    local icls = string.lower(w.initial_class or "")
+    local is_game_class = cls:match("^steam_app_")
+        or icls:match("^steam_app_")
+        or cls == "gamescope"
+        or icls == "gamescope"
+        or cls:match("flightsimulator")
+    return is_game_class and not is_launcher_or_splash_title(w.title)
+end
+
+local function refresh_auto_gamemode(w)
+    if not w or not w.address then
+        return
+    end
+    if is_fullscreen_game(w) then
+        fullscreen_games[w.address] = true
+    else
+        fullscreen_games[w.address] = nil
+    end
+
+    local any_active = next(fullscreen_games) ~= nil
+    if any_active and not auto_gamemode_active then
+        auto_gamemode_active = true
+        if not _G.hypr_manual_gamemode then
+            hl.config({
+                animations = { enabled = false },
+                decoration = {
+                    rounding = 0,
+                    shadow   = { enabled = false },
+                    blur     = { enabled = false },
+                    glow     = { enabled = false },
+                    wobble   = { enabled = false },
+                },
+                general = {
+                    gaps_in     = 0,
+                    gaps_out    = 0,
+                    border_size = 1,
+                },
+            })
+            hl.exec_cmd("makoctl mode -a do-not-disturb >/dev/null 2>&1")
+        end
+    elseif not any_active and auto_gamemode_active then
+        auto_gamemode_active = false
+        if not _G.hypr_manual_gamemode then
+            hl.exec_cmd("makoctl mode -r do-not-disturb >/dev/null 2>&1")
+            hl.dispatch(hl.dsp.reload_config())
+        end
+    end
+end
 
 local function sync_steam_window_mode(w)
     if not w or not w.mapped or not w.accepts_input then
         return
     end
+    refresh_auto_gamemode(w)
+
     local addr = w.address
     if not addr or handled_game_windows[addr] then
         return
@@ -474,11 +538,20 @@ local function cleanup_steam_window_tracking(w)
     if w and w.address then
         handled_game_windows[w.address] = nil
         handled_launcher_windows[w.address] = nil
+        fullscreen_games[w.address] = nil
+        if auto_gamemode_active and next(fullscreen_games) == nil then
+            auto_gamemode_active = false
+            if not _G.hypr_manual_gamemode then
+                hl.exec_cmd("makoctl mode -r do-not-disturb >/dev/null 2>&1")
+                hl.dispatch(hl.dsp.reload_config())
+            end
+        end
     end
 end
 
 hl.on("window.open", sync_steam_window_mode)
 hl.on("window.title", sync_steam_window_mode)
+hl.on("window.fullscreen", refresh_auto_gamemode)
 hl.on("window.close", cleanup_steam_window_tracking)
 hl.on("window.destroy", cleanup_steam_window_tracking)
 

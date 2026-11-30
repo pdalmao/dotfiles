@@ -22,6 +22,11 @@ border-color={{colors.primary.default.hex}}
 border-size=2
 border-radius=12
 
+# Actions
+on-button-left=dismiss
+on-button-middle=invoke-default-action
+on-button-right=dismiss-all
+
 # Urgency Criteria
 [urgency=low]
 border-color={{colors.outline.default.hex}}
@@ -36,3 +41,10 @@ background-color={{colors.error_container.default.hex}}f0
 text-color={{colors.on_error_container.default.hex}}
 border-color={{colors.error.default.hex}}
 default-timeout=0
+
+# Do Not Disturb mode (SUPER+SHIFT+N or automatic during fullscreen games)
+[mode=do-not-disturb]
+invisible=1
+
+[mode=do-not-disturb urgency=critical]
+invisible=0

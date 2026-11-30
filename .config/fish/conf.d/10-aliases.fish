@@ -51,6 +51,7 @@ alias clock='tty-clock -c -C 6'
 alias system='btop'
 alias wallpaper='waypaper'
 alias reload-hypr='hyprctl reload'
+alias hypr-features='~/.config/hypr/scripts/toggle-features.sh'
 
 # -----------------------------------------------------
 # Dotfiles Management

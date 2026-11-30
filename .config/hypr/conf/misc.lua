@@ -13,6 +13,7 @@ hl.config({
         middle_click_paste           = false,
         mouse_move_enables_dpms      = true,
         key_press_enables_dpms       = true,
+        vrr                          = 2, -- Fullscreen Adaptive Sync / FreeSync on games & video
     },
     xwayland = {
         force_zero_scaling   = true,

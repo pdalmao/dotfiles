@@ -4,6 +4,8 @@
 -- Workspace Rules & Monitor Pinning
 -- -----------------------------------------------------
 
+local features = require("conf.features")
+
 -- DP-1 (Ultrawide Primary): Workspaces 1, 3, 4, 5
 hl.workspace_rule({
     workspace = "1",
@@ -26,6 +28,7 @@ hl.workspace_rule({
 hl.workspace_rule({
     workspace = "4",
     monitor   = "DP-1",
+    layout    = features.scrolling_ws4 and "scrolling" or "dwindle",
 })
 
 hl.workspace_rule({
