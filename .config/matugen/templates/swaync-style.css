@@ -113,13 +113,3 @@
     padding: 8px;
     border: 1px solid alpha(@outline, 0.25);
 }
-
-.widget-volume scale trough {
-    background: @surface_container_high;
-    border-radius: 999px;
-}
-
-.widget-volume scale highlight {
-    background: @primary;
-    border-radius: 999px;
-}

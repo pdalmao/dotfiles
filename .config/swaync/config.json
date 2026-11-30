@@ -21,7 +21,7 @@
   "fit-to-screen": false,
   "relative-timestamps": true,
   "control-center-width": 420,
-  "control-center-height": 680,
+  "control-center-height": 1050,
   "notification-window-width": 380,
   "keyboard-shortcuts": true,
   "image-visibility": "when-available",
@@ -34,7 +34,6 @@
     "dnd",
     "buttons-grid",
     "mpris",
-    "volume",
     "notifications"
   ],
   "widget-config": {
@@ -51,10 +50,6 @@
       "image-radius": 8,
       "blur": true,
       "show-album-art": "when-available"
-    },
-    "volume": {
-      "label": "󰕾",
-      "show-per-app": false
     },
     "buttons-grid": {
       "buttons-per-row": 3,
