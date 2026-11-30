@@ -56,12 +56,12 @@ def check_replay_state() -> tuple[str, str, str]:
         )
         if pg.returncode != 0:
             return (
-                "󰑋 !",
+                " !",
                 "OBS Studio is not running — replay clips are not armed",
                 "offline",
             )
     except Exception:
-        return ("󰑋 !", "OBS status check failed", "offline")
+        return (" !", "OBS status check failed", "offline")
 
     try:
         res = subprocess.run(
@@ -73,23 +73,23 @@ def check_replay_state() -> tuple[str, str, str]:
         out = (res.stdout + "\n" + res.stderr).lower()
         if res.returncode == 0 and "running" in out and "not running" not in out:
             return (
-                "󰑋",
+                "",
                 "OBS Replay Buffer active (Scroll Lock to save 2m clip, click to toggle)",
                 "active",
             )
         if res.returncode == 0:
             return (
-                "󰑋 off",
+                " off",
                 "OBS is running, but Replay Buffer is paused (click to start)",
                 "inactive",
             )
         return (
-            "󰑋 ?",
+            " ?",
             "OBS running (WebSocket unavailable — check Tools -> WebSocket Server)",
             "inactive",
         )
     except Exception:
-        return ("󰑋 ?", "Timed out querying OBS WebSocket", "inactive")
+        return (" ?", "Timed out querying OBS WebSocket", "inactive")
 
 
 def main() -> None:
@@ -101,7 +101,7 @@ def main() -> None:
         now = time.monotonic()
         if now < flash_until:
             emit(
-                "󰑋 Saved!",
+                " Saved!",
                 "Replay Buffer clip saved to /run/media/pda/HDD/videos/obs",
                 "saved",
             )

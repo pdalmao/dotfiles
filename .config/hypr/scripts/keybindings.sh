@@ -33,7 +33,7 @@ launcher_cmd = (
     else "pkill rofi || rofi -show drun -replace -i"
 )
 clipboard_cmd = (
-    "command -v vicinae >/dev/null 2>&1 && vicinae deeplink vicinae://extensions/vicinae/clipboard/history || ~/.config/hypr/scripts/cliphist.sh"
+    "command -v vicinae >/dev/null 2>&1 && vicinae cmd launch clipboard:history || ~/.config/hypr/scripts/cliphist.sh"
     if features["launcher"] == "vicinae"
     else "~/.config/hypr/scripts/cliphist.sh"
 )

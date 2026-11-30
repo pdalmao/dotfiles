@@ -92,3 +92,11 @@ hl.layer_rule({
     },
     blur = true,
 })
+
+hl.layer_rule({
+    match = {
+        namespace = "^(swaync-control-center|swaync-notification-window)$",
+    },
+    blur = true,
+    ignore_alpha = 0.5,
+})

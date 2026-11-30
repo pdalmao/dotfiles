@@ -19,7 +19,6 @@
       "custom/visualiser",
       "custom/chatmix",
       "custom/headset-battery",
-      "custom/obs-replay",
       "clock",
       "tray"
     ],
@@ -89,12 +88,6 @@
       "interval": 30,
       "signal": 9
     },
-    "custom/obs-replay": {
-      "exec": "$HOME/.config/waybar/obs-replay.py",
-      "return-type": "json",
-      "on-click": "obs-cmd replay toggle && pkill -USR2 -f obs-replay.py",
-      "on-click-right": "obs-cmd replay save && pkill -USR1 -f obs-replay.py"
-    },
     "clock": {
       "format": "<span color=\"#ffffff\">{:%H:%M   %d/%m/%Y}</span>",
       "tooltip": true,
@@ -141,6 +134,7 @@
       "hyprland/window"
     ],
     "modules-right": [
+      "custom/obs-replay",
       "custom/chatmix",
       "custom/headset-battery",
       "clock"
@@ -209,6 +203,12 @@
     "custom/temp": {
       "exec": "$HOME/.config/waybar/temp-monitor.py",
       "return-type": "json"
+    },
+    "custom/obs-replay": {
+      "exec": "$HOME/.config/waybar/obs-replay.py",
+      "return-type": "json",
+      "on-click": "obs-cmd replay toggle && pkill -USR2 -f obs-replay.py",
+      "on-click-right": "obs-cmd replay save && pkill -USR1 -f obs-replay.py"
     },
     "custom/chatmix": {
       "exec": "$HOME/.config/waybar/chatmix",

@@ -23,11 +23,7 @@ screenshot_folder="$HOME/Pictures/screenshots"
 mkdir -p "$screenshot_folder"
 target_file="$screenshot_folder/$NAME"
 
-if command -v satty >/dev/null 2>&1; then
-    export GRIMBLAST_EDITOR="satty --filename"
-else
-    export GRIMBLAST_EDITOR="pinta"
-fi
+export GRIMBLAST_EDITOR="pinta"
 
 # Quick instant mode: full screen
 take_instant_full() {
@@ -67,31 +63,6 @@ take_instant_area() {
 take_instant_output() {
     if grimblast save output "$target_file"; then
         notify-send -t 1000 "Screenshot saved to $target_file"
-        paplay /usr/share/sounds/freedesktop/stereo/screen-capture.oga &
-    fi
-}
-
-# Region selection with interactive Satty annotation overlay
-take_instant_annotate() {
-    if ! command -v satty >/dev/null 2>&1; then
-        notify-send -u normal -t 3500 "Satty not installed" "Install satty first: sudo pacman -S satty"
-        return 1
-    fi
-
-    local pid_picker region
-    LD_PRELOAD="$HOME/.local/lib/libhyprpicker_notransform.so" hyprpicker -r -z &
-    pid_picker=$!
-    trap 'kill "$pid_picker" 2>/dev/null' EXIT
-    sleep 0.1
-
-    region=$(slurp -b "#00000080" -c "#888888ff" -w 1) || exit 0
-    [[ -z "$region" ]] && exit 0
-
-    if grim -g "$region" - | {
-        kill "$pid_picker" 2>/dev/null
-        trap - EXIT
-        satty --filename - --output-filename "$target_file" --copy-command wl-copy
-    }; then
         paplay /usr/share/sounds/freedesktop/stereo/screen-capture.oga &
     fi
 }
@@ -137,10 +108,6 @@ case "${1:-}" in
         ;;
     --instant-area)
         take_instant_area
-        exit 0
-        ;;
-    --annotate)
-        take_instant_annotate
         exit 0
         ;;
     --upload-full)

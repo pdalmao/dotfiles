@@ -9,7 +9,7 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo ":: Linking ~/.config directories..."
 mkdir -p "$HOME/.config" "$HOME/.local/lib"
 
-for dir in hypr waybar rofi kitty mako matugen wlogout waypaper fastfetch ohmyposh zshrc bashrc fish fontconfig; do
+for dir in hypr waybar rofi kitty mako swaync matugen wlogout waypaper fastfetch ohmyposh zshrc bashrc fish fontconfig; do
     target="$HOME/.config/$dir"
     if [ -e "$target" ] && [ ! -L "$target" ]; then
         echo "   Backing up existing $target -> ${target}.bak"

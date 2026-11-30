@@ -13,7 +13,7 @@ hl.config({
     },
     scrolling = {
         column_width             = 0.55,
-        explicit_column_widths   = "0.33, 0.5, 0.66, 1.0",
+        explicit_column_widths   = "0.33,0.5,0.66,1.0",
         fullscreen_on_one_column = false,
         focus_fit_method         = 1,
         follow_focus             = true,

@@ -483,12 +483,12 @@ local function refresh_auto_gamemode(w)
                     border_size = 1,
                 },
             })
-            hl.exec_cmd("makoctl mode -a do-not-disturb >/dev/null 2>&1")
+            hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-on")
         end
     elseif not any_active and auto_gamemode_active then
         auto_gamemode_active = false
         if not _G.hypr_manual_gamemode then
-            hl.exec_cmd("makoctl mode -r do-not-disturb >/dev/null 2>&1")
+            hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-off")
             hl.dispatch(hl.dsp.reload_config())
         end
     end
@@ -542,7 +542,7 @@ local function cleanup_steam_window_tracking(w)
         if auto_gamemode_active and next(fullscreen_games) == nil then
             auto_gamemode_active = false
             if not _G.hypr_manual_gamemode then
-                hl.exec_cmd("makoctl mode -r do-not-disturb >/dev/null 2>&1")
+                hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-off")
                 hl.dispatch(hl.dsp.reload_config())
             end
         end
