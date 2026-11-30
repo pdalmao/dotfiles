@@ -6,9 +6,9 @@
   "control-center-layer": "top",
   "layer-shell": true,
   "cssPriority": "user",
-  "control-center-margin-top": 12,
-  "control-center-margin-bottom": 12,
-  "control-center-margin-right": 14,
+  "control-center-margin-top": 8,
+  "control-center-margin-bottom": 8,
+  "control-center-margin-right": 10,
   "control-center-margin-left": 0,
   "notification-2fa-action": true,
   "notification-inline-replies": true,
@@ -18,11 +18,10 @@
   "timeout": 6,
   "timeout-low": 4,
   "timeout-critical": 0,
-  "fit-to-screen": false,
+  "fit-to-screen": true,
   "relative-timestamps": true,
-  "control-center-width": 420,
-  "control-center-height": 1050,
-  "notification-window-width": 380,
+  "control-center-width": 400,
+  "notification-window-width": 370,
   "keyboard-shortcuts": true,
   "image-visibility": "when-available",
   "transition-time": 80,
@@ -31,42 +30,48 @@
   "script-fail-notify": true,
   "widgets": [
     "title",
-    "dnd",
-    "buttons-grid",
+    "notifications",
     "mpris",
-    "notifications"
+    "buttons-grid"
   ],
   "widget-config": {
     "title": {
       "text": "Notifications",
       "clear-all-button": true,
-      "button-text": "Clear All"
+      "button-text": "Clear all"
     },
-    "dnd": {
-      "text": "Do Not Disturb"
+    "notifications": {
+      "vexpand": true
     },
     "mpris": {
-      "image-size": 64,
-      "image-radius": 8,
-      "blur": true,
-      "show-album-art": "when-available"
+      "show-album-art": "when-available",
+      "autohide": true
     },
     "buttons-grid": {
-      "buttons-per-row": 3,
+      "buttons-per-row": 2,
       "actions": [
         {
-          "label": "󰊗 Game Mode",
+          "label": "󰂛  Do Not Disturb",
           "type": "toggle",
-          "active": false,
-          "command": "bash -lc 'anim=$(hyprctl getoption animations:enabled -j | jq -r .int); if [ \"$anim\" = \"1\" ]; then hyprctl eval \"hl.dispatch(hl.dsp.reload_config())\"; else hyprctl keyword animations:enabled 0; fi'"
+          "update-command": "swaync-client -D",
+          "command": "bash -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = \"true\" ]; then swaync-client -dn; else swaync-client -df; fi'"
         },
         {
-          "label": "󰛨 Hyprshade",
-          "command": "~/.config/hypr/scripts/hyprshade.sh"
+          "label": "󰖔  Night Light",
+          "type": "toggle",
+          "update-command": "bash -c 'test -n \"$(hyprshade current 2>/dev/null)\" && echo true || echo false'",
+          "command": "bash -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = \"true\" ]; then hyprshade on blue-light-filter; else hyprshade off; fi'"
         },
         {
-          "label": "󰑓 Reload",
-          "command": "hyprctl reload"
+          "label": "󰊗  Game Mode",
+          "type": "toggle",
+          "update-command": "bash -c 'hyprctl repl \"return hl.get_config([[animations.enabled]]) and [[false]] or [[true]]\" 2>/dev/null || echo false'",
+          "command": "bash -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = \"true\" ]; then hyprctl eval \"_G.hypr_manual_gamemode = true; hl.config({ animations = { enabled = false }, decoration = { rounding = 0, shadow = { enabled = false }, blur = { enabled = false }, glow = { enabled = false }, wobble = { enabled = false } }, general = { gaps_in = 0, gaps_out = 0, border_size = 1 } })\"; else hyprctl eval \"_G.hypr_manual_gamemode = false; hl.dispatch(hl.dsp.reload_config())\"; fi'"
+        },
+        {
+          "label": "󰹑  Screen Snip",
+          "type": "normal",
+          "command": "bash -c 'swaync-client -cp && sleep 0.25 && /home/pda/.config/hypr/scripts/screenshot.sh --upload-area'"
         }
       ]
     }

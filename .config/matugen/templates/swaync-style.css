@@ -11,31 +11,79 @@
 @define-color on_error_container {{colors.on_error_container.default.hex}};
 @define-color outline {{colors.outline.default.hex}};
 
+:root {
+    --border-radius: 10px;
+    --mpris-album-art-icon-size: 52px;
+}
+
 * {
     font-family: "Google Sans Code NF", "JetBrainsMono Nerd Font", sans-serif;
     font-size: 13px;
 }
 
 .control-center {
-    background: alpha(@surface, 0.86);
+    background: alpha(@surface, 0.88);
     color: @on_surface;
-    border: 2px solid alpha(@primary, 0.75);
+    border: 1px solid alpha(@outline, 0.35);
     border-radius: 14px;
-    padding: 10px;
+    padding: 12px;
+}
+
+.control-center .control-center-list {
+    background: transparent;
+}
+
+.control-center .control-center-list-placeholder {
+    color: @on_surface_variant;
+    opacity: 0.65;
+}
+
+.widget {
+    margin: 4px 0;
+    padding: 0;
+}
+
+.widget-title {
+    margin-bottom: 6px;
+}
+
+.widget-title > label {
+    font-size: 15px;
+    font-weight: 700;
+    color: @on_surface;
+}
+
+.widget-title > button {
+    background: alpha(@surface_container_high, 0.75);
+    color: @on_surface;
+    border: 1px solid alpha(@outline, 0.3);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.widget-title > button:hover {
+    background: @primary;
+    color: @on_primary;
+    border-color: @primary;
 }
 
 .notification-row {
     outline: none;
-    margin: 4px 0;
+    margin: 0;
+}
+
+.notification-row .notification-background {
+    padding: 4px 2px;
 }
 
 .notification {
     background: alpha(@surface_container, 0.90);
     color: @on_surface;
-    border: 2px solid alpha(@primary, 0.85);
-    border-radius: 12px;
+    border: 1px solid alpha(@outline, 0.28);
+    border-radius: 10px;
     padding: 8px 10px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 .notification.critical {
@@ -74,42 +122,56 @@
     color: @on_primary;
 }
 
-.widget-title > label {
-    font-size: 15px;
-    font-weight: 700;
-    color: @on_surface;
-}
-
-.widget-title > button,
-.widget-buttons-grid > flowbox > flowboxchild > button {
+.widget-mpris .widget-mpris-player {
     background: @surface_container;
-    color: @on_surface;
-    border: 1px solid alpha(@outline, 0.35);
-    border-radius: 8px;
-    padding: 6px 10px;
+    border-radius: 10px;
+    margin: 4px 0;
+    border: 1px solid alpha(@outline, 0.25);
 }
 
-.widget-title > button:hover,
-.widget-buttons-grid > flowbox > flowboxchild > button:hover,
-.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {
+.widget-mpris .widget-mpris-player .mpris-overlay {
+    padding: 10px;
+}
+
+.widget-buttons-grid {
+    background: alpha(@surface_container, 0.55);
+    border: 1px solid alpha(@outline, 0.22);
+    border-radius: 12px;
+    padding: 6px;
+    margin-top: 6px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+    background: alpha(@surface_container_high, 0.85);
+    color: @on_surface;
+    border: 1px solid alpha(@outline, 0.28);
+    border-radius: 9px;
+    min-height: 40px;
+    padding: 8px 12px;
+    margin: 3px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+    background: alpha(@surface_container_high, 1.0);
+    border-color: alpha(@primary, 0.65);
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked,
+.widget-buttons-grid > flowbox > flowboxchild > button.toggle.active {
     background: @primary;
     color: @on_primary;
     border-color: @primary;
 }
 
-.widget-dnd > switch {
-    background: @surface_container_high;
+scrollbar trough {
+    background: transparent;
+}
+
+scrollbar slider {
+    min-width: 4px;
+    min-height: 24px;
     border-radius: 999px;
-    border: 1px solid alpha(@outline, 0.4);
-}
-
-.widget-dnd > switch:checked {
-    background: @primary;
-}
-
-.widget-mpris-player {
-    background: @surface_container;
-    border-radius: 10px;
-    padding: 8px;
-    border: 1px solid alpha(@outline, 0.25);
+    background: alpha(@outline, 0.35);
 }

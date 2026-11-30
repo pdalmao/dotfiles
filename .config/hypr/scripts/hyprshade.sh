@@ -27,7 +27,7 @@ if [[ "${1:-}" == "rofi" ]]; then
         fi
     fi
 else
-    hyprshade_filter="blue-light-filter-50"
+    hyprshade_filter="blue-light-filter"
     if [[ -f "$HOME/.cache/hyprland-dotfiles/hyprshade.sh" ]]; then
         # shellcheck source=/dev/null
         source "$HOME/.cache/hyprland-dotfiles/hyprshade.sh"
