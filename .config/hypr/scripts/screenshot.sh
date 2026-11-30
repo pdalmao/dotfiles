@@ -27,14 +27,21 @@ export GRIMBLAST_EDITOR="pinta"
 
 # Quick instant mode: full screen
 take_instant_full() {
+    local quiet=0
+    [[ "${1:-}" == "--quiet" ]] && quiet=1
     if grim "$target_file"; then
-        notify-send -t 1000 "Screenshot saved to $target_file"
+        if (( ! quiet )); then
+            notify-send -t 2000 -i "$target_file" -h string:x-canonical-private-synchronous:screenshot \
+                "Screenshot Saved" "$target_file"
+        fi
         paplay /usr/share/sounds/freedesktop/stereo/screen-capture.oga &
     fi
 }
 
 # Quick instant mode: area selection
 take_instant_area() {
+    local quiet=0
+    [[ "${1:-}" == "--quiet" ]] && quiet=1
     local pid_picker region
 
     # Freeze screen for region selection
@@ -51,7 +58,10 @@ take_instant_area() {
     if grim -g "$region" "$target_file"; then
         kill "$pid_picker" 2>/dev/null
         trap - EXIT
-        notify-send -t 1000 "Screenshot saved to $target_file"
+        if (( ! quiet )); then
+            notify-send -t 2000 -i "$target_file" -h string:x-canonical-private-synchronous:screenshot \
+                "Screenshot Saved" "$target_file"
+        fi
         paplay /usr/share/sounds/freedesktop/stereo/screen-capture.oga &
     else
         kill "$pid_picker" 2>/dev/null
@@ -61,8 +71,13 @@ take_instant_area() {
 }
 
 take_instant_output() {
+    local quiet=0
+    [[ "${1:-}" == "--quiet" ]] && quiet=1
     if grimblast save output "$target_file"; then
-        notify-send -t 1000 "Screenshot saved to $target_file"
+        if (( ! quiet )); then
+            notify-send -t 2000 -i "$target_file" -h string:x-canonical-private-synchronous:screenshot \
+                "Screenshot Saved" "$target_file"
+        fi
         paplay /usr/share/sounds/freedesktop/stereo/screen-capture.oga &
     fi
 }
@@ -70,14 +85,18 @@ take_instant_output() {
 # Upload saved screenshot to custom API
 upload_screenshot() {
     local uploaded_file="$target_file"
-    local SHAREABLE_URL
+    local SHAREABLE_URL mime_type
 
     if [[ ! -f "$uploaded_file" ]]; then
-        notify-send -t 3000 "Upload Failed 🛑" "Screenshot file not found: $uploaded_file"
+        notify-send -t 3000 -h string:x-canonical-private-synchronous:screenshot \
+            "Upload Failed 🛑" "Screenshot file not found: $uploaded_file"
         return 1
     fi
 
-    notify-send -t 1000 "Uploading Screenshot..."
+    # Copy raw image to clipboard first so both image and URL remain in Vicinae clipboard history
+    mime_type=$(file --brief --mime-type "$uploaded_file" 2>/dev/null)
+    [[ "$mime_type" == image/* ]] || mime_type="image/png"
+    wl-copy --type "$mime_type" < "$uploaded_file"
 
     SHAREABLE_URL=$(curl -s -X POST "$API_UPLOAD_URL" \
         -H "x-api-key: $API_AUTH_TOKEN" \
@@ -86,10 +105,12 @@ upload_screenshot() {
 
     if [[ "$SHAREABLE_URL" == http* ]]; then
         printf '%s' "$SHAREABLE_URL" | wl-copy
-        notify-send -t 5000 "Upload Successful! 🚀" "URL copied to clipboard:
+        notify-send -t 4000 -i "$uploaded_file" -h string:x-canonical-private-synchronous:screenshot \
+            "Screenshot Uploaded" "URL & image copied to clipboard:
 $SHAREABLE_URL"
     else
-        notify-send -t 5000 "Upload Error ⚠️" "Server Response: $SHAREABLE_URL"
+        notify-send -t 5000 -i "$uploaded_file" -h string:x-canonical-private-synchronous:screenshot \
+            "Upload Error ⚠️" "Image is still in clipboard. Server Response: $SHAREABLE_URL"
         return 1
     fi
 }
@@ -111,11 +132,11 @@ case "${1:-}" in
         exit 0
         ;;
     --upload-full)
-        take_instant_output && upload_screenshot
+        take_instant_output --quiet && upload_screenshot
         exit 0
         ;;
     --upload-area)
-        take_instant_area && upload_screenshot
+        take_instant_area --quiet && upload_screenshot
         exit 0
         ;;
 esac

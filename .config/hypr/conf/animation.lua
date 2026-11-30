@@ -39,7 +39,7 @@ if features.spring_animations then
     hl.animation({ leaf = "windowsOut",       enabled = true, speed = 3.0, bezier = "md3_accel",     style = "popin 75%" })
     hl.animation({ leaf = "border",           enabled = true, speed = 8.0, bezier = "md3_decel" })
     hl.animation({ leaf = "fade",             enabled = true, speed = 3.5, bezier = "md3_decel" })
-    hl.animation({ leaf = "layersIn",         enabled = true, speed = 4.0, spring = "spring_snappy", style = "popin 88%" })
+    hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.5, bezier = "md3_decel",     style = "fade" })
     hl.animation({ leaf = "layersOut",        enabled = true, speed = 2.0, bezier = "menu_accel" })
     hl.animation({ leaf = "fadeLayersIn",     enabled = true, speed = 2.5, bezier = "menu_decel" })
     hl.animation({ leaf = "fadeLayersOut",    enabled = true, speed = 4.5, bezier = "menu_accel" })
