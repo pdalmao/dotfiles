@@ -22,7 +22,7 @@
 }
 
 .control-center {
-    background: alpha(@surface, 0.88);
+    background: alpha(@surface, 0.94);
     color: @on_surface;
     border: 1px solid alpha(@outline, 0.35);
     border-radius: 14px;
@@ -78,7 +78,7 @@
 }
 
 .notification {
-    background: alpha(@surface_container, 0.90);
+    background: alpha(@surface_container, 0.95);
     color: @on_surface;
     border: 1px solid alpha(@outline, 0.28);
     border-radius: 10px;

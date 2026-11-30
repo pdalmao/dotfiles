@@ -38,9 +38,9 @@ case "${1:-}" in
         ;;
     gamemode)
         if [[ "$state" == "true" ]]; then
-            hyprctl eval '_G.hypr_manual_gamemode = true; hl.config({ animations = { enabled = false }, decoration = { rounding = 0, shadow = { enabled = false }, blur = { enabled = false }, glow = { enabled = false }, wobble = { enabled = false } }, general = { gaps_in = 0, gaps_out = 0, border_size = 1 } })' >/dev/null 2>&1
+            hyprctl eval '_G.hypr_manual_gamemode = true; _G.set_gamemode(true)' >/dev/null 2>&1
         else
-            hyprctl eval '_G.hypr_manual_gamemode = false; hl.dispatch(hl.dsp.reload_config())' >/dev/null 2>&1
+            hyprctl eval '_G.hypr_manual_gamemode = false; _G.set_gamemode(false)' >/dev/null 2>&1
         fi
         ;;
     bluetooth)

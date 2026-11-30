@@ -495,6 +495,41 @@ local function is_fullscreen_game(w)
     return is_game_class and not is_launcher_or_splash_title(w.title)
 end
 
+local gamemode_opaque_rule = hl.window_rule({
+    name  = "gamemode_force_opaque",
+    match = {
+        class = ".*",
+    },
+    opaque     = true,
+    force_rgbx = true,
+    enabled    = false,
+})
+
+function _G.set_gamemode(enabled)
+    if enabled then
+        gamemode_opaque_rule:set_enabled(true)
+        hl.config({
+            animations = { enabled = false },
+            decoration = {
+                rounding = 0,
+                shadow   = { enabled = false },
+                blur     = { enabled = false },
+                glow     = { enabled = false },
+                wobble   = { enabled = false },
+            },
+            general = {
+                gaps_in     = 0,
+                gaps_out    = 0,
+                border_size = 1,
+            },
+        })
+        hl.exec_scheduled_prop_refresh_immediately()
+    else
+        gamemode_opaque_rule:set_enabled(false)
+        hl.dispatch(hl.dsp.reload_config())
+    end
+end
+
 local function refresh_auto_gamemode(w)
     if not w or not w.address then
         return
@@ -509,28 +544,14 @@ local function refresh_auto_gamemode(w)
     if any_active and not auto_gamemode_active then
         auto_gamemode_active = true
         if not _G.hypr_manual_gamemode then
-            hl.config({
-                animations = { enabled = false },
-                decoration = {
-                    rounding = 0,
-                    shadow   = { enabled = false },
-                    blur     = { enabled = false },
-                    glow     = { enabled = false },
-                    wobble   = { enabled = false },
-                },
-                general = {
-                    gaps_in     = 0,
-                    gaps_out    = 0,
-                    border_size = 1,
-                },
-            })
+            _G.set_gamemode(true)
             hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-on")
         end
     elseif not any_active and auto_gamemode_active then
         auto_gamemode_active = false
         if not _G.hypr_manual_gamemode then
             hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-off")
-            hl.dispatch(hl.dsp.reload_config())
+            _G.set_gamemode(false)
         end
     end
 end
@@ -584,7 +605,7 @@ local function cleanup_steam_window_tracking(w)
             auto_gamemode_active = false
             if not _G.hypr_manual_gamemode then
                 hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-off")
-                hl.dispatch(hl.dsp.reload_config())
+                _G.set_gamemode(false)
             end
         end
     end

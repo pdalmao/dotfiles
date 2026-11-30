@@ -154,26 +154,12 @@ hl.bind(mainMod .. " + ALT + G", function()
     local anim = hl.get_config("animations.enabled")
     if anim then
         _G.hypr_manual_gamemode = true
-        hl.config({
-            animations = { enabled = false },
-            decoration = {
-                rounding = 0,
-                shadow   = { enabled = false },
-                blur     = { enabled = false },
-                glow     = { enabled = false },
-                wobble   = { enabled = false },
-            },
-            general = {
-                gaps_in     = 0,
-                gaps_out    = 0,
-                border_size = 1,
-            },
-        })
+        _G.set_gamemode(true)
         hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-on; notify-send -u critical -t 1500 'Gamemode activated' 'Animations, blur, glow, wobble, and notifications disabled'")
     else
         _G.hypr_manual_gamemode = false
         hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-off")
-        hl.dispatch(hl.dsp.reload_config())
+        _G.set_gamemode(false)
         hl.exec_cmd("notify-send -t 1500 'Gamemode deactivated' 'Visual effects and notifications restored'")
     end
 end)
