@@ -398,7 +398,7 @@ hl.window_rule({
 hl.window_rule({
     name  = "workspace_3_steam_base",
     match = {
-        class = "^(steam_app_.*|gamescope)$",
+        class = "(?i)^(steam_app_.*|gamescope|.*flightsimulator.*)$",
     },
     workspace        = 3,
     monitor          = "DP-1",
@@ -411,7 +411,7 @@ hl.window_rule({
 hl.window_rule({
     name  = "workspace_3_games_initial_base",
     match = {
-        initial_class = "^(steam_app_.*|gamescope)$",
+        initial_class = "(?i)^(steam_app_.*|gamescope|.*flightsimulator.*)$",
     },
     workspace        = 3,
     monitor          = "DP-1",
@@ -425,7 +425,7 @@ hl.window_rule({
 hl.window_rule({
     name  = "fullscreen_steam_games",
     match = {
-        class = "^(steam_app_.*|gamescope)$",
+        class = "(?i)^(steam_app_.*|gamescope|.*flightsimulator.*)$",
         title = "negative:" .. LAUNCHER_SPLASH_REGEX,
     },
     fullscreen = true,

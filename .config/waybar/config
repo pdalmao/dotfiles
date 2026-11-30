@@ -107,7 +107,13 @@
       }
     },
     "tray": {
-      "spacing": 10
+      "spacing": 10,
+      "ignore-list": [
+        "spotifast",
+        "discord",
+        "steam",
+        "vicinae"
+      ]
     },
     "custom/gpu": {
       "exec": "$HOME/.config/waybar/gpu-usage.py",
