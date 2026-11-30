@@ -53,25 +53,25 @@
         {
           "label": "󰂛  Do Not Disturb",
           "type": "toggle",
-          "update-command": "swaync-client -D",
-          "command": "bash -c 'state=\"$SWAYNC_TOGGLE_STATE\"; setsid -f bash -c \"sleep 0.05; if [ \\\"\\$1\\\" = true ]; then swaync-client -dn; else swaync-client -df; fi\" _ \"$state\" </dev/null >/dev/null 2>&1'"
+          "update-command": "/home/pda/.config/hypr/scripts/swaync-action.sh dnd-state",
+          "command": "/home/pda/.config/hypr/scripts/swaync-action.sh dnd"
         },
         {
           "label": "󰖔  Night Light",
           "type": "toggle",
-          "update-command": "bash -c 'test -n \"$(hyprshade current 2>/dev/null)\" && echo true || echo false'",
-          "command": "bash -c 'state=\"$SWAYNC_TOGGLE_STATE\"; setsid -f bash -c \"if [ \\\"\\$1\\\" = true ]; then hyprshade on blue-light-filter; else hyprshade off; fi\" _ \"$state\" </dev/null >/dev/null 2>&1'"
+          "update-command": "/home/pda/.config/hypr/scripts/swaync-action.sh nightlight-state",
+          "command": "/home/pda/.config/hypr/scripts/swaync-action.sh nightlight"
         },
         {
           "label": "󰊗  Game Mode",
           "type": "toggle",
-          "update-command": "bash -c 'hyprctl repl \"return hl.get_config([[animations.enabled]]) and [[false]] or [[true]]\" 2>/dev/null || echo false'",
-          "command": "bash -c 'state=\"$SWAYNC_TOGGLE_STATE\"; setsid -f bash -c \"if [ \\\"\\$1\\\" = true ]; then hyprctl eval \\\"_G.hypr_manual_gamemode = true; hl.config({ animations = { enabled = false }, decoration = { rounding = 0, shadow = { enabled = false }, blur = { enabled = false }, glow = { enabled = false }, wobble = { enabled = false } }, general = { gaps_in = 0, gaps_out = 0, border_size = 1 } })\\\"; else hyprctl eval \\\"_G.hypr_manual_gamemode = false; hl.dispatch(hl.dsp.reload_config())\\\"; fi\" _ \"$state\" </dev/null >/dev/null 2>&1'"
+          "update-command": "/home/pda/.config/hypr/scripts/swaync-action.sh gamemode-state",
+          "command": "/home/pda/.config/hypr/scripts/swaync-action.sh gamemode"
         },
         {
           "label": "󰂯  Bluetooth",
           "type": "normal",
-          "command": "bash -c 'setsid -f bash -c \"sleep 0.05; swaync-client -cp; blueman-manager\" </dev/null >/dev/null 2>&1'"
+          "command": "/home/pda/.config/hypr/scripts/swaync-action.sh bluetooth"
         }
       ]
     }
