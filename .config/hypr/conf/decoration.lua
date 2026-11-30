@@ -83,7 +83,7 @@ hl.layer_rule({
     },
     blur = true,
     ignore_alpha = 0.3,
-    dim_around = features.dim_around_popups,
+    dim_around = false,
 })
 
 hl.layer_rule({

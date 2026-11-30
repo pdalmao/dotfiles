@@ -28,12 +28,12 @@ if os.path.exists(feat_path):
         features["launcher"] = m.group(1)
 
 launcher_cmd = (
-    "command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)"
+    "hyprctl eval '_G.set_vicinae_mode(\"launcher\")' >/dev/null 2>&1; command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)"
     if features["launcher"] == "vicinae"
     else "pkill rofi || rofi -show drun -replace -i"
 )
 clipboard_cmd = (
-    "command -v vicinae >/dev/null 2>&1 && vicinae cmd launch clipboard:history || ~/.config/hypr/scripts/cliphist.sh"
+    "hyprctl eval '_G.set_vicinae_mode(\"clipboard\")' >/dev/null 2>&1; command -v vicinae >/dev/null 2>&1 && vicinae cmd launch clipboard:history || ~/.config/hypr/scripts/cliphist.sh"
     if features["launcher"] == "vicinae"
     else "~/.config/hypr/scripts/cliphist.sh"
 )
@@ -113,6 +113,10 @@ for idx, raw in enumerate(lines):
             run_kind, run_payload = "eval", 'hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = "class:^(zen)$" }))'
         elif "Game Mode" in desc:
             run_kind, run_payload = "sh", "makoctl mode -t do-not-disturb && hyprctl reload"
+        elif "App Launcher" in desc:
+            run_kind, run_payload = "sh", launcher_cmd
+        elif "Clipboard History" in desc:
+            run_kind, run_payload = "sh", clipboard_cmd
     elif act.startswith("hl.dsp."):
         desc = act[len("hl.dsp."):]
         if ".. i" not in act:

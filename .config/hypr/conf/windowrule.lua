@@ -167,6 +167,46 @@ hl.window_rule({
     size = { 1000, 700 },
 })
 
+-- Vicinae launcher (centred with dimming) vs clipboard history (right-side without dimming)
+hl.window_rule({
+    name  = "vicinae_base",
+    match = {
+        class = "(?i)^(.*vicinae.*)$",
+    },
+    float          = true,
+    pin            = true,
+    border_size    = 0,
+    suppress_event = "maximize",
+})
+
+local vicinae_launcher_rule = hl.window_rule({
+    name  = "vicinae_launcher_rule",
+    match = {
+        class = "(?i)^(.*vicinae.*)$",
+    },
+    center     = true,
+    dim_around = features.dim_around_popups,
+    enabled    = true,
+})
+
+local vicinae_clipboard_rule = hl.window_rule({
+    name  = "vicinae_clipboard_rule",
+    match = {
+        class = "(?i)^(.*vicinae.*)$",
+    },
+    move       = { "((monitor_w-window_w-24))", "64" },
+    dim_around = false,
+    enabled    = false,
+})
+
+_G.vicinae_mode = "launcher"
+function _G.set_vicinae_mode(mode)
+    local is_clipboard = (mode == "clipboard")
+    _G.vicinae_mode = is_clipboard and "clipboard" or "launcher"
+    vicinae_launcher_rule:set_enabled(not is_clipboard)
+    vicinae_clipboard_rule:set_enabled(is_clipboard)
+end
+
 -- Floating utility windows
 hl.window_rule({
     name  = "float_pavucontrol",

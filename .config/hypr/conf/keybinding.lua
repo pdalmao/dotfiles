@@ -105,20 +105,43 @@ hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd("~/.config/hypr/scripts/wlogou
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/waypaper.sh --random"))
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/waypaper.sh"))
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-automation.sh"))
-local launcher_cmd = features.launcher == "vicinae"
-    and "command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)"
-    or "pkill rofi || rofi -show drun -replace -i"
-local clipboard_cmd = features.launcher == "vicinae"
-    and "command -v vicinae >/dev/null 2>&1 && vicinae cmd launch clipboard:history || ~/.config/hypr/scripts/cliphist.sh"
-    or "~/.config/hypr/scripts/cliphist.sh"
-
-hl.bind(mainMod .. " + CTRL + RETURN", hl.dsp.exec_cmd(launcher_cmd))
+-- App Launcher (centred, dimmed)
+hl.bind(mainMod .. " + CTRL + RETURN", function()
+    if features.launcher == "vicinae" then
+        local was_clip = (_G.vicinae_mode == "clipboard")
+        if _G.set_vicinae_mode then
+            _G.set_vicinae_mode("launcher")
+        end
+        if was_clip then
+            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && (vicinae close; sleep 0.08; vicinae open) || vicinae open) || (pkill rofi || rofi -show drun -replace -i)")
+        else
+            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)")
+        end
+    else
+        hl.exec_cmd("pkill rofi || rofi -show drun -replace -i")
+    end
+end)
 hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybindings.sh"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh panel"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-toggle"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/waybar/launch.sh"))
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("~/.config/waybar/toggle.sh"))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipboard_cmd))
+-- Clipboard History (side panel, no dim)
+hl.bind(mainMod .. " + V", function()
+    if features.launcher == "vicinae" then
+        local was_clip = (_G.vicinae_mode == "clipboard")
+        if _G.set_vicinae_mode then
+            _G.set_vicinae_mode("clipboard")
+        end
+        if was_clip then
+            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && vicinae close || vicinae cmd launch clipboard:history) || ~/.config/hypr/scripts/cliphist.sh")
+        else
+            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && (vicinae close; sleep 0.08; vicinae cmd launch clipboard:history) || vicinae cmd launch clipboard:history) || ~/.config/hypr/scripts/cliphist.sh")
+        end
+    else
+        hl.exec_cmd("~/.config/hypr/scripts/cliphist.sh")
+    end
+end)
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.sh"))
 hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/waybar/themeswitcher.sh"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
