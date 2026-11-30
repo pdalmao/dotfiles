@@ -175,6 +175,7 @@ hl.window_rule({
     },
     float          = true,
     pin            = true,
+    stay_focused   = true,
     border_size    = 0,
     suppress_event = "maximize",
 })
