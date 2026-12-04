@@ -15,7 +15,7 @@ hl.monitor({
 -- Secondary monitor (vertical, rotated 90 degrees counter-clockwise)
 hl.monitor({
     output    = "DP-2",
-    mode      = "preferred",
+    mode      = "2560x1440@59.95",
     position  = "0x0",
     scale     = 1,
     transform = 1,
