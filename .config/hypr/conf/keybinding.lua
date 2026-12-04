@@ -148,6 +148,7 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hyprshade.sh"))
 hl.bind(mainMod .. " + SHIFT + Escape", hl.dsp.exec_cmd("hyprctl kill"))
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))
 
 -- Toggle Game Mode (disables compositor eye-candy & enables DND)
 hl.bind(mainMod .. " + ALT + G", function()
