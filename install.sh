@@ -61,7 +61,7 @@ if [ "$INSTALL_PACKAGES" = true ]; then
         fish atuin yazi git-delta fastfetch
         blueman pavucontrol playerctl brightnessctl
         jq python gcc libpulse wayland fontconfig pipewire obs-studio breeze-cursors
-        ollama-vulkan opencode
+        ollama-vulkan opencode gpu-screen-recorder
     )
     sudo pacman -S --needed "${REPO_PKGS[@]}"
 

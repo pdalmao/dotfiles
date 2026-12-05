@@ -213,8 +213,8 @@
     "custom/obs-replay": {
       "exec": "$HOME/.config/waybar/obs-replay.py",
       "return-type": "json",
-      "on-click": "obs-cmd replay toggle && pkill -USR2 -f obs-replay.py",
-      "on-click-right": "obs-cmd replay save && pkill -USR1 -f obs-replay.py"
+      "on-click": "$HOME/.config/hypr/scripts/replay-ctl.sh toggle",
+      "on-click-right": "$HOME/.config/hypr/scripts/replay-ctl.sh save"
     },
     "custom/chatmix": {
       "exec": "$HOME/.config/waybar/chatmix",

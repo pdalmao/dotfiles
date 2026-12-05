@@ -4,4 +4,4 @@
 /usr/bin/linuxmixctl -e >/dev/null 2>&1 || true
 
 rm -rf /home/pda/.config/obs-studio/.sentinel
-exec obs --minimize-to-tray
+exec obs "$@" --minimize-to-tray

@@ -10,6 +10,7 @@ Signals:
 from __future__ import annotations
 
 import json
+import os
 import signal
 import subprocess
 import sys
@@ -18,6 +19,7 @@ import time
 
 POLL_INTERVAL = 5.0
 FLASH_DURATION = 2.5
+REPLAY_CTL = os.path.expanduser("~/.config/hypr/scripts/replay-ctl.sh")
 
 wake_event = threading.Event()
 flash_until = 0.0
@@ -46,7 +48,45 @@ def emit(text: str, tooltip: str, cls: str) -> None:
             sys.exit(0)
 
 
+def get_backend() -> str:
+    try:
+        res = subprocess.run(
+            [REPLAY_CTL, "backend"],
+            capture_output=True,
+            text=True,
+            timeout=1.5,
+        )
+        b = res.stdout.strip()
+        if b in ("gsr", "obs"):
+            return b
+    except Exception:
+        pass
+    return "obs"
+
+
 def check_replay_state() -> tuple[str, str, str]:
+    if get_backend() == "gsr":
+        try:
+            pg = subprocess.run(
+                ["pgrep", "-x", "gpu-screen-recorder"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1.5,
+            )
+            if pg.returncode == 0:
+                return (
+                    "",
+                    "GPU Screen Recorder active (Scroll Lock to save 2m clip, click to toggle)",
+                    "active",
+                )
+            return (
+                " off",
+                "GPU Screen Recorder paused (click to start 2m replay buffer)",
+                "inactive",
+            )
+        except Exception:
+            return (" ?", "GPU Screen Recorder status check failed", "inactive")
+
     try:
         pg = subprocess.run(
             ["pgrep", "-x", "obs"],
