@@ -31,8 +31,14 @@ refresh_waybar() {
     pkill -USR2 -f '[o]bs-replay.py' >/dev/null 2>&1 || true
 }
 
+GSR_PATTERN='^(/usr/bin/)?gpu-screen-recorder([[:space:]]|$)'
+
+gsr_running() {
+    pgrep -f "$GSR_PATTERN" >/dev/null 2>&1
+}
+
 start_gsr() {
-    if pgrep -x gpu-screen-recorder >/dev/null 2>&1; then
+    if gsr_running; then
         refresh_waybar
         return 0
     fi
@@ -73,10 +79,10 @@ start_gsr() {
 }
 
 stop_gsr() {
-    if pgrep -x gpu-screen-recorder >/dev/null 2>&1; then
-        pkill -SIGINT -x gpu-screen-recorder >/dev/null 2>&1 || true
+    if gsr_running; then
+        pkill -SIGINT -f "$GSR_PATTERN" >/dev/null 2>&1 || true
         for _ in $(seq 1 20); do
-            pgrep -x gpu-screen-recorder >/dev/null 2>&1 || break
+            gsr_running || break
             sleep 0.1
         done
     fi
@@ -120,7 +126,7 @@ case "$cmd" in
         ;;
     toggle)
         if [[ "$backend" == "gsr" ]]; then
-            if pgrep -x gpu-screen-recorder >/dev/null 2>&1; then
+            if gsr_running; then
                 stop_gsr
             else
                 start_gsr
@@ -136,8 +142,8 @@ case "$cmd" in
         ;;
     save)
         if [[ "$backend" == "gsr" ]]; then
-            if pgrep -x gpu-screen-recorder >/dev/null 2>&1; then
-                pkill -SIGUSR1 -x gpu-screen-recorder
+            if gsr_running; then
+                pkill -SIGUSR1 -f "$GSR_PATTERN"
                 paplay /usr/share/sounds/freedesktop/stereo/message.oga >/dev/null 2>&1 &
                 pkill -USR1 -f '[o]bs-replay.py' >/dev/null 2>&1 || true
                 notify-send -t 1500 -h string:x-canonical-private-synchronous:replay "Clip saved!" "Saved last 2m via GPU Screen Recorder"

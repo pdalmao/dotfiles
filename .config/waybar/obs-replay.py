@@ -20,6 +20,7 @@ import time
 POLL_INTERVAL = 5.0
 FLASH_DURATION = 2.5
 REPLAY_CTL = os.path.expanduser("~/.config/hypr/scripts/replay-ctl.sh")
+GSR_PATTERN = r"^(/usr/bin/)?gpu-screen-recorder([[:space:]]|$)"
 
 wake_event = threading.Event()
 flash_until = 0.0
@@ -68,7 +69,7 @@ def check_replay_state() -> tuple[str, str, str]:
     if get_backend() == "gsr":
         try:
             pg = subprocess.run(
-                ["pgrep", "-x", "gpu-screen-recorder"],
+                ["pgrep", "-f", GSR_PATTERN],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 timeout=1.5,
