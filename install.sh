@@ -99,6 +99,10 @@ for unit in pc-backup.service pc-backup.timer linuxmix.service.d/override.conf; 
 done
 systemctl --user daemon-reload 2>/dev/null || true
 
+echo ":: Linking user D-Bus notification override (swaync priority over mako)..."
+link_item "$DOTFILES_DIR/.local/share/dbus-1/services/org.freedesktop.Notifications.service" \
+    "$HOME/.local/share/dbus-1/services/org.freedesktop.Notifications.service"
+
 echo ":: Linking home dotfiles..."
 for file in .zshrc .bashrc .gtkrc-2.0 .Xresources; do
     link_item "$DOTFILES_DIR/$file" "$HOME/$file"

@@ -112,7 +112,7 @@ for idx, raw in enumerate(lines):
         if "Little Zen" in desc:
             run_kind, run_payload = "eval", 'hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "l", window = "class:^(zen)$" }))'
         elif "Game Mode" in desc:
-            run_kind, run_payload = "sh", "makoctl mode -t do-not-disturb && hyprctl reload"
+            run_kind, run_payload = "eval", 'local a = hl.get_config("animations.enabled"); _G.hypr_manual_gamemode = a; _G.set_gamemode(a); hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh " .. (a and "dnd-on" or "dnd-off"))'
         elif "App Launcher" in desc:
             run_kind, run_payload = "sh", launcher_cmd
         elif "Clipboard History" in desc:

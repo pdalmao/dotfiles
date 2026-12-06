@@ -1,5 +1,7 @@
 ---@module 'hl'
 
+local features = require("conf.features")
+
 -- -----------------------------------------------------
 -- Autostart Services & Applications
 -- -----------------------------------------------------
@@ -15,8 +17,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh start")
     hl.exec_cmd("~/.config/hypr/scripts/gtk.sh")
     hl.exec_cmd("hypridle")
-    hl.exec_cmd("wl-paste --watch cliphist store")
-    hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && vicinae server")
+    if features.launcher == "vicinae" then
+        hl.exec_cmd("if command -v vicinae >/dev/null 2>&1; then vicinae server; else wl-paste --watch cliphist store; fi")
+    else
+        hl.exec_cmd("wl-paste --watch cliphist store")
+    end
 
     -- User applications
     hl.exec_cmd("kitty")

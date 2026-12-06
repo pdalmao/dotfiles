@@ -13,7 +13,7 @@ hl.config({
         middle_click_paste           = false,
         mouse_move_enables_dpms      = true,
         key_press_enables_dpms       = true,
-        vrr                          = 2, -- Fullscreen Adaptive Sync / FreeSync on games & video
+        vrr                          = 0, -- Disabled: both DP-1 & DP-2 currently report vrr_capable=false (re-enable per-monitor in monitor.lua if FreeSync is enabled in OSD)
     },
     xwayland = {
         force_zero_scaling   = true,

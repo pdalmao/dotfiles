@@ -21,12 +21,19 @@ active_backend() {
 backend="$(active_backend)"
 cmd="${1:-start}"
 
+swaync_ctl() {
+    pgrep -x swaync >/dev/null 2>&1 || return 1
+    timeout 2 swaync-client "$@"
+}
+
 case "$cmd" in
     start)
         if [[ "$backend" == "swaync" ]]; then
+            systemctl --user stop mako.service >/dev/null 2>&1 || true
             pkill -x mako 2>/dev/null || true
+            pkill -x swaync-client 2>/dev/null || true
             if ! pgrep -x swaync >/dev/null 2>&1; then
-                setsid -f swaync </dev/null >/dev/null 2>&1
+                systemctl --user start swaync.service >/dev/null 2>&1 || setsid -f swaync </dev/null >/dev/null 2>&1
             fi
         else
             pkill -x swaync 2>/dev/null || true
@@ -37,22 +44,22 @@ case "$cmd" in
         ;;
     dnd-on)
         if [[ "$backend" == "swaync" ]]; then
-            swaync-client -dn >/dev/null 2>&1 || true
+            swaync_ctl -dn >/dev/null 2>&1 || true
         else
             makoctl mode -a do-not-disturb >/dev/null 2>&1 || true
         fi
         ;;
     dnd-off)
         if [[ "$backend" == "swaync" ]]; then
-            swaync-client -df >/dev/null 2>&1 || true
+            swaync_ctl -df >/dev/null 2>&1 || true
         else
             makoctl mode -r do-not-disturb >/dev/null 2>&1 || true
         fi
         ;;
     dnd-toggle)
         if [[ "$backend" == "swaync" ]]; then
-            dnd_state=$(swaync-client -D 2>/dev/null || echo "false")
-            swaync-client -d >/dev/null 2>&1 || true
+            dnd_state=$(swaync_ctl -D 2>/dev/null || echo "false")
+            swaync_ctl -d >/dev/null 2>&1 || true
             if [[ "$dnd_state" == "true" ]]; then
                 notify-send -t 1500 "SwayNC" "Notifications resumed"
             fi
@@ -65,7 +72,7 @@ case "$cmd" in
         ;;
     panel)
         if [[ "$backend" == "swaync" ]]; then
-            swaync-client -t -sw >/dev/null 2>&1 || true
+            swaync_ctl -t -sw >/dev/null 2>&1 || true
         else
             notify-send -t 2500 "Notifications" "Notification drawer requires swaync (sudo pacman -S swaync)"
         fi
