@@ -43,11 +43,25 @@ case "${1:-}" in
             hyprctl eval '_G.hypr_manual_gamemode = false; _G.set_gamemode(false)' >/dev/null 2>&1
         fi
         ;;
+    power-state)
+        if [[ "$(powerprofilesctl get 2>/dev/null)" == "performance" ]]; then
+            echo true
+        else
+            echo false
+        fi
+        ;;
+    power)
+        if [[ "$state" == "true" ]]; then
+            powerprofilesctl set performance >/dev/null 2>&1
+        else
+            powerprofilesctl set balanced >/dev/null 2>&1
+        fi
+        ;;
     bluetooth)
         setsid -f bash -c 'swaync-client -cp >/dev/null 2>&1; blueman-manager' </dev/null >/dev/null 2>&1
         ;;
     *)
-        echo "Usage: $0 {dnd-state|dnd|nightlight-state|nightlight|gamemode-state|gamemode|bluetooth}" >&2
+        echo "Usage: $0 {dnd-state|dnd|nightlight-state|nightlight|gamemode-state|gamemode|power-state|power|bluetooth}" >&2
         exit 1
         ;;
 esac

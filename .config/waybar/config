@@ -32,6 +32,7 @@
     "cpu": {
       "interval": 2,
       "format": "\uf2db {icon} {usage:>2}%",
+      "on-click": "missioncenter",
       "format-icons": [
         " ",
         "\u2582",
@@ -48,6 +49,7 @@
     "memory": {
       "interval": 2,
       "format": "\uf0c9 {icon} {percentage:>2}%",
+      "on-click": "missioncenter",
       "format-icons": [
         " ",
         "\u2582",
@@ -117,7 +119,8 @@
     },
     "custom/gpu": {
       "exec": "$HOME/.config/waybar/gpu-usage.py",
-      "return-type": "json"
+      "return-type": "json",
+      "on-click": "lact gui"
     },
     "custom/temp": {
       "exec": "$HOME/.config/waybar/temp-monitor.py",
@@ -173,6 +176,7 @@
     "cpu": {
       "interval": 2,
       "format": "\uf2db {icon} {usage:>2}%",
+      "on-click": "missioncenter",
       "format-icons": [
         " ",
         "\u2582",
@@ -189,6 +193,7 @@
     "memory": {
       "interval": 2,
       "format": "\uf0c9 {icon} {percentage:>2}%",
+      "on-click": "missioncenter",
       "format-icons": [
         " ",
         "\u2582",
@@ -204,7 +209,8 @@
     },
     "custom/gpu": {
       "exec": "$HOME/.config/waybar/gpu-usage.py",
-      "return-type": "json"
+      "return-type": "json",
+      "on-click": "lact gui"
     },
     "custom/temp": {
       "exec": "$HOME/.config/waybar/temp-monitor.py",

@@ -202,10 +202,10 @@ local vicinae_clipboard_rule = hl.window_rule({
 
 _G.vicinae_mode = "launcher"
 function _G.set_vicinae_mode(mode)
-    local is_clipboard = (mode == "clipboard")
-    _G.vicinae_mode = is_clipboard and "clipboard" or "launcher"
-    vicinae_launcher_rule:set_enabled(not is_clipboard)
-    vicinae_clipboard_rule:set_enabled(is_clipboard)
+    local is_side = (mode == "clipboard" or mode == "emoji")
+    _G.vicinae_mode = is_side and mode or "launcher"
+    vicinae_launcher_rule:set_enabled(not is_side)
+    vicinae_clipboard_rule:set_enabled(is_side)
 end
 
 -- Floating utility windows
@@ -524,9 +524,11 @@ function _G.set_gamemode(enabled)
             },
         })
         hl.exec_scheduled_prop_refresh_immediately()
+        hl.exec_cmd("powerprofilesctl set performance >/dev/null 2>&1 || true")
         hl.exec_cmd("[ \"$(~/.config/hypr/scripts/replay-ctl.sh backend)\" = \"obs\" ] && (obs-cmd replay start >/dev/null 2>&1; pkill -USR2 -f '[o]bs-replay.py' >/dev/null 2>&1 || true) || true")
     else
         gamemode_opaque_rule:set_enabled(false)
+        hl.exec_cmd("powerprofilesctl set balanced >/dev/null 2>&1 || true")
         hl.exec_cmd("[ \"$(~/.config/hypr/scripts/replay-ctl.sh backend)\" = \"obs\" ] && (obs-cmd replay stop >/dev/null 2>&1; pkill -USR2 -f '[o]bs-replay.py' >/dev/null 2>&1 || true) || true")
         hl.dispatch(hl.dsp.reload_config())
     end

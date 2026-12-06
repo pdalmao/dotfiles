@@ -69,6 +69,12 @@
           "command": "/home/pda/.config/hypr/scripts/swaync-action.sh gamemode"
         },
         {
+          "label": "󰓅  Performance",
+          "type": "toggle",
+          "update-command": "/home/pda/.config/hypr/scripts/swaync-action.sh power-state",
+          "command": "/home/pda/.config/hypr/scripts/swaync-action.sh power"
+        },
+        {
           "label": "󰂯  Bluetooth",
           "type": "normal",
           "command": "/home/pda/.config/hypr/scripts/swaync-action.sh bluetooth"

@@ -108,11 +108,11 @@ hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpap
 -- App Launcher (centred, dimmed)
 hl.bind(mainMod .. " + CTRL + RETURN", function()
     if features.launcher == "vicinae" then
-        local was_clip = (_G.vicinae_mode == "clipboard")
+        local was_other = (_G.vicinae_mode ~= "launcher")
         if _G.set_vicinae_mode then
             _G.set_vicinae_mode("launcher")
         end
-        if was_clip then
+        if was_other then
             hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && (vicinae close; sleep 0.08; vicinae open) || vicinae open) || (pkill rofi || rofi -show drun -replace -i)")
         else
             hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)")
@@ -142,7 +142,22 @@ hl.bind(mainMod .. " + V", function()
         hl.exec_cmd("~/.config/hypr/scripts/cliphist.sh")
     end
 end)
-hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/emoji.sh"))
+-- Emoji Picker (side panel, no dim; falls back to Rofi emoji grid)
+hl.bind(mainMod .. " + period", function()
+    if features.launcher == "vicinae" then
+        local was_emoji = (_G.vicinae_mode == "emoji")
+        if _G.set_vicinae_mode then
+            _G.set_vicinae_mode("emoji")
+        end
+        if was_emoji then
+            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && vicinae close || vicinae cmd launch core:search-emojis) || ~/.config/hypr/scripts/emoji.sh")
+        else
+            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && (vicinae close; sleep 0.08; vicinae cmd launch core:search-emojis) || vicinae cmd launch core:search-emojis) || ~/.config/hypr/scripts/emoji.sh")
+        end
+    else
+        hl.exec_cmd("~/.config/hypr/scripts/emoji.sh")
+    end
+end)
 hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/waybar/themeswitcher.sh"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))

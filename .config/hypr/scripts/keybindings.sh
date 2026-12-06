@@ -37,6 +37,11 @@ clipboard_cmd = (
     if features["launcher"] == "vicinae"
     else "~/.config/hypr/scripts/cliphist.sh"
 )
+emoji_cmd = (
+    "hyprctl eval '_G.set_vicinae_mode(\"emoji\")' >/dev/null 2>&1; command -v vicinae >/dev/null 2>&1 && vicinae cmd launch core:search-emojis || ~/.config/hypr/scripts/emoji.sh"
+    if features["launcher"] == "vicinae"
+    else "~/.config/hypr/scripts/emoji.sh"
+)
 
 live_keys = set()
 try:
@@ -117,6 +122,8 @@ for idx, raw in enumerate(lines):
             run_kind, run_payload = "sh", launcher_cmd
         elif "Clipboard History" in desc:
             run_kind, run_payload = "sh", clipboard_cmd
+        elif "Emoji Picker" in desc:
+            run_kind, run_payload = "sh", emoji_cmd
     elif act.startswith("hl.dsp."):
         desc = act[len("hl.dsp."):]
         if ".. i" not in act:
