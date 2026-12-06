@@ -1,8 +1,9 @@
 /*
  * Lightweight event-driven PulseAudio/PipeWire spectrum visualiser for Waybar.
  * - Monitors strictly the ChatMix "Game" channel (Game.monitor) so Discord/Chat voice never triggers it.
- * - Disconnects capture stream completely (0% CPU) when no uncorked stream is active on Game.
- * - Auto-hides during digital silence (>1.2s) and renders a 6-band logarithmic bar spectrum when active.
+ * - Disconnects capture stream completely (0% CPU) when no uncorked stream is active on Game or Game is muted.
+ * - Scales bar heights relative to system/stream volume via a fixed full-scale reference (no AGC).
+ * - Auto-hides during silence (>1.2s) and renders a 6-band spectrum when active.
  */
 #define _GNU_SOURCE
 #include <math.h>
@@ -18,7 +19,10 @@
 #define SAMPLE_RATE 16000
 #define FFT_N       512
 #define NUM_BANDS   6
-#define SILENCE_FRAMES_LIMIT 38 /* ~1.2s at ~31 fps */
+#define SILENCE_FRAMES_LIMIT  38 /* ~1.2s at ~31 fps */
+#define SILENCE_RMS_THRESHOLD 0.00004f /* ~-88 dBFS: lets quiet ~10% audio show, hides silence & ~1% */
+#define FULL_SCALE_REF        0.055f   /* Fixed reference calibrated for loud music at 100% volume */
+#define DISPLAY_FLOOR         0.05f    /* Tiny noise-floor offset (~5% perceptual) */
 
 static const char *BARS[8] = {
     "\xe2\x96\x81", /* ▁ */
@@ -38,7 +42,7 @@ static const float BAND_EDGES[NUM_BANDS + 1] = {
 
 /* Per-band perceptual tilt compensation (boost highs slightly so treble dances alongside bass) */
 static const float BAND_WEIGHT[NUM_BANDS] = {
-    0.85f, 0.95f, 1.10f, 1.35f, 1.75f, 2.20f
+    0.85f, 1.05f, 1.30f, 1.75f, 2.50f, 3.20f
 };
 
 static float hann_win[FFT_N];
@@ -50,7 +54,6 @@ static int   band_bin_hi[NUM_BANDS];
 static float ring_buf[FFT_N];
 static int   ring_fill = 0;
 static float smoothed[NUM_BANDS] = {0};
-static float agc_peak = 0.08f;
 static int   silence_frames = SILENCE_FRAMES_LIMIT + 1;
 
 static pa_mainloop     *mainloop_g = NULL;
@@ -124,7 +127,7 @@ static void process_frame(const float *samples) {
     }
     float rms = sqrtf(rms_acc / (float)FFT_N);
 
-    if (rms < 0.00015f) {
+    if (rms < SILENCE_RMS_THRESHOLD) {
         if (silence_frames <= SILENCE_FRAMES_LIMIT)
             silence_frames++;
         if (silence_frames > SILENCE_FRAMES_LIMIT) {
@@ -137,7 +140,6 @@ static void process_frame(const float *samples) {
     }
 
     float raw_band[NUM_BANDS] = {0};
-    float frame_max = 0.0f;
 
     for (int b = 0; b < NUM_BANDS; b++) {
         int lo = band_bin_lo[b];
@@ -158,23 +160,15 @@ static void process_frame(const float *samples) {
             count++;
         }
         float val = (count > 0 ? (sum_mag / (float)count) : 0.0f) * BAND_WEIGHT[b];
-        /* Soft square-root compression so quiet harmonics remain lively */
-        val = sqrtf(val);
         raw_band[b] = val;
-        if (val > frame_max) frame_max = val;
     }
-
-    /* Smooth automatic gain control */
-    if (frame_max > agc_peak)
-        agc_peak = agc_peak * 0.70f + frame_max * 0.30f;
-    else
-        agc_peak = agc_peak * 0.985f + frame_max * 0.015f;
-    if (agc_peak < 0.04f)
-        agc_peak = 0.04f;
 
     char out[64] = "";
     for (int b = 0; b < NUM_BANDS; b++) {
-        float norm = raw_band[b] / agc_peak;
+        /* Invert PipeWire's cubic volume curve via cbrtf against a fixed reference */
+        float level = (raw_band[b] > 0.0f) ? cbrtf(raw_band[b] / FULL_SCALE_REF) : 0.0f;
+        float norm = (level - DISPLAY_FLOOR) / (1.0f - DISPLAY_FLOOR);
+        if (norm < 0.0f) norm = 0.0f;
         if (norm > 1.0f) norm = 1.0f;
 
         if (norm > smoothed[b])
@@ -333,6 +327,10 @@ static void game_sink_info_cb(pa_context *c, const pa_sink_info *i, int eol, voi
         return;
     }
     if (eol == 0 && i) {
+        if (i->mute) {
+            game_sink_idx = PA_INVALID_INDEX;
+            return;
+        }
         game_sink_idx = i->index;
         if (i->monitor_source_name && i->monitor_source_name[0] != '\0') {
             strncpy(game_sink_monitor, i->monitor_source_name, sizeof(game_sink_monitor) - 1);
