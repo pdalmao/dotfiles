@@ -1,5 +1,8 @@
 {
   "$schema": "https://vicinae.com/schemas/config.json",
+  "telemetry": {
+    "system_info": false
+  },
   "close_on_focus_loss": false,
   "pop_to_root_on_close": true,
   "tray": {

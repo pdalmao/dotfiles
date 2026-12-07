@@ -38,6 +38,11 @@ mkdir -p "$HOME_DEST" "$STATE_DEST" "$SNAP_ROOT" || {
     exit 1
 }
 
+# Rotate backup.log if it grows past 5 MiB
+if [ -f "$LOG_FILE" ] && [ "$(stat -c%s "$LOG_FILE" 2>/dev/null || echo 0)" -gt 5242880 ]; then
+    tail -n 500 "$LOG_FILE" > "${LOG_FILE}.tmp" && mv -f "${LOG_FILE}.tmp" "$LOG_FILE"
+fi
+
 # 1. Export package lists & symlink manifest
 echo ":: Saving package lists and symlink manifest..."
 pacman -Qqe > "${STATE_DEST}/pkglist-all-explicit.txt" 2>/dev/null || true
@@ -66,6 +71,8 @@ tar --zstd -cf "${STATE_DEST}/etc-configs.tar.zst" \
     etc/vconsole.conf \
     etc/mkinitcpio.conf \
     etc/pacman.conf \
+    etc/updatedb.conf \
+    etc/lact/config.yaml \
     etc/environment \
     etc/systemd/system \
     etc/udev/rules.d \
@@ -113,6 +120,10 @@ EXCLUDE_ARGS=(
     --exclude='*/Crashpad/*'
     --exclude='*/node_modules/'
     --exclude='.config/r2modmanPlus-local/'
+    --exclude='.config/discord/GPUPersistentCache/'
+    --exclude='.config/discord/logs/'
+    --exclude='.config/discord/component_crx_cache/'
+    --exclude='.tarball-installations/'
     --exclude='.zen/*/storage/default/https*'
     --exclude='.zen/*/cache2/'
     --exclude='.mozilla/firefox/*/storage/default/https*'
@@ -120,7 +131,8 @@ EXCLUDE_ARGS=(
     --exclude='Videos/CacheClip/'
 )
 
-rsync -rtv \
+rsync -rt \
+    --stats \
     --no-links \
     --chmod=Du+rwx \
     --modify-window=2 \

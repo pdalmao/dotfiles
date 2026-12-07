@@ -5,6 +5,7 @@ set -euo pipefail
 FEATURES_FILE="$HOME/.config/hypr/conf/features.lua"
 DEFAULT_CLIP_DIR="/run/media/pda/HDD/videos/obs"
 FALLBACK_CLIP_DIR="$HOME/Videos/Replays"
+IDLE_FLAG="/tmp/gsr-idle-paused"
 
 if [[ -d "$DEFAULT_CLIP_DIR" ]]; then
     CLIP_DIR="$DEFAULT_CLIP_DIR"
@@ -176,8 +177,20 @@ case "$cmd" in
             start_obs
         fi
         ;;
+    idle-pause)
+        if [[ "$backend" == "gsr" ]] && gsr_running; then
+            touch "$IDLE_FLAG"
+            stop_gsr
+        fi
+        ;;
+    idle-resume)
+        if [[ "$backend" == "gsr" ]] && [[ -f "$IDLE_FLAG" ]]; then
+            rm -f "$IDLE_FLAG"
+            start_gsr
+        fi
+        ;;
     *)
-        echo "Usage: $0 {start|stop|toggle|save|switch|backend}" >&2
+        echo "Usage: $0 {start|stop|toggle|save|switch|backend|idle-pause|idle-resume}" >&2
         exit 1
         ;;
 esac
