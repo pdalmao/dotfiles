@@ -373,6 +373,18 @@ hl.window_rule({
 
 -- Steam & Gaming rules
 local LAUNCHER_SPLASH_REGEX = "(?i)^(.*(launcher|splash|easy anti-cheat|battleye|crash|updater|patcher|setup|install|configuration|redistributable|vcredist|directx|mod manager|bepinex|error|warning|fatal).*|)$"
+local TINY_STANDUP_CLASS = "(?i)^(Tiny Standup|TinyStandup|steam_app_5481150)$"
+
+local function is_desktop_companion(w)
+    if not w then
+        return false
+    end
+    local cls = string.lower(w.class or "")
+    local icls = string.lower(w.initial_class or "")
+    return cls == "tiny standup" or icls == "tiny standup"
+        or cls == "tinystandup" or icls == "tinystandup"
+        or cls == "steam_app_5481150" or icls == "steam_app_5481150"
+end
 
 -- Modal dialogs should always float where the app positions them
 hl.window_rule({
@@ -454,6 +466,35 @@ hl.window_rule({
     no_blur    = true,
 })
 
+-- Tiny Standup desktop companion (AppID 5481150, Godot 4.6): borderless, transparent, pinned overlay across workspaces
+for _, spec in ipairs({
+    { name = "tiny_standup_companion",  title = "^(Tiny Standup)?$",          companion = true },
+    { name = "tiny_standup_subwindows", title = "negative:^(Tiny Standup)?$", companion = false },
+}) do
+    hl.window_rule({
+        name             = spec.name,
+        match            = {
+            class = TINY_STANDUP_CLASS,
+            title = spec.title,
+        },
+        float            = true,
+        pin              = true,
+        fullscreen       = false,
+        no_blur          = true,
+        no_shadow        = true,
+        no_glow          = true,
+        no_dim           = true,
+        no_anim          = spec.companion or nil,
+        border_size      = 0,
+        rounding         = 0,
+        opaque           = false,
+        force_rgbx       = false,
+        no_initial_focus = spec.companion or nil,
+        render_unfocused = true,
+        suppress_event   = "maximize fullscreen",
+    })
+end
+
 -- Dynamic Lua hook for Wine/Proton windows that change their title after opening:
 -- 1. Demotes windows whose title updates to a launcher/splash/anti-cheat window into floating mode (preserving app coordinates so tooltips/menus stay under cursor).
 -- 2. Promotes real game windows (whose title started blank during init and updated to the game title) to fullscreen.
@@ -482,7 +523,7 @@ local fullscreen_games = {}
 local auto_gamemode_active = false
 
 local function is_fullscreen_game(w)
-    if not w or not w.mapped or not w.fullscreen or w.fullscreen == 0 then
+    if not w or not w.mapped or not w.fullscreen or w.fullscreen == 0 or is_desktop_companion(w) then
         return false
     end
     local cls = string.lower(w.class or "")
@@ -498,7 +539,7 @@ end
 local gamemode_opaque_rule = hl.window_rule({
     name  = "gamemode_force_opaque",
     match = {
-        class = ".*",
+        class = "negative:" .. TINY_STANDUP_CLASS,
     },
     opaque     = true,
     force_rgbx = true,
@@ -561,7 +602,7 @@ local function refresh_auto_gamemode(w)
 end
 
 local function sync_steam_window_mode(w)
-    if not w or not w.mapped or not w.accepts_input then
+    if not w or not w.mapped or not w.accepts_input or is_desktop_companion(w) then
         return
     end
     refresh_auto_gamemode(w)
