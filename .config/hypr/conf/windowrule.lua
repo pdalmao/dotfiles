@@ -468,8 +468,8 @@ hl.window_rule({
 
 -- Tiny Standup desktop companion (AppID 5481150, Godot 4.6): borderless, transparent, pinned overlay across workspaces
 for _, spec in ipairs({
-    { name = "tiny_standup_companion",  title = "^(Tiny Standup)?$",          companion = true },
-    { name = "tiny_standup_subwindows", title = "negative:^(Tiny Standup)?$", companion = false },
+    { name = "tiny_standup_companion",  title = "^(Tiny Standup)$",          companion = true },
+    { name = "tiny_standup_subwindows", title = "negative:^(Tiny Standup)$", companion = false },
 }) do
     hl.window_rule({
         name             = spec.name,
@@ -478,7 +478,7 @@ for _, spec in ipairs({
             title = spec.title,
         },
         float            = true,
-        pin              = true,
+        pin              = spec.companion or nil,
         fullscreen       = false,
         no_blur          = true,
         no_shadow        = true,
@@ -494,6 +494,75 @@ for _, spec in ipairs({
         suppress_event   = "maximize fullscreen",
     })
 end
+
+local function clamp_num(v, lo, hi)
+    if hi < lo then
+        return lo
+    end
+    return math.max(lo, math.min(hi, v))
+end
+
+local function place_tiny_standup_subwindow(addr)
+    local sub, main_w = nil, nil
+    for _, c in ipairs(hl.get_windows()) do
+        if c.address == addr then
+            sub = c
+        elseif is_desktop_companion(c) and c.title == "Tiny Standup" then
+            main_w = c
+        end
+    end
+    if not sub or not sub.mapped or not sub.size or not main_w or not main_w.at or not main_w.size then
+        return
+    end
+    local mon = main_w.monitor
+    if not mon then
+        return
+    end
+
+    local addr_sel = "address:" .. addr
+    if sub.pinned then
+        hl.dispatch(hl.dsp.window.pin({ window = addr_sel }))
+    end
+    local ws = mon.active_workspace or main_w.workspace
+    if ws and ws.id then
+        hl.dispatch(hl.dsp.window.move({ workspace = ws.id, silent = true, window = addr_sel }))
+    end
+
+    local rot = ((mon.transform or 0) % 2 == 1)
+    local mw = rot and mon.height or mon.width
+    local mh = rot and mon.width or mon.height
+    local main_x, main_y = main_w.at.x, main_w.at.y
+    local main_w_px, main_h_px = main_w.size.x, main_w.size.y
+    local sub_w, sub_h = sub.size.x, sub.size.y
+
+    local tx = clamp_num(
+        main_x + math.floor((main_w_px - sub_w) / 2),
+        mon.x + 12,
+        mon.x + mw - sub_w - 12
+    )
+    local ty = main_y - sub_h - 12
+    if ty < mon.y + 42 then
+        ty = main_y + main_h_px + 12
+    end
+    ty = clamp_num(ty, mon.y + 42, mon.y + mh - sub_h - 12)
+
+    hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, exact = true, window = addr_sel }))
+    hl.dispatch(hl.dsp.window.bring_to_top())
+end
+
+hl.on("window.open", function(w)
+    if not w or not w.mapped or not w.address then
+        return
+    end
+    if is_desktop_companion(w) and (w.title or "") ~= "Tiny Standup" then
+        local addr = w.address
+        place_tiny_standup_subwindow(addr)
+        -- Re-anchor once after Godot/XWayland finishes its own initial XMoveWindow
+        hl.timer(function()
+            place_tiny_standup_subwindow(addr)
+        end, { timeout = 60, type = "oneshot" })
+    end
+end)
 
 -- Dynamic Lua hook for Wine/Proton windows that change their title after opening:
 -- 1. Demotes windows whose title updates to a launcher/splash/anti-cheat window into floating mode (preserving app coordinates so tooltips/menus stay under cursor).
