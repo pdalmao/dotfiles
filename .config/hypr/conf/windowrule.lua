@@ -373,19 +373,6 @@ hl.window_rule({
 
 -- Steam & Gaming rules
 local LAUNCHER_SPLASH_REGEX = "(?i)^(.*(launcher|splash|easy anti-cheat|battleye|crash|updater|patcher|setup|install|configuration|redistributable|vcredist|directx|mod manager|bepinex|error|warning|fatal).*|)$"
-local TINY_STANDUP_CLASS = "(?i)^(Tiny Standup|TinyStandup|org\\.godotengine\\.Tiny.*|steam_app_5481150)$"
-
-local function is_desktop_companion(w)
-    if not w then
-        return false
-    end
-    local cls = string.lower(w.class or "")
-    local icls = string.lower(w.initial_class or "")
-    return cls == "tiny standup" or icls == "tiny standup"
-        or cls == "tinystandup" or icls == "tinystandup"
-        or cls:match("^org%.godotengine%.tiny") ~= nil or icls:match("^org%.godotengine%.tiny") ~= nil
-        or cls == "steam_app_5481150" or icls == "steam_app_5481150"
-end
 
 -- Modal dialogs should always float where the app positions them
 hl.window_rule({
@@ -467,105 +454,6 @@ hl.window_rule({
     no_blur    = true,
 })
 
--- Tiny Standup desktop companion (AppID 5481150, Godot 4.6): borderless, transparent, pinned overlay across workspaces
-for _, spec in ipairs({
-    { name = "tiny_standup_companion",  title = "^(Tiny Standup|Godot)$",          companion = true },
-    { name = "tiny_standup_subwindows", title = "negative:^(Tiny Standup|Godot)$", companion = false },
-}) do
-    hl.window_rule({
-        name             = spec.name,
-        match            = {
-            class = TINY_STANDUP_CLASS,
-            title = spec.title,
-        },
-        float            = true,
-        pin              = spec.companion or nil,
-        fullscreen       = false,
-        no_blur          = true,
-        no_shadow        = true,
-        no_glow          = true,
-        no_dim           = true,
-        no_anim          = spec.companion or nil,
-        border_size      = 0,
-        rounding         = 0,
-        opaque           = false,
-        force_rgbx       = false,
-        no_initial_focus = spec.companion or nil,
-        allows_input     = true,
-        render_unfocused = true,
-        suppress_event   = "maximize fullscreen",
-    })
-end
-
-local function clamp_num(v, lo, hi)
-    if hi < lo then
-        return lo
-    end
-    return math.max(lo, math.min(hi, v))
-end
-
-local function place_tiny_standup_subwindow(addr)
-    local sub, main_w = nil, nil
-    for _, c in ipairs(hl.get_windows()) do
-        if c.address == addr then
-            sub = c
-        elseif is_desktop_companion(c) and c.title == "Tiny Standup" then
-            main_w = c
-        end
-    end
-    if not sub or not sub.mapped or not sub.size or not main_w or not main_w.at or not main_w.size then
-        return
-    end
-    local mon = main_w.monitor
-    if not mon then
-        return
-    end
-
-    local addr_sel = "address:" .. addr
-    if sub.pinned then
-        hl.dispatch(hl.dsp.window.pin({ window = addr_sel }))
-    end
-    local ws = mon.active_workspace or main_w.workspace
-    if ws and ws.id then
-        hl.dispatch(hl.dsp.window.move({ workspace = ws.id, silent = true, window = addr_sel }))
-    end
-
-    local rot = ((mon.transform or 0) % 2 == 1)
-    local mw = rot and mon.height or mon.width
-    local mh = rot and mon.width or mon.height
-    local main_x, main_y = main_w.at.x, main_w.at.y
-    local main_w_px, main_h_px = main_w.size.x, main_w.size.y
-    local sub_w, sub_h = sub.size.x, sub.size.y
-
-    local tx = clamp_num(
-        main_x + math.floor((main_w_px - sub_w) / 2),
-        mon.x + 12,
-        mon.x + mw - sub_w - 12
-    )
-    local ty = main_y - sub_h - 12
-    if ty < mon.y + 42 then
-        ty = main_y + main_h_px + 12
-    end
-    ty = clamp_num(ty, mon.y + 42, mon.y + mh - sub_h - 12)
-
-    hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, exact = true, window = addr_sel }))
-    hl.dispatch(hl.dsp.window.bring_to_top())
-end
-
-hl.on("window.open", function(w)
-    if not w or not w.mapped or not w.address then
-        return
-    end
-    if is_desktop_companion(w) and (w.title or "") ~= "Tiny Standup" and (w.title or "") ~= "Godot" and (w.initial_title or "") ~= "Godot" then
-        local addr = w.address
-        place_tiny_standup_subwindow(addr)
-        -- Re-anchor once after Godot/XWayland finishes its own initial XMoveWindow
-        hl.timer(function()
-            place_tiny_standup_subwindow(addr)
-        end, { timeout = 60, type = "oneshot" })
-    end
-end)
-
 -- Dynamic Lua hook for Wine/Proton windows that change their title after opening:
 -- 1. Demotes windows whose title updates to a launcher/splash/anti-cheat window into floating mode (preserving app coordinates so tooltips/menus stay under cursor).
 -- 2. Promotes real game windows (whose title started blank during init and updated to the game title) to fullscreen.
@@ -594,7 +482,7 @@ local fullscreen_games = {}
 local auto_gamemode_active = false
 
 local function is_fullscreen_game(w)
-    if not w or not w.mapped or not w.fullscreen or w.fullscreen == 0 or is_desktop_companion(w) then
+    if not w or not w.mapped or not w.fullscreen or w.fullscreen == 0 then
         return false
     end
     local cls = string.lower(w.class or "")
@@ -610,7 +498,7 @@ end
 local gamemode_opaque_rule = hl.window_rule({
     name  = "gamemode_force_opaque",
     match = {
-        class = "negative:" .. TINY_STANDUP_CLASS,
+        class = ".*",
     },
     opaque     = true,
     force_rgbx = true,
@@ -673,7 +561,7 @@ local function refresh_auto_gamemode(w)
 end
 
 local function sync_steam_window_mode(w)
-    if not w or not w.mapped or not w.accepts_input or is_desktop_companion(w) then
+    if not w or not w.mapped or not w.accepts_input then
         return
     end
     refresh_auto_gamemode(w)
