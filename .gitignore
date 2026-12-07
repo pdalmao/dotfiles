@@ -1,7 +1,6 @@
 # Secrets & Environment Files
 .env
 *.env
-.config/opencode/service.json
 
 # Compiled binaries / shared objects
 *.so

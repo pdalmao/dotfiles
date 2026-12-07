@@ -86,7 +86,7 @@ alias backup-status='systemctl --user status pc-backup.timer pc-backup.service'
 # Comprehensive update command
 update() {
     echo -e "\033[1;36m:: \033[1;37mUpdating system packages (Paru / Pacman / AUR)...\033[0m"
-    paru -Syu "$@" || return $?
+    paru -Syu --skipreview "$@" || return $?
     if command -v flatpak >/dev/null 2>&1; then
         echo -e "\n\033[1;36m:: \033[1;37mUpdating Flatpak applications & runtimes...\033[0m"
         flatpak update -y || return $?

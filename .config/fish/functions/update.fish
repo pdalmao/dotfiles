@@ -1,6 +1,6 @@
 function update --description "Synchronise and update all packages across Paru, CachyOS/Arch repos, and Flatpak"
     echo -s (set_color cyan -o) ":: " (set_color normal -o) "Updating system packages (Paru / Pacman / AUR)..." (set_color normal)
-    paru -Syu $argv; or return $status
+    paru -Syu --skipreview $argv; or return $status
 
     if command -q flatpak
         echo ""
