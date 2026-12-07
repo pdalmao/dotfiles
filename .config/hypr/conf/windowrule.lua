@@ -373,7 +373,7 @@ hl.window_rule({
 
 -- Steam & Gaming rules
 local LAUNCHER_SPLASH_REGEX = "(?i)^(.*(launcher|splash|easy anti-cheat|battleye|crash|updater|patcher|setup|install|configuration|redistributable|vcredist|directx|mod manager|bepinex|error|warning|fatal).*|)$"
-local TINY_STANDUP_CLASS = "(?i)^(Tiny Standup|TinyStandup|steam_app_5481150)$"
+local TINY_STANDUP_CLASS = "(?i)^(Tiny Standup|TinyStandup|org\\.godotengine\\.Tiny.*|steam_app_5481150)$"
 
 local function is_desktop_companion(w)
     if not w then
@@ -383,6 +383,7 @@ local function is_desktop_companion(w)
     local icls = string.lower(w.initial_class or "")
     return cls == "tiny standup" or icls == "tiny standup"
         or cls == "tinystandup" or icls == "tinystandup"
+        or cls:match("^org%.godotengine%.tiny") ~= nil or icls:match("^org%.godotengine%.tiny") ~= nil
         or cls == "steam_app_5481150" or icls == "steam_app_5481150"
 end
 
@@ -490,10 +491,22 @@ for _, spec in ipairs({
         opaque           = false,
         force_rgbx       = false,
         no_initial_focus = spec.companion or nil,
+        allows_input     = (not spec.companion) or nil,
         render_unfocused = true,
         suppress_event   = "maximize fullscreen",
     })
 end
+
+hl.window_rule({
+    name  = "tiny_standup_wayland_pos",
+    match = {
+        class    = TINY_STANDUP_CLASS,
+        title    = "^(Tiny Standup)$",
+        xwayland = 0,
+    },
+    monitor = "DP-1",
+    move    = { "((monitor_w-window_w-24))", "((monitor_h-window_h-24))" },
+})
 
 local function clamp_num(v, lo, hi)
     if hi < lo then
