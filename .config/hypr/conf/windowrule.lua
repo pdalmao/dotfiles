@@ -469,8 +469,8 @@ hl.window_rule({
 
 -- Tiny Standup desktop companion (AppID 5481150, Godot 4.6): borderless, transparent, pinned overlay across workspaces
 for _, spec in ipairs({
-    { name = "tiny_standup_companion",  title = "^(Tiny Standup)$",          companion = true },
-    { name = "tiny_standup_subwindows", title = "negative:^(Tiny Standup)$", companion = false },
+    { name = "tiny_standup_companion",  title = "^(Tiny Standup|Godot)$",          companion = true },
+    { name = "tiny_standup_subwindows", title = "negative:^(Tiny Standup|Godot)$", companion = false },
 }) do
     hl.window_rule({
         name             = spec.name,
@@ -491,22 +491,11 @@ for _, spec in ipairs({
         opaque           = false,
         force_rgbx       = false,
         no_initial_focus = spec.companion or nil,
-        allows_input     = (not spec.companion) or nil,
+        allows_input     = true,
         render_unfocused = true,
         suppress_event   = "maximize fullscreen",
     })
 end
-
-hl.window_rule({
-    name  = "tiny_standup_wayland_pos",
-    match = {
-        class    = TINY_STANDUP_CLASS,
-        title    = "^(Tiny Standup)$",
-        xwayland = 0,
-    },
-    monitor = "DP-1",
-    move    = { "((monitor_w-window_w-24))", "((monitor_h-window_h-24))" },
-})
 
 local function clamp_num(v, lo, hi)
     if hi < lo then
@@ -567,7 +556,7 @@ hl.on("window.open", function(w)
     if not w or not w.mapped or not w.address then
         return
     end
-    if is_desktop_companion(w) and (w.title or "") ~= "Tiny Standup" then
+    if is_desktop_companion(w) and (w.title or "") ~= "Tiny Standup" and (w.title or "") ~= "Godot" and (w.initial_title or "") ~= "Godot" then
         local addr = w.address
         place_tiny_standup_subwindow(addr)
         -- Re-anchor once after Godot/XWayland finishes its own initial XMoveWindow
