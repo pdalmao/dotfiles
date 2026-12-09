@@ -498,7 +498,7 @@ end
 local gamemode_opaque_rule = hl.window_rule({
     name  = "gamemode_force_opaque",
     match = {
-        class = ".*",
+        class = "^(kitty)$",
     },
     opaque     = true,
     force_rgbx = true,
