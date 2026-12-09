@@ -478,8 +478,8 @@ end
 
 local handled_game_windows = {}
 local handled_launcher_windows = {}
-local fullscreen_games = {}
 local auto_gamemode_active = false
+_G.hypr_gamemode_active = false
 
 local function is_fullscreen_game(w)
     if not w or not w.mapped or not w.fullscreen or w.fullscreen == 0 then
@@ -506,6 +506,7 @@ local gamemode_opaque_rule = hl.window_rule({
 })
 
 function _G.set_gamemode(enabled)
+    _G.hypr_gamemode_active = enabled
     if enabled then
         gamemode_opaque_rule:set_enabled(true)
         hl.config({
@@ -534,28 +535,28 @@ function _G.set_gamemode(enabled)
     end
 end
 
-local function refresh_auto_gamemode(w)
-    if not w or not w.address then
-        return
-    end
-    if is_fullscreen_game(w) then
-        fullscreen_games[w.address] = true
-    else
-        fullscreen_games[w.address] = nil
+local function reconcile_auto_gamemode(ignore_addr)
+    local any_active = false
+    for _, c in ipairs(hl.get_windows()) do
+        if c.address ~= ignore_addr and is_fullscreen_game(c) then
+            any_active = true
+            break
+        end
     end
 
-    local any_active = next(fullscreen_games) ~= nil
-    if any_active and not auto_gamemode_active then
+    if any_active then
         auto_gamemode_active = true
-        if not _G.hypr_manual_gamemode then
+        if not _G.hypr_gamemode_active and not _G.hypr_manual_gamemode then
             _G.set_gamemode(true)
             hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-on")
         end
-    elseif not any_active and auto_gamemode_active then
-        auto_gamemode_active = false
-        if not _G.hypr_manual_gamemode then
+    else
+        if (auto_gamemode_active or _G.hypr_gamemode_active) and not _G.hypr_manual_gamemode then
+            auto_gamemode_active = false
             hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-off")
             _G.set_gamemode(false)
+        else
+            auto_gamemode_active = false
         end
     end
 end
@@ -564,7 +565,7 @@ local function sync_steam_window_mode(w)
     if not w or not w.mapped or not w.accepts_input then
         return
     end
-    refresh_auto_gamemode(w)
+    reconcile_auto_gamemode(nil)
 
     local addr = w.address
     if not addr or handled_game_windows[addr] then
@@ -601,25 +602,23 @@ local function sync_steam_window_mode(w)
 end
 
 local function cleanup_steam_window_tracking(w)
-    if w and w.address then
-        handled_game_windows[w.address] = nil
-        handled_launcher_windows[w.address] = nil
-        fullscreen_games[w.address] = nil
-        if auto_gamemode_active and next(fullscreen_games) == nil then
-            auto_gamemode_active = false
-            if not _G.hypr_manual_gamemode then
-                hl.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-off")
-                _G.set_gamemode(false)
-            end
-        end
+    local addr = w and w.address or nil
+    if addr then
+        handled_game_windows[addr] = nil
+        handled_launcher_windows[addr] = nil
     end
+    reconcile_auto_gamemode(addr)
 end
 
 hl.on("window.open", sync_steam_window_mode)
 hl.on("window.title", sync_steam_window_mode)
-hl.on("window.fullscreen", refresh_auto_gamemode)
+hl.on("window.fullscreen", function() reconcile_auto_gamemode(nil) end)
 hl.on("window.close", cleanup_steam_window_tracking)
 hl.on("window.destroy", cleanup_steam_window_tracking)
+
+hl.timer(function()
+    reconcile_auto_gamemode(nil)
+end, { timeout = 150, type = "oneshot" })
 
 hl.window_rule({
     name  = "workspace_3_steam_main",
