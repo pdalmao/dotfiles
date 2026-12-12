@@ -92,6 +92,12 @@ EXCLUDE_ARGS=(
     --exclude='.local/share/Steam/appcache/'
     --exclude='.local/share/Steam/depotcache/'
     --exclude='.local/share/Steam/config/htmlcache/'
+    --exclude='.local/share/Steam/compatibilitytools.d/'
+    --exclude='.local/share/Steam/steamrt64/'
+    --exclude='.local/share/Steam/steamrt32/'
+    --exclude='.local/share/Steam/steamui/'
+    --exclude='.local/share/Steam/linux32/'
+    --exclude='.local/share/Steam/linux64/'
     --exclude='.local/share/lutris/runners/'
     --exclude='.local/share/lutris/runtime/'
     --exclude='.local/share/umu/'
@@ -133,6 +139,7 @@ EXCLUDE_ARGS=(
 
 rsync -rt \
     --stats \
+    --info=nonreg0 \
     --no-links \
     --chmod=Du+rwx \
     --modify-window=2 \
