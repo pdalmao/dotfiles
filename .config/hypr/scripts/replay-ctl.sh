@@ -46,9 +46,18 @@ start_gsr() {
 
     /usr/bin/linuxmixctl -e >/dev/null 2>&1 || true
 
-    local devs audio_args=()
-    devs="$(gpu-screen-recorder --list-audio-devices 2>/dev/null || true)"
-    if grep -q "Game\.monitor" <<<"$devs" && grep -q "Chat\.monitor" <<<"$devs"; then
+    local devs="" has_chatmix=0 audio_args=()
+    for _ in $(seq 1 25); do
+        devs="$(gpu-screen-recorder --list-audio-devices 2>/dev/null || true)"
+        if grep -q "^Game\.monitor|" <<<"$devs" && grep -q "^Chat\.monitor|" <<<"$devs"; then
+            has_chatmix=1
+            break
+        fi
+        /usr/bin/linuxmixctl -e >/dev/null 2>&1 || true
+        sleep 0.2
+    done
+
+    if [[ "$has_chatmix" -eq 1 ]]; then
         audio_args=(
             -a "Game.monitor|Chat.monitor|default_input"
             -a "Game.monitor"
@@ -189,8 +198,17 @@ case "$cmd" in
             start_gsr
         fi
         ;;
+    restart)
+        if [[ "$backend" == "gsr" ]]; then
+            stop_gsr
+            start_gsr
+        else
+            stop_obs_replay
+            start_obs
+        fi
+        ;;
     *)
-        echo "Usage: $0 {start|stop|toggle|save|switch|backend|idle-pause|idle-resume}" >&2
+        echo "Usage: $0 {start|stop|restart|toggle|save|switch|backend|idle-pause|idle-resume}" >&2
         exit 1
         ;;
 esac
