@@ -1,7 +1,8 @@
 /*
- * Lightweight event-driven PulseAudio/PipeWire spectrum visualiser for Waybar.
- * - Monitors strictly the ChatMix "Game" channel (Game.monitor) so Discord/Chat voice never triggers it.
- * - Disconnects capture stream completely (0% CPU) when no uncorked stream is active on Game or Game is muted.
+ * Lightweight event-driven PulseAudio/PipeWire spectrum visualiser for Waybar / Quickshell.
+ * - Monitors the ChatMix "Game" channel (Game.monitor) when present so Discord/Chat voice never triggers it,
+ *   and falls back to the active default sink's monitor when the headset/ChatMix is off.
+ * - Disconnects capture stream completely (0% CPU) when no uncorked stream is active or sink is muted.
  * - Scales bar heights relative to system/stream volume via a fixed full-scale reference (no AGC).
  * - Auto-hides during silence (>1.2s) and renders a 6-band spectrum when active.
  */
@@ -318,41 +319,86 @@ static void sink_input_list_cb(pa_context *c, const pa_sink_input_info *i, int e
     found_active_input = 1;
 }
 
-static void game_sink_info_cb(pa_context *c, const pa_sink_info *i, int eol, void *userdata) {
+static void record_target_sink(const pa_sink_info *i) {
+    if (i->mute) {
+        game_sink_idx = PA_INVALID_INDEX;
+        return;
+    }
+    game_sink_idx = i->index;
+    if (i->monitor_source_name && i->monitor_source_name[0] != '\0') {
+        strncpy(game_sink_monitor, i->monitor_source_name, sizeof(game_sink_monitor) - 1);
+        game_sink_monitor[sizeof(game_sink_monitor) - 1] = '\0';
+    } else if (i->name && i->name[0] != '\0') {
+        snprintf(game_sink_monitor, sizeof(game_sink_monitor), "%s.monitor", i->name);
+    }
+}
+
+static void query_sink_inputs_or_stop(pa_context *c) {
+    if (game_sink_idx == PA_INVALID_INDEX) {
+        stop_capture_stream();
+        finish_query(c);
+        return;
+    }
+    pa_operation *op = pa_context_get_sink_input_info_list(c, sink_input_list_cb, NULL);
+    if (op) {
+        pa_operation_unref(op);
+    } else {
+        stop_capture_stream();
+        finish_query(c);
+    }
+}
+
+static void fallback_sink_info_cb(pa_context *c, const pa_sink_info *i, int eol, void *userdata) {
     (void)userdata;
     if (eol < 0) {
-        /* "Game" virtual sink is not currently present (e.g. headset asleep/off) */
         stop_capture_stream();
         finish_query(c);
         return;
     }
     if (eol == 0 && i) {
-        if (i->mute) {
-            game_sink_idx = PA_INVALID_INDEX;
-            return;
-        }
-        game_sink_idx = i->index;
-        if (i->monitor_source_name && i->monitor_source_name[0] != '\0') {
-            strncpy(game_sink_monitor, i->monitor_source_name, sizeof(game_sink_monitor) - 1);
-            game_sink_monitor[sizeof(game_sink_monitor) - 1] = '\0';
-        } else {
-            strcpy(game_sink_monitor, "Game.monitor");
-        }
+        record_target_sink(i);
         return;
     }
     if (eol > 0) {
-        if (game_sink_idx == PA_INVALID_INDEX) {
-            stop_capture_stream();
-            finish_query(c);
-            return;
-        }
-        pa_operation *op = pa_context_get_sink_input_info_list(c, sink_input_list_cb, NULL);
+        query_sink_inputs_or_stop(c);
+    }
+}
+
+static void server_info_cb(pa_context *c, const pa_server_info *info, void *userdata) {
+    (void)userdata;
+    if (!info || !info->default_sink_name || info->default_sink_name[0] == '\0') {
+        stop_capture_stream();
+        finish_query(c);
+        return;
+    }
+    pa_operation *op = pa_context_get_sink_info_by_name(c, info->default_sink_name, fallback_sink_info_cb, NULL);
+    if (op) {
+        pa_operation_unref(op);
+    } else {
+        stop_capture_stream();
+        finish_query(c);
+    }
+}
+
+static void game_sink_info_cb(pa_context *c, const pa_sink_info *i, int eol, void *userdata) {
+    (void)userdata;
+    if (eol < 0) {
+        /* "Game" virtual sink is absent (e.g. headset/ChatMix off); fall back to active default sink */
+        pa_operation *op = pa_context_get_server_info(c, server_info_cb, NULL);
         if (op) {
             pa_operation_unref(op);
         } else {
             stop_capture_stream();
             finish_query(c);
         }
+        return;
+    }
+    if (eol == 0 && i) {
+        record_target_sink(i);
+        return;
+    }
+    if (eol > 0) {
+        query_sink_inputs_or_stop(c);
     }
 }
 

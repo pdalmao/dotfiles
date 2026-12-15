@@ -102,6 +102,18 @@ QtObject {
         }
     }
 
+    function decodeMediaText(raw) {
+        if (!raw)
+            return ""
+        return String(raw)
+            .replace(/<\/?i>/gi, "")
+            .replace(/&amp;/g, "&")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">")
+            .replace(/&quot;/g, "\"")
+            .replace(/&#x27;|&#39;|&apos;/g, "'")
+    }
+
     function sparkBar(pct) {
         const glyphs = [" ", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
         const idx = Math.max(0, Math.min(glyphs.length - 1, Math.round((pct / 100) * (glyphs.length - 1))))
@@ -511,7 +523,7 @@ QtObject {
             onRead: line => {
                 const p = root.safeJsonParse(line)
                 if (p) {
-                    root.mediaText = p.text !== undefined ? String(p.text) : ""
+                    root.mediaText = p.text !== undefined ? root.decodeMediaText(p.text) : ""
                     root.mediaTooltip = p.tooltip !== undefined ? String(p.tooltip) : ""
                     root.mediaClass = Array.isArray(p.class) ? p.class.join(" ") : (p.class !== undefined ? String(p.class) : "")
                     root.mediaAlt = p.alt !== undefined ? String(p.alt) : ""

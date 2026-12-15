@@ -438,6 +438,7 @@ PanelWindow {
                     color: Theme.accentPurple
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
+                    font.italic: Services.mediaClass.indexOf("paused") !== -1
                 }
 
                 MouseArea {
@@ -477,6 +478,7 @@ PanelWindow {
                     color: Theme.accentPurple
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
+                    font.italic: Services.mediaClass.indexOf("paused") !== -1
                 }
 
                 MouseArea {
