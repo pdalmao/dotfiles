@@ -54,17 +54,18 @@ QtObject {
     property var updatesPackages: []
     property bool updatesLoading: false
 
-    // Stretch / Stand-Up timer (DP-2 Edge Drawer — automatic by default)
-    readonly property string standupConfigPath: home + "/.local/share/quickshell/standup-mins.txt"
-    property int standupDurationSec: 1800
+    // Alternating Sit / Stand posture timer (DP-2 Edge Drawer — automatic by default)
+    readonly property string standupConfigPath: home + "/.local/share/quickshell/standup-config.json"
+    property int standupSitMinutes: 30
+    property int standupStandMinutes: 30
+    property string standupPhase: "sit" // "sit" or "stand"
+    readonly property int standupActiveDurationSec: (standupPhase === "stand" ? standupStandMinutes : standupSitMinutes) * 60
     property int standupRemainingSec: 1800
     property bool standupRunning: true
-    property bool standupBreakDue: false
-    property bool standupBreakMode: false
-    property int standupBreakRemainingSec: 20
     property bool standupUserPaused: false
-    property bool _standupCheckingGameMode: false
-    property int _standupDeferTick: 0
+    property bool postureBannerVisible: false
+    property string postureBannerPhase: "stand"
+    property string postureBannerSubtitle: ""
 
     // Persistent scratchpad (DP-2 Edge Drawer)
     readonly property string scratchpadPath: home + "/.local/share/quickshell/scratchpad.txt"
@@ -363,78 +364,80 @@ QtObject {
         backupRefreshTimer.restart()
     }
 
-    function standupSetMinutes(mins) {
-        standupDurationSec = mins * 60
-        standupRemainingSec = standupDurationSec
-        standupBreakDue = false
-        standupBreakMode = false
-        standupUserPaused = false
-        standupRunning = true
-        _standupCheckingGameMode = false
-        _standupDeferTick = 0
+    function _saveStandupConfig() {
+        const payload = JSON.stringify({
+            sitMinutes: standupSitMinutes,
+            standMinutes: standupStandMinutes
+        })
         execDetached([
             "python3", "-c",
             "import pathlib, sys; p = pathlib.Path(sys.argv[1]); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(sys.argv[2], encoding='utf-8')",
             standupConfigPath,
-            String(mins)
+            payload
         ])
     }
 
-    function standupToggle() {
-        if (standupBreakMode) {
-            standupBreakMode = false
-            standupRemainingSec = standupDurationSec
-            standupUserPaused = true
-            standupRunning = false
-            return
+    function standupSetSitMinutes(mins) {
+        standupSitMinutes = mins
+        _saveStandupConfig()
+        if (standupPhase === "sit") {
+            standupRemainingSec = mins * 60
+            standupUserPaused = false
+            standupRunning = true
         }
-        standupBreakDue = false
+    }
+
+    function standupSetStandMinutes(mins) {
+        standupStandMinutes = mins
+        _saveStandupConfig()
+        if (standupPhase === "stand") {
+            standupRemainingSec = mins * 60
+            standupUserPaused = false
+            standupRunning = true
+        }
+    }
+
+    function showPostureAlert(nextPhase) {
+        postureBannerPhase = nextPhase
+        postureBannerSubtitle = (nextPhase === "stand")
+            ? (standupStandMinutes + "m standing")
+            : (standupSitMinutes + "m sitting")
+        postureBannerVisible = true
+        postureBannerTimer.restart()
+        if (!dndEnabled && !gameModeActive)
+            execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
+    }
+
+    function standupSwitchPhase(notifyUser) {
+        standupPhase = (standupPhase === "sit") ? "stand" : "sit"
+        standupRemainingSec = standupActiveDurationSec
+        standupRunning = !standupUserPaused
+        if (notifyUser)
+            showPostureAlert(standupPhase)
+    }
+
+    function standupToggle() {
         if (standupRemainingSec <= 0)
-            standupRemainingSec = standupDurationSec
+            standupRemainingSec = standupActiveDurationSec
         standupRunning = !standupRunning
         standupUserPaused = !standupRunning
     }
 
     function standupReset() {
-        standupBreakDue = false
-        standupBreakMode = false
         standupUserPaused = false
-        _standupCheckingGameMode = false
-        _standupDeferTick = 0
-        standupRemainingSec = standupDurationSec
+        standupRemainingSec = standupActiveDurationSec
         standupRunning = true
-    }
-
-    function _triggerStandupBreak() {
-        standupRunning = false
-        standupBreakDue = false
-        standupBreakMode = true
-        standupBreakRemainingSec = 20
-        _standupCheckingGameMode = false
-        _standupDeferTick = 0
-        if (!dndEnabled)
-            execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
-        execDetached(["notify-send", "-u", "normal", "-t", "6000", "Stand Up & Stretch!", "Take a 20-second stretch break — starting now"])
-    }
-
-    function standupStartBreak() {
-        _triggerStandupBreak()
     }
 
     function standupPauseForIdle() {
         standupRunning = false
-        standupBreakMode = false
-        _standupCheckingGameMode = false
     }
 
     function standupResetOnResume() {
         if (standupUserPaused)
             return
-        standupBreakDue = false
-        standupBreakMode = false
-        _standupCheckingGameMode = false
-        _standupDeferTick = 0
-        standupRemainingSec = standupDurationSec
+        standupPhase = "sit"
+        standupRemainingSec = standupSitMinutes * 60
         standupRunning = true
     }
 
@@ -502,8 +505,6 @@ QtObject {
         if (gameModeActive) {
             osdVisible = false
             osdHideTimer.stop()
-        } else if (standupBreakDue && !standupBreakMode && !standupUserPaused) {
-            _triggerStandupBreak()
         }
     }
 
@@ -979,17 +980,7 @@ QtObject {
         id: gameModeQuery
         command: [root.home + "/.config/hypr/scripts/swaync-action.sh", "gamemode-state"]
         stdout: StdioCollector {
-            onStreamFinished: {
-                root.gameModeActive = (text.trim() === "true")
-                if (root._standupCheckingGameMode || (root.standupBreakDue && !root.standupBreakMode && !root.standupUserPaused)) {
-                    root._standupCheckingGameMode = false
-                    if (root.gameModeActive) {
-                        root.standupBreakDue = true
-                    } else {
-                        root._triggerStandupBreak()
-                    }
-                }
-            }
+            onStreamFinished: root.setGameModeState(text.trim() === "true")
         }
     }
 
@@ -1118,58 +1109,41 @@ QtObject {
         }
     }
 
-    // Stand-Up / Stretch countdown timer
+    // Alternating Sit / Stand posture countdown timer
     property Timer _standupTimer: Timer {
         interval: 1000
         repeat: true
-        running: root.standupRunning || root.standupBreakMode || root.standupBreakDue
+        running: root.standupRunning
         onTriggered: {
-            if (root.standupBreakMode) {
-                if (root.standupBreakRemainingSec > 1) {
-                    root.standupBreakRemainingSec -= 1
-                } else {
-                    root.standupBreakMode = false
-                    root.standupBreakDue = false
-                    root.standupRemainingSec = root.standupDurationSec
-                    root.standupRunning = !root.standupUserPaused
-                    if (!root.dndEnabled)
-                        root.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
-                    root.execDetached(["notify-send", "-t", "3000", "Stretch Complete", "Next stand-up timer started automatically"])
-                }
-            } else if (root.standupRunning) {
-                if (root.standupRemainingSec > 1) {
-                    root.standupRemainingSec -= 1
-                } else {
-                    root.standupRemainingSec = 0
-                    root.standupRunning = false
-                    root._standupCheckingGameMode = true
-                    root._standupDeferTick = 0
-                    if (!gameModeQuery.running)
-                        gameModeQuery.running = true
-                    else
-                        root.standupBreakDue = true
-                }
-            } else if (root.standupBreakDue) {
-                root._standupDeferTick += 1
-                if (root._standupDeferTick >= 10) {
-                    root._standupDeferTick = 0
-                    if (!gameModeQuery.running)
-                        gameModeQuery.running = true
-                }
+            if (root.standupRemainingSec > 1) {
+                root.standupRemainingSec -= 1
+            } else {
+                root.standupSwitchPhase(true)
             }
         }
+    }
+
+    property Timer _postureBannerTimer: Timer {
+        id: postureBannerTimer
+        interval: 7000
+        repeat: false
+        onTriggered: root.postureBannerVisible = false
     }
 
     property FileView _standupConfigFile: FileView {
         path: root.standupConfigPath
         onLoaded: {
-            const mins = parseInt(text().trim(), 10)
-            if (!isNaN(mins) && mins >= 5 && mins <= 180) {
-                const nextSec = mins * 60
-                if (root.standupRemainingSec === root.standupDurationSec || root.standupRemainingSec > nextSec)
-                    root.standupRemainingSec = nextSec
-                root.standupDurationSec = nextSec
-            }
+            const p = root.safeJsonParse(text())
+            if (!p)
+                return
+            const sitM = Number(p.sitMinutes)
+            const standM = Number(p.standMinutes)
+            if (!isNaN(sitM) && sitM >= 5 && sitM <= 180)
+                root.standupSitMinutes = sitM
+            if (!isNaN(standM) && standM >= 5 && standM <= 180)
+                root.standupStandMinutes = standM
+            if (root.standupPhase === "sit" && root.standupRemainingSec === 1800)
+                root.standupRemainingSec = root.standupSitMinutes * 60
         }
     }
 

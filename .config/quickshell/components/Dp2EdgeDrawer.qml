@@ -48,13 +48,12 @@ Scope {
             width: handleMouse.containsMouse ? 10 : 6
             radius: 5
             color: {
-                if (Services.standupBreakMode) return Theme.accentGreen
-                if (Services.standupBreakDue) return Theme.accentOrange
+                if (Services.standupPhase === "stand" || Services.postureBannerVisible) return Theme.accentGreen
                 if (Services.backupInfo && Services.backupInfo.result && Services.backupInfo.result !== "success" && Services.backupInfo.result !== "unknown")
                     return Theme.accentRed
                 return handleMouse.containsMouse ? Theme.primary : Theme.borderSubtle
             }
-            opacity: handleMouse.containsMouse || Services.standupBreakDue || Services.standupBreakMode ? 0.95 : 0.65
+            opacity: handleMouse.containsMouse || Services.postureBannerVisible ? 0.95 : 0.65
 
             Behavior on width { NumberAnimation { duration: 100 } }
         }
@@ -144,14 +143,14 @@ Scope {
                     }
                 }
 
-                // 1. Stand-Up / Stretch Timer
+                // 1. Alternating Sit / Stand Posture Timer
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: standupCol.implicitHeight + 16
                     radius: Theme.radiusSmall
                     color: Theme.cardBackground
-                    border.width: Services.standupBreakDue || Services.standupBreakMode ? 1 : 0
-                    border.color: Services.standupBreakMode ? Theme.accentGreen : Theme.accentOrange
+                    border.width: Services.standupPhase === "stand" ? 1 : 0
+                    border.color: Theme.accentGreen
 
                     ColumnLayout {
                         id: standupCol
@@ -165,12 +164,10 @@ Scope {
                             Layout.fillWidth: true
                             Text {
                                 textFormat: Text.PlainText
-                                text: Services.standupBreakMode
-                                      ? "󰖌 Stretch Break!"
-                                      : (Services.standupBreakDue
-                                         ? "󰂞 Stretch After Game"
-                                         : (Services.standupRunning ? "󰔟 Stand-Up (Auto)" : "󰔟 Stand-Up (Paused)"))
-                                color: Services.standupBreakDue ? Theme.accentOrange : Theme.textPrimary
+                                text: Services.standupPhase === "stand"
+                                      ? (Services.standupRunning ? "󰖌 Standing (Auto)" : "󰖌 Standing (Paused)")
+                                      : (Services.standupRunning ? "󰔟 Sitting (Auto)" : "󰔟 Sitting (Paused)")
+                                color: Services.standupPhase === "stand" ? Theme.accentGreen : Theme.textPrimary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 12
                                 font.bold: true
@@ -178,10 +175,8 @@ Scope {
                             Item { Layout.fillWidth: true }
                             Text {
                                 textFormat: Text.PlainText
-                                text: Services.standupBreakMode
-                                      ? dp2Scope.fmtClock(Services.standupBreakRemainingSec)
-                                      : dp2Scope.fmtClock(Services.standupRemainingSec)
-                                color: Services.standupBreakMode ? Theme.accentGreen : (Services.standupRunning ? Theme.primary : Theme.textSecondary)
+                                text: dp2Scope.fmtClock(Services.standupRemainingSec)
+                                color: !Services.standupRunning ? Theme.textSecondary : (Services.standupPhase === "stand" ? Theme.accentGreen : Theme.primary)
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 font.bold: true
@@ -200,27 +195,32 @@ Scope {
                                 anchors.top: parent.top
                                 anchors.bottom: parent.bottom
                                 radius: 3
-                                width: {
-                                    if (Services.standupBreakMode)
-                                        return (Services.standupBreakRemainingSec / 20) * parent.width
-                                    if (Services.standupDurationSec <= 0)
-                                        return 0
-                                    return (Services.standupRemainingSec / Services.standupDurationSec) * parent.width
-                                }
-                                color: Services.standupBreakMode ? Theme.accentGreen : Theme.primary
+                                width: Services.standupActiveDurationSec > 0
+                                       ? (Services.standupRemainingSec / Services.standupActiveDurationSec) * parent.width
+                                       : 0
+                                color: Services.standupPhase === "stand" ? Theme.accentGreen : Theme.primary
                             }
                         }
 
-                        // Preset buttons (20m / 30m / 45m / 60m)
+                        // Sitting preset row
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 4
+
+                            Text {
+                                Layout.preferredWidth: 34
+                                textFormat: Text.PlainText
+                                text: "Sit"
+                                color: Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                            }
 
                             Repeater {
                                 model: [20, 30, 45, 60]
                                 delegate: Rectangle {
                                     required property int modelData
-                                    readonly property bool selected: Services.standupDurationSec === modelData * 60
+                                    readonly property bool selected: Services.standupSitMinutes === modelData
                                     Layout.fillWidth: true
                                     implicitHeight: 22
                                     radius: 5
@@ -236,13 +236,53 @@ Scope {
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: Services.standupSetMinutes(modelData)
+                                        onClicked: Services.standupSetSitMinutes(modelData)
                                     }
                                 }
                             }
                         }
 
-                        // Start / Pause / Stretch / Reset buttons
+                        // Standing preset row
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+
+                            Text {
+                                Layout.preferredWidth: 34
+                                textFormat: Text.PlainText
+                                text: "Stand"
+                                color: Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                            }
+
+                            Repeater {
+                                model: [15, 20, 30, 45]
+                                delegate: Rectangle {
+                                    required property int modelData
+                                    readonly property bool selected: Services.standupStandMinutes === modelData
+                                    Layout.fillWidth: true
+                                    implicitHeight: 22
+                                    radius: 5
+                                    color: selected ? Theme.accentGreen : Theme.surfaceContainerHighest
+                                    Text {
+                                        anchors.centerIn: parent
+                                        textFormat: Text.PlainText
+                                        text: modelData + "m"
+                                        color: selected ? "#111111" : Theme.textPrimary
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: Services.standupSetStandMinutes(modelData)
+                                    }
+                                }
+                            }
+                        }
+
+                        // Start / Pause / Switch / Reset buttons
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
@@ -272,20 +312,19 @@ Scope {
                                 Layout.fillWidth: true
                                 implicitHeight: 26
                                 radius: 6
-                                color: Services.standupBreakDue ? Theme.accentGreen : Theme.surfaceContainerHighest
+                                color: Theme.surfaceContainerHighest
                                 Text {
                                     anchors.centerIn: parent
                                     textFormat: Text.PlainText
-                                    text: "20s Stretch"
-                                    color: Services.standupBreakDue ? "#111111" : Theme.textPrimary
+                                    text: Services.standupPhase === "stand" ? "Sit Now" : "Stand Now"
+                                    color: Theme.textPrimary
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 11
-                                    font.bold: Services.standupBreakDue
                                 }
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: Services.standupStartBreak()
+                                    onClicked: Services.standupSwitchPhase(false)
                                 }
                             }
 

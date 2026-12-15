@@ -101,6 +101,11 @@ ShellRoot {
     }
 
     Variants {
+        model: root.primaryModel
+        delegate: PostureBanner {}
+    }
+
+    Variants {
         model: Quickshell.screens
         delegate: GifRecorderBar {}
     }
@@ -184,6 +189,10 @@ ShellRoot {
 
         function setGameMode(state: string) {
             Services.setGameModeState(state === "on" || state === "true")
+        }
+
+        function testPosture(phase: string) {
+            Services.showPostureAlert(phase === "sit" ? "sit" : "stand")
         }
     }
 }
