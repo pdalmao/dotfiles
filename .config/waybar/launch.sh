@@ -3,6 +3,12 @@
 # Launch Waybar
 # -----------------------------------------------------
 
+if [[ "${1:-}" != "--force" ]]; then
+    if [[ "$("$HOME/.config/hypr/scripts/shell-ctl.sh" backend 2>/dev/null || echo waybar)" == "quickshell" ]] || pgrep -x quickshell >/dev/null 2>&1; then
+        exit 0
+    fi
+fi
+
 exec 200>/tmp/waybar-launch.lock
 flock -n 200 || exit 0
 

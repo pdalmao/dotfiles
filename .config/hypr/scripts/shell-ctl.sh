@@ -35,7 +35,7 @@ stop_quickshell() {
 
 start_waybar_stack() {
     stop_quickshell
-    setsid -f "$HOME/.config/waybar/launch.sh" </dev/null >/dev/null 2>&1
+    setsid -f "$HOME/.config/waybar/launch.sh" --force </dev/null >/dev/null 2>&1
     setsid -f "$HOME/.config/hypr/scripts/notify-ctl.sh" start </dev/null >/dev/null 2>&1
 }
 

@@ -99,8 +99,10 @@ fi
 # -----------------------------------------------------
 # Reload Waybar & Pywalfox
 # -----------------------------------------------------
-sleep 1
-"$HOME/.config/waybar/launch.sh"
+if [[ "$("$HOME/.config/hypr/scripts/shell-ctl.sh" backend 2>/dev/null || echo waybar)" != "quickshell" ]] && ! pgrep -x quickshell >/dev/null 2>&1; then
+    sleep 1
+    "$HOME/.config/waybar/launch.sh"
+fi
 
 if command -v pywalfox >/dev/null 2>&1; then
     pywalfox update
