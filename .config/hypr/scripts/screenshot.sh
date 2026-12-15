@@ -414,6 +414,13 @@ case "${1:-}" in
         abort_gif_recording
         exit 0
         ;;
+    --upload-file)
+        if [[ -n "${2:-}" && -f "${2:-}" ]]; then
+            target_file="$2"
+            upload_screenshot
+        fi
+        exit 0
+        ;;
 esac
 
 # Options

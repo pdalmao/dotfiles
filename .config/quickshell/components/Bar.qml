@@ -158,6 +158,10 @@ PanelWindow {
                  && !Services.gpuPopupOpen
                  && !Services.calendarPopupOpen
                  && !Services.trayDrawerOpen
+                 && !Services.mediaPopupOpen
+                 && !Services.galleryPopupOpen
+                 && !Services.wallpaperPopupOpen
+                 && !Services.tweaksPopupOpen
                  && !Services.controlCentreOpen
         color: "transparent"
         implicitWidth: Math.min(460, tipMeasure.implicitWidth + 22)
@@ -443,7 +447,7 @@ PanelWindow {
 
                 MouseArea {
                     id: mprisMouse
-                    property string tipText: Services.mediaTooltip
+                    property string tipText: (Services.mediaTooltip ? Services.mediaTooltip + "\n" : "") + "Left-click: Media Player • Middle: Prev • Right: Next"
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
@@ -451,12 +455,13 @@ PanelWindow {
                     onEntered: barWindow.showTooltip(mprisPill, this)
                     onExited: barWindow.hideTooltip(mprisPill)
                     onClicked: mouse => {
+                        barWindow.hideTooltip(mprisPill)
                         if (mouse.button === Qt.MiddleButton)
                             Services.mediaControl("previous")
                         else if (mouse.button === Qt.RightButton)
                             Services.mediaControl("next")
                         else
-                            Services.mediaControl("play-pause")
+                            Services.toggleMediaPopup()
                     }
                 }
             }
@@ -514,16 +519,19 @@ PanelWindow {
 
                 MouseArea {
                     id: replayMouse
-                    property string tipText: Services.replayTooltip
+                    property string tipText: (Services.replayTooltip ? Services.replayTooltip + "\n" : "") + "Middle-click: Clips & Screenshots"
                     anchors.fill: parent
                     hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
                     onEntered: barWindow.showTooltip(replayPill, this)
                     onExited: barWindow.hideTooltip(replayPill)
                     onClicked: mouse => {
+                        barWindow.hideTooltip(replayPill)
                         if (mouse.button === Qt.RightButton)
                             Services.execDetached([Services.home + "/.config/hypr/scripts/replay-ctl.sh", "save"])
+                        else if (mouse.button === Qt.MiddleButton)
+                            Services.toggleGalleryPopup()
                         else
                             Services.execDetached([Services.home + "/.config/hypr/scripts/replay-ctl.sh", "toggle"])
                     }

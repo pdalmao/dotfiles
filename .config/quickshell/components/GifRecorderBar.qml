@@ -12,42 +12,45 @@ PanelWindow {
 
     visible: Services.gifActive && modelData && modelData.name === Services.gifMonitor
     color: "transparent"
-    implicitWidth: Math.max(258, barRow.implicitWidth + 20)
-    implicitHeight: 38
     focusable: false
 
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-recorder"
+    exclusionMode: ExclusionMode.Ignore
+
+    // Only the toolbar card captures mouse input; the capture region stays 100% click-through
+    mask: Region {
+        item: toolbarCard
+    }
+
+    readonly property int barWidth: Math.max(258, barRow.implicitWidth + 20)
+    readonly property int barHeight: 38
+
     readonly property int targetX: {
-        const rawX = Services.gifX + Math.round((Services.gifW - implicitWidth) / 2)
+        const rawX = Services.gifX + Math.round((Services.gifW - barWidth) / 2)
         const monW = modelData ? modelData.width : 1920
-        const maxX = Math.max(8, monW - implicitWidth - 8)
+        const maxX = Math.max(8, monW - barWidth - 8)
         return Math.max(8, Math.min(maxX, rawX))
     }
 
     readonly property int targetY: {
-        const below = Services.gifY + Services.gifH + 6
+        const below = Services.gifY + Services.gifH + 8
         const monH = modelData ? modelData.height : 1080
-        if (below + implicitHeight + 8 <= monH)
+        if (below + barHeight + 8 <= monH)
             return below
-        const above = Services.gifY - implicitHeight - 6
+        const above = Services.gifY - barHeight - 8
         const minTop = Theme.barHeight + Theme.barMargin + 4
         if (above >= minTop)
             return above
-        return Math.max(minTop, monH - implicitHeight - 8)
+        return Math.max(minTop, monH - barHeight - 8)
     }
-
-    anchors {
-        top: true
-        left: true
-    }
-
-    margins {
-        top: targetY
-        left: targetX
-    }
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickshell-popup"
-    exclusionMode: ExclusionMode.Ignore
 
     property real pulseOpacity: 1.0
     SequentialAnimation on pulseOpacity {
@@ -57,6 +60,20 @@ PanelWindow {
         NumberAnimation { from: 0.25; to: 1.0; duration: 600 }
     }
 
+    onVisibleChanged: {
+        if (visible)
+            frameCanvas.requestPaint()
+    }
+
+    Connections {
+        target: Services
+        function onGifXChanged() { frameCanvas.requestPaint() }
+        function onGifYChanged() { frameCanvas.requestPaint() }
+        function onGifWChanged() { frameCanvas.requestPaint() }
+        function onGifHChanged() { frameCanvas.requestPaint() }
+        function onGifStatusChanged() { frameCanvas.requestPaint() }
+    }
+
     function fmtElapsed(sec) {
         const sTotal = Math.max(0, Math.floor(sec))
         const m = Math.floor(sTotal / 60)
@@ -64,8 +81,54 @@ PanelWindow {
         return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s
     }
 
+    // ShareX-style dashed border drawn outside the captured region
+    Canvas {
+        id: frameCanvas
+        x: Math.max(0, Services.gifX - 4)
+        y: Math.max(0, Services.gifY - 4)
+        width: Math.max(10, Services.gifW + 8)
+        height: Math.max(10, Services.gifH + 8)
+
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+
+            const strokeCol = Services.gifStatus === "recording" ? String(Theme.accentRed) : String(Theme.accentYellow)
+            const x0 = 2
+            const y0 = 2
+            const rw = Math.max(2, width - 4)
+            const rh = Math.max(2, height - 4)
+
+            ctx.save()
+            ctx.strokeStyle = strokeCol
+            ctx.lineWidth = 2
+            ctx.setLineDash([8, 5])
+            ctx.strokeRect(x0, y0, rw, rh)
+
+            // Crisp solid corner brackets
+            ctx.setLineDash([])
+            ctx.lineWidth = 3
+            const c = Math.min(14, rw / 3, rh / 3)
+            ctx.beginPath()
+            // Top-left
+            ctx.moveTo(x0, y0 + c); ctx.lineTo(x0, y0); ctx.lineTo(x0 + c, y0)
+            // Top-right
+            ctx.moveTo(x0 + rw - c, y0); ctx.lineTo(x0 + rw, y0); ctx.lineTo(x0 + rw, y0 + c)
+            // Bottom-left
+            ctx.moveTo(x0, y0 + rh - c); ctx.lineTo(x0, y0 + rh); ctx.lineTo(x0 + c, y0 + rh)
+            // Bottom-right
+            ctx.moveTo(x0 + rw - c, y0 + rh); ctx.lineTo(x0 + rw, y0 + rh); ctx.lineTo(x0 + rw, y0 + rh - c)
+            ctx.stroke()
+            ctx.restore()
+        }
+    }
+
     Rectangle {
-        anchors.fill: parent
+        id: toolbarCard
+        x: recBar.targetX
+        y: recBar.targetY
+        width: recBar.barWidth
+        height: recBar.barHeight
         radius: Theme.radiusPill
         color: Theme.panelBackground
         border.width: 1

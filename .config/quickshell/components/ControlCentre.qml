@@ -217,6 +217,44 @@ PanelWindow {
                 }
             }
 
+            // Extra Quickshell Drawers (Tweaks, Clips Gallery, Wallpapers)
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Repeater {
+                    model: [
+                        { id: "tweaks", icon: "⚙", label: "Tweaks", colour: Theme.accentOrange },
+                        { id: "gallery", icon: "󰄀", label: "Clips", colour: Theme.accentGreen },
+                        { id: "wall", icon: "󰸉", label: "Walls", colour: Theme.primary }
+                    ]
+                    delegate: Rectangle {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: 32
+                        radius: Theme.radiusSmall
+                        color: ccExtraMouse.containsMouse ? Theme.hoverBackground : Theme.cardBackground
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: 5
+                            Text { text: modelData.icon; color: modelData.colour; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                            Text { text: modelData.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                        }
+                        MouseArea {
+                            id: ccExtraMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (modelData.id === "tweaks") Services.toggleTweaksPopup()
+                                else if (modelData.id === "gallery") Services.toggleGalleryPopup()
+                                else Services.toggleWallpaperPopup()
+                            }
+                        }
+                    }
+                }
+            }
+
             // Interactive Volume Slider Card
             Rectangle {
                 Layout.fillWidth: true

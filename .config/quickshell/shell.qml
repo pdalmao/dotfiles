@@ -20,6 +20,19 @@ ShellRoot {
 
     readonly property var primaryModel: primaryScreen ? [primaryScreen] : []
 
+    readonly property var secondaryScreen: {
+        const list = Quickshell.screens
+        if (!list)
+            return null
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].name === Services.secondaryMonitor)
+                return list[i]
+        }
+        return null
+    }
+
+    readonly property var secondaryModel: secondaryScreen ? [secondaryScreen] : []
+
     // Multi-monitor Status Bars (DP-1 & DP-2) sharing 1 telemetry backend
     Variants {
         model: Quickshell.screens
@@ -40,6 +53,31 @@ ShellRoot {
     Variants {
         model: root.primaryModel
         delegate: TrayDrawer {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: MediaPopup {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: GalleryPopup {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: WallpaperPopup {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: TweaksPopup {}
+    }
+
+    Variants {
+        model: root.secondaryModel
+        delegate: Dp2EdgeDrawer {}
     }
 
     Variants {
@@ -110,6 +148,26 @@ ShellRoot {
 
         function updateGifRecorder(payload: string) {
             Services.updateGifRecorder(payload)
+        }
+
+        function toggleMediaPopup() {
+            Services.toggleMediaPopup()
+        }
+
+        function toggleGallery() {
+            Services.toggleGalleryPopup()
+        }
+
+        function toggleWallpapers() {
+            Services.toggleWallpaperPopup()
+        }
+
+        function toggleTweaks() {
+            Services.toggleTweaksPopup()
+        }
+
+        function toggleDp2Drawer() {
+            Services.toggleDp2Drawer()
         }
     }
 }

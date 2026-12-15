@@ -20,6 +20,52 @@ QtObject {
     property bool calendarPopupOpen: false
     property bool trayDrawerOpen: false
     property bool powerMenuOpen: false
+    property bool mediaPopupOpen: false
+    property bool galleryPopupOpen: false
+    property bool wallpaperPopupOpen: false
+    property bool tweaksPopupOpen: false
+    property bool dp2DrawerOpen: false
+
+    // Selected player override for MediaPopup
+    property string selectedMediaDbus: ""
+
+    // On-demand drawer payloads
+    property var galleryShots: []
+    property var galleryClips: []
+    property bool galleryLoading: false
+
+    property var wallpaperItems: []
+    property string wallpaperCurrent: ""
+    property string wallpaperDir: ""
+    property bool wallpaperLoading: false
+
+    property var tweaksFeatures: ({})
+    property string tweaksShader: ""
+    property bool tweaksHdr: false
+
+    property var backupInfo: ({
+        activeState: "unknown",
+        result: "unknown",
+        lastRun: "Unknown",
+        timerActive: true,
+        nextRun: "Unknown"
+    })
+    property int updatesCount: 0
+    property var updatesPackages: []
+    property bool updatesLoading: false
+
+    // Stretch / Stand-Up timer (DP-2 Edge Drawer)
+    property int standupDurationSec: 1800
+    property int standupRemainingSec: 1800
+    property bool standupRunning: false
+    property bool standupBreakDue: false
+    property bool standupBreakMode: false
+    property int standupBreakRemainingSec: 20
+
+    // Persistent scratchpad (DP-2 Edge Drawer)
+    readonly property string scratchpadPath: home + "/.local/share/quickshell/scratchpad.txt"
+    property string scratchpadText: ""
+    property bool scratchpadDirty: false
 
     // Volume & OSD state
     property int volumePercent: 50
@@ -91,11 +137,17 @@ QtObject {
     readonly property var notificationModel: notifServer.trackedNotifications
     readonly property int notificationCount: notifServer.trackedNotifications ? notifServer.trackedNotifications.values.length : 0
 
-    // Active MPRIS player (prefers currently playing, then active bar player)
+    // Active MPRIS player (respects manual switcher selection, else currently playing, else bar player)
     readonly property var activePlayer: {
         const list = Mpris.players.values
         if (!list || list.length === 0)
             return null
+        if (root.selectedMediaDbus.length > 0) {
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].dbusName === root.selectedMediaDbus)
+                    return list[i]
+            }
+        }
         for (let i = 0; i < list.length; i++) {
             if (list[i].isPlaying)
                 return list[i]
@@ -170,6 +222,178 @@ QtObject {
         if (exceptName !== "calendar") calendarPopupOpen = false
         if (exceptName !== "tray") trayDrawerOpen = false
         if (exceptName !== "power") powerMenuOpen = false
+        if (exceptName !== "media") mediaPopupOpen = false
+        if (exceptName !== "gallery") galleryPopupOpen = false
+        if (exceptName !== "wallpaper") wallpaperPopupOpen = false
+        if (exceptName !== "tweaks") tweaksPopupOpen = false
+    }
+
+    function toggleMediaPopup() {
+        const next = !mediaPopupOpen
+        closeAllPopups("media")
+        mediaPopupOpen = next
+    }
+
+    function toggleGalleryPopup() {
+        const next = !galleryPopupOpen
+        closeAllPopups("gallery")
+        galleryPopupOpen = next
+        if (next)
+            refreshGallery()
+    }
+
+    function toggleWallpaperPopup() {
+        const next = !wallpaperPopupOpen
+        closeAllPopups("wallpaper")
+        wallpaperPopupOpen = next
+        if (next)
+            refreshWallpapers()
+    }
+
+    function toggleTweaksPopup() {
+        const next = !tweaksPopupOpen
+        closeAllPopups("tweaks")
+        tweaksPopupOpen = next
+        if (next)
+            refreshTweaks()
+    }
+
+    function toggleDp2Drawer() {
+        dp2DrawerOpen = !dp2DrawerOpen
+        if (dp2DrawerOpen) {
+            refreshBackupStatus()
+            if (!updatesLoading && updatesPackages.length === 0)
+                refreshUpdates()
+        }
+    }
+
+    function selectMediaPlayer(playerObj) {
+        selectedMediaDbus = playerObj && playerObj.dbusName ? String(playerObj.dbusName) : ""
+    }
+
+    function refreshGallery() {
+        galleryLoading = true
+        if (!galleryProc.running)
+            galleryProc.running = true
+    }
+
+    function refreshWallpapers() {
+        wallpaperLoading = true
+        if (!wallpaperProc.running)
+            wallpaperProc.running = true
+    }
+
+    function refreshTweaks() {
+        if (!tweaksProc.running)
+            tweaksProc.running = true
+    }
+
+    function refreshBackupStatus() {
+        if (!backupProc.running)
+            backupProc.running = true
+    }
+
+    function refreshUpdates() {
+        updatesLoading = true
+        if (!updatesProc.running)
+            updatesProc.running = true
+    }
+
+    function applyWallpaper(path) {
+        if (!path)
+            return
+        wallpaperCurrent = path
+        execDetached(["waypaper", "--wallpaper", path])
+    }
+
+    function copyFileToClipboard(path, isVideo) {
+        if (!path)
+            return
+        if (isVideo)
+            execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "--", path])
+        else
+            execDetached(["bash", "-c", "mime=$(file --brief --mime-type \"$1\" 2>/dev/null); wl-copy --type \"${mime:-image/png}\" < \"$1\"", "--", path])
+    }
+
+    function uploadMediaFile(path) {
+        if (!path)
+            return
+        execDetached([home + "/.config/hypr/scripts/screenshot.sh", "--upload-file", path])
+    }
+
+    function trashFile(path) {
+        if (!path)
+            return
+        execDetached(["gio", "trash", path])
+        galleryRefreshTimer.restart()
+    }
+
+    function setFeatureToggle(alias, value) {
+        execDetached([home + "/.config/hypr/scripts/toggle-features.sh", alias, value])
+        tweaksRefreshTimer.restart()
+    }
+
+    function setHdrEnabled(enabled) {
+        const cm = enabled ? "hdr" : "srgb"
+        execDetached(["hyprctl", "keyword", "monitor", "DP-1,3440x1440@165.0,-3440x900,1,bitdepth,10,cm," + cm])
+        tweaksHdr = enabled
+        tweaksRefreshTimer.restart()
+    }
+
+    function setShader(name) {
+        if (name === "off" || !name) {
+            execDetached(["hyprshade", "off"])
+            tweaksShader = ""
+            nightLightActive = false
+        } else {
+            execDetached(["hyprshade", "on", name])
+            tweaksShader = name
+            nightLightActive = (name === "blue-light-filter")
+        }
+        actionVerifyTimer.restart()
+        tweaksRefreshTimer.restart()
+    }
+
+    function runBackupNow() {
+        execDetached(["systemctl", "--user", "start", "--no-block", "pc-backup.service"])
+        backupRefreshTimer.restart()
+    }
+
+    function standupSetMinutes(mins) {
+        standupDurationSec = mins * 60
+        standupRemainingSec = standupDurationSec
+        standupRunning = false
+        standupBreakDue = false
+        standupBreakMode = false
+    }
+
+    function standupToggle() {
+        if (standupBreakMode)
+            return
+        standupBreakDue = false
+        if (standupRemainingSec <= 0)
+            standupRemainingSec = standupDurationSec
+        standupRunning = !standupRunning
+    }
+
+    function standupReset() {
+        standupRunning = false
+        standupBreakDue = false
+        standupBreakMode = false
+        standupRemainingSec = standupDurationSec
+    }
+
+    function standupStartBreak() {
+        standupRunning = false
+        standupBreakDue = false
+        standupBreakMode = true
+        standupBreakRemainingSec = 20
+    }
+
+    function updateScratchpad(txt) {
+        scratchpadText = txt
+        scratchpadDirty = true
+        scratchpadSaveTimer.restart()
     }
 
     function toggleTrayDrawer() {
@@ -714,6 +938,163 @@ QtObject {
         onTriggered: {
             const totalMs = root.gifElapsedBaseMs + Math.max(0, Date.now() - root.gifStartedAtMs)
             root.gifDisplaySeconds = Math.floor(totalMs / 1000)
+        }
+    }
+
+    // On-demand script runners (0 idle cost when closed)
+    property Process _galleryProc: Process {
+        id: galleryProc
+        command: [root.home + "/.config/quickshell/scripts/gallery-list.py"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.galleryLoading = false
+                const p = root.safeJsonParse(text)
+                if (p) {
+                    root.galleryShots = Array.isArray(p.shots) ? p.shots : []
+                    root.galleryClips = Array.isArray(p.clips) ? p.clips : []
+                }
+            }
+        }
+    }
+
+    property Process _wallpaperProc: Process {
+        id: wallpaperProc
+        command: [root.home + "/.config/quickshell/scripts/wallpaper-list.py"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.wallpaperLoading = false
+                const p = root.safeJsonParse(text)
+                if (p) {
+                    root.wallpaperCurrent = p.current ? String(p.current) : ""
+                    root.wallpaperDir = p.dir ? String(p.dir) : ""
+                    root.wallpaperItems = Array.isArray(p.items) ? p.items : []
+                }
+            }
+        }
+    }
+
+    property Process _tweaksProc: Process {
+        id: tweaksProc
+        command: [root.home + "/.config/quickshell/scripts/system-status.py", "--tweaks"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const p = root.safeJsonParse(text)
+                if (p) {
+                    root.tweaksFeatures = p.features || ({})
+                    root.tweaksShader = p.shader ? String(p.shader) : ""
+                    root.tweaksHdr = !!p.dp1Hdr
+                }
+            }
+        }
+    }
+
+    property Process _backupProc: Process {
+        id: backupProc
+        command: [root.home + "/.config/quickshell/scripts/system-status.py", "--backup"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const p = root.safeJsonParse(text)
+                if (p)
+                    root.backupInfo = p
+            }
+        }
+    }
+
+    property Process _updatesProc: Process {
+        id: updatesProc
+        command: [root.home + "/.config/quickshell/scripts/system-status.py", "--updates"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.updatesLoading = false
+                const p = root.safeJsonParse(text)
+                if (p) {
+                    root.updatesCount = p.count !== undefined ? Number(p.count) : 0
+                    root.updatesPackages = Array.isArray(p.packages) ? p.packages : []
+                }
+            }
+        }
+    }
+
+    property Timer _galleryRefreshTimer: Timer {
+        id: galleryRefreshTimer
+        interval: 400
+        repeat: false
+        onTriggered: root.refreshGallery()
+    }
+
+    property Timer _tweaksRefreshTimer: Timer {
+        id: tweaksRefreshTimer
+        interval: 450
+        repeat: false
+        onTriggered: root.refreshTweaks()
+    }
+
+    property Timer _backupRefreshTimer: Timer {
+        id: backupRefreshTimer
+        interval: 1200
+        repeat: false
+        onTriggered: root.refreshBackupStatus()
+    }
+
+    // Periodic low-frequency check (every 30 mins) for DP-2 backup & pacman badge
+    property Timer _statusSlowTimer: Timer {
+        interval: 1800000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: {
+            root.refreshBackupStatus()
+            root.refreshUpdates()
+        }
+    }
+
+    // Stand-Up / Stretch countdown timer
+    property Timer _standupTimer: Timer {
+        interval: 1000
+        repeat: true
+        running: root.standupRunning || root.standupBreakMode
+        onTriggered: {
+            if (root.standupBreakMode) {
+                if (root.standupBreakRemainingSec > 1) {
+                    root.standupBreakRemainingSec -= 1
+                } else {
+                    root.standupBreakMode = false
+                    root.standupRemainingSec = root.standupDurationSec
+                    root.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
+                    root.execDetached(["notify-send", "-t", "2500", "Stretch Complete", "Work timer reset"])
+                }
+            } else if (root.standupRunning) {
+                if (root.standupRemainingSec > 1) {
+                    root.standupRemainingSec -= 1
+                } else {
+                    root.standupRemainingSec = 0
+                    root.standupRunning = false
+                    root.standupBreakDue = true
+                    root.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
+                    root.execDetached(["notify-send", "-u", "normal", "-t", "5000", "Stand Up & Stretch!", "Take a 20-second stretch break"])
+                }
+            }
+        }
+    }
+
+    // Scratchpad persistence
+    property FileView _scratchpadFile: FileView {
+        path: root.scratchpadPath
+        onLoaded: root.scratchpadText = text()
+    }
+
+    property Timer _scratchpadSaveTimer: Timer {
+        id: scratchpadSaveTimer
+        interval: 800
+        repeat: false
+        onTriggered: {
+            root.execDetached([
+                "python3", "-c",
+                "import pathlib, sys; p = pathlib.Path(sys.argv[1]); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(sys.argv[2], encoding='utf-8')",
+                root.scratchpadPath,
+                root.scratchpadText
+            ])
+            root.scratchpadDirty = false
         }
     }
 }
