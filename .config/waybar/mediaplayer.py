@@ -22,8 +22,8 @@ LOOP_SEP = "   •   "    # Separator between end of artist and start of title
 PLAYER_ICONS = {
     "spotify": "\uf1bc ",
     "spotifast": "\uf1bc ",
-    "firefox": "\udb80\ude39 ",
-    "zen": "\udb80\ude39 ",
+    "firefox": "\U000f0239 ",
+    "zen": "\U000f0239 ",
     "default": "\uf001 ",
 }
 PAUSED_ICON = "\uf04c "
