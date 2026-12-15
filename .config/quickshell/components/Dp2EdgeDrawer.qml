@@ -282,6 +282,49 @@ Scope {
                             }
                         }
 
+                        // Rotating stretch cue + optional 20s timer
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            Text {
+                                Layout.fillWidth: true
+                                textFormat: Text.PlainText
+                                text: "󰛐 " + Services.currentStretchText
+                                elide: Text.ElideRight
+                                color: Services.stretchTimerActive ? Theme.accentGreen : Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Services.skipStretch()
+                                }
+                            }
+
+                            Rectangle {
+                                implicitWidth: 36
+                                implicitHeight: 20
+                                radius: 5
+                                color: Services.stretchTimerActive ? Theme.accentGreen : Theme.surfaceContainerHighest
+                                Text {
+                                    anchors.centerIn: parent
+                                    textFormat: Text.PlainText
+                                    text: Services.stretchTimerActive ? (Services.stretchRemainingSec + "s") : "20s"
+                                    color: Services.stretchTimerActive ? "#111111" : Theme.textPrimary
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                    font.bold: Services.stretchTimerActive
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Services.toggleStretchCountdown()
+                                }
+                            }
+                        }
+
                         // Start / Pause / Switch / Reset buttons
                         RowLayout {
                             Layout.fillWidth: true

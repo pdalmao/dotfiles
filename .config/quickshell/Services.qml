@@ -66,6 +66,28 @@ QtObject {
     property bool postureBannerVisible: false
     property string postureBannerPhase: "stand"
     property string postureBannerSubtitle: ""
+    readonly property var standStretches: [
+        "Roll shoulders back & open chest (20s)",
+        "Reach overhead & gentle side bend (20s)",
+        "Calf raises × 15 & shake out legs",
+        "Hip flexor & quad stretch (20s)",
+        "Clasp hands behind back & stretch chest (20s)",
+        "Slow neck tilt left & right (20s)"
+    ]
+    readonly property var sitStretches: [
+        "Wrist & forearm flexor stretch (20s)",
+        "20-20-20 eye rest: look 20 ft away (20s)",
+        "Seated spinal twist left & right (20s)",
+        "Drop shoulders & relax jaw (20s)",
+        "Ankle circles × 10 each side",
+        "Finger spread & hand shake-out (20s)"
+    ]
+    property int standStretchIndex: 0
+    property int sitStretchIndex: 0
+    property string currentStretchText: standStretches[0]
+    property string postureBannerStretch: ""
+    property bool stretchTimerActive: false
+    property int stretchRemainingSec: 20
 
     // Persistent scratchpad (DP-2 Edge Drawer)
     readonly property string scratchpadPath: home + "/.local/share/quickshell/scratchpad.txt"
@@ -397,23 +419,56 @@ QtObject {
         }
     }
 
+    function nextStretchFor(phase) {
+        if (phase === "stand") {
+            const txt = standStretches[standStretchIndex % standStretches.length]
+            standStretchIndex += 1
+            currentStretchText = txt
+            return txt
+        }
+        const txt = sitStretches[sitStretchIndex % sitStretches.length]
+        sitStretchIndex += 1
+        currentStretchText = txt
+        return txt
+    }
+
     function showPostureAlert(nextPhase) {
         postureBannerPhase = nextPhase
         postureBannerSubtitle = (nextPhase === "stand")
             ? (standupStandMinutes + "m standing")
             : (standupSitMinutes + "m sitting")
+        postureBannerStretch = nextStretchFor(nextPhase)
         postureBannerVisible = true
         postureBannerTimer.restart()
         if (!dndEnabled && !gameModeActive)
             execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
     }
 
+    function toggleStretchCountdown() {
+        if (stretchTimerActive) {
+            stretchTimerActive = false
+            stretchRemainingSec = 20
+        } else {
+            stretchRemainingSec = 20
+            stretchTimerActive = true
+        }
+    }
+
+    function skipStretch() {
+        nextStretchFor(standupPhase)
+    }
+
     function standupSwitchPhase(notifyUser) {
         standupPhase = (standupPhase === "sit") ? "stand" : "sit"
         standupRemainingSec = standupActiveDurationSec
         standupRunning = !standupUserPaused
-        if (notifyUser)
+        if (notifyUser) {
             showPostureAlert(standupPhase)
+        } else {
+            currentStretchText = (standupPhase === "stand")
+                ? standStretches[standStretchIndex % standStretches.length]
+                : sitStretches[sitStretchIndex % sitStretches.length]
+        }
     }
 
     function standupToggle() {
@@ -1125,9 +1180,26 @@ QtObject {
 
     property Timer _postureBannerTimer: Timer {
         id: postureBannerTimer
-        interval: 7000
+        interval: 9000
         repeat: false
         onTriggered: root.postureBannerVisible = false
+    }
+
+    property Timer _stretchCountdownTimer: Timer {
+        interval: 1000
+        repeat: true
+        running: root.stretchTimerActive
+        onTriggered: {
+            if (root.stretchRemainingSec > 1) {
+                root.stretchRemainingSec -= 1
+            } else {
+                root.stretchTimerActive = false
+                root.stretchRemainingSec = 20
+                root.nextStretchFor(root.standupPhase)
+                if (!root.dndEnabled && !root.gameModeActive)
+                    root.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
+            }
+        }
     }
 
     property FileView _standupConfigFile: FileView {

@@ -13,8 +13,8 @@ PanelWindow {
     visible: Services.postureBannerVisible && !Services.powerMenuOpen
     color: "transparent"
     focusable: false
-    implicitWidth: bannerRow.implicitWidth + 24
-    implicitHeight: 34
+    implicitWidth: Math.max(bannerTopRow.implicitWidth, stretchLine.implicitWidth) + 28
+    implicitHeight: bannerCol.implicitHeight + 14
 
     anchors {
         top: true
@@ -36,41 +36,56 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: 17
+        radius: 14
         color: Theme.panelBackground
         border.width: 1
         border.color: Services.postureBannerPhase === "stand" ? Theme.accentGreen : Theme.accentBlue
         opacity: (Services.gameModeActive || Services.dndEnabled) ? 0.68 : 0.92
 
-        RowLayout {
-            id: bannerRow
+        ColumnLayout {
+            id: bannerCol
             anchors.centerIn: parent
-            spacing: 8
+            spacing: 2
 
-            Text {
-                textFormat: Text.PlainText
-                text: Services.postureBannerPhase === "stand" ? "󰖌" : "󰔟"
-                color: Services.postureBannerPhase === "stand" ? Theme.accentGreen : Theme.accentBlue
-                font.family: Theme.fontFamily
-                font.pixelSize: 13
+            RowLayout {
+                id: bannerTopRow
+                spacing: 8
+
+                Text {
+                    textFormat: Text.PlainText
+                    text: Services.postureBannerPhase === "stand" ? "󰖌" : "󰔟"
+                    color: Services.postureBannerPhase === "stand" ? Theme.accentGreen : Theme.accentBlue
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                }
+
+                Text {
+                    textFormat: Text.PlainText
+                    text: Services.postureBannerPhase === "stand" ? "Time to stand up" : "Time to sit down"
+                    color: Theme.textPrimary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+
+                Text {
+                    textFormat: Text.PlainText
+                    visible: Services.postureBannerSubtitle.length > 0
+                    text: Services.postureBannerSubtitle
+                    color: Theme.textSecondary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 11
+                }
             }
 
             Text {
+                id: stretchLine
+                visible: Services.postureBannerStretch.length > 0
                 textFormat: Text.PlainText
-                text: Services.postureBannerPhase === "stand" ? "Time to stand up" : "Time to sit down"
-                color: Theme.textPrimary
-                font.family: Theme.fontFamily
-                font.pixelSize: 12
-                font.bold: true
-            }
-
-            Text {
-                textFormat: Text.PlainText
-                visible: Services.postureBannerSubtitle.length > 0
-                text: Services.postureBannerSubtitle
+                text: "󰛐 " + Services.postureBannerStretch
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: 10
             }
         }
     }
