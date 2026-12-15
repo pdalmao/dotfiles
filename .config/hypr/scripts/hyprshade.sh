@@ -12,6 +12,16 @@ if [[ -d "$HOME/.config/hypr/shaders" ]]; then
     rm -rf "$HOME/.config/hypr/shaders"
 fi
 
+if [[ "${1:-}" == "wake" ]]; then
+    hour="${HYPRSHADE_WAKE_HOUR:-$(date +%H)}"
+    hour=$((10#$hour))
+    if (( hour >= 1 && hour < 8 )); then
+        sleep "${HYPRSHADE_WAKE_DELAY:-1}"
+        hyprshade on blue-light-filter >/dev/null 2>&1 || true
+    fi
+    exit 0
+fi
+
 if [[ "${1:-}" == "rofi" ]]; then
     options="$(hyprshade ls | sed 's/^[ *]*//')"
     choice=$(printf '%s\noff\n' "$options" | rofi -dmenu -replace -config "$HOME/.config/rofi/config-hyprshade.rasi" -i -no-show-icons -l 4 -width 30 -p "Hyprshade")
