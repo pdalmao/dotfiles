@@ -14,7 +14,7 @@ return {
     launcher          = "vicinae", -- 3.4: "vicinae" (auto-falls back to Rofi if not installed) or "rofi"
     notifications     = "swaync",  -- 3.5: "swaync" (auto-falls back to Mako if not installed) or "mako"
     recorder          = "gsr",     -- 3.6: "gsr" (gpu-screen-recorder, auto-falls back to OBS) or "obs"
-    shell             = "waybar",  -- 3.7: "waybar" (Waybar + SwayNC) or "quickshell" (Quickshell all-in-one)
+    shell             = "quickshell", -- 3.7: "waybar" (Waybar + SwayNC) or "quickshell" (Quickshell all-in-one)
     scrolling_ws4     = true,      -- 4.1: Niri-style scrolling tape layout on Workspace 4 (testing)
     floating_snap     = true,      -- 4.3: magnetic edge snapping for floating windows (testing)
 }
