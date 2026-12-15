@@ -62,6 +62,11 @@ ShellRoot {
         delegate: VolumeOsd {}
     }
 
+    Variants {
+        model: Quickshell.screens
+        delegate: GifRecorderBar {}
+    }
+
     IpcHandler {
         target: "shell"
 
@@ -101,6 +106,10 @@ ShellRoot {
         function triggerVolumeOsd() {
             Services.refreshVolume()
             Services.showVolumeOsd()
+        }
+
+        function updateGifRecorder(payload: string) {
+            Services.updateGifRecorder(payload)
         }
     }
 }

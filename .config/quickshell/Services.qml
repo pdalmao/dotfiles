@@ -27,6 +27,18 @@ QtObject {
     property bool volumeInitialised: false
     property bool osdVisible: false
 
+    // ShareX-style GIF recorder overlay state
+    property bool gifActive: false
+    property string gifMonitor: ""
+    property int gifX: 0
+    property int gifY: 0
+    property int gifW: 0
+    property int gifH: 0
+    property string gifStatus: "recording"
+    property real gifElapsedBaseMs: 0
+    property real gifStartedAtMs: 0
+    property int gifDisplaySeconds: 0
+
     // System telemetry (/proc)
     property int cpuPercent: 0
     property int ramPercent: 0
@@ -209,6 +221,41 @@ QtObject {
         osdVisible = true
         osdHideTimer.restart()
         refreshHeadset()
+    }
+
+    function updateGifRecorder(jsonStr) {
+        const p = safeJsonParse(jsonStr)
+        if (!p)
+            return
+        if (!p.active) {
+            gifActive = false
+            gifStatus = "paused"
+            gifElapsedBaseMs = 0
+            gifDisplaySeconds = 0
+            return
+        }
+        gifMonitor = p.monitor !== undefined ? String(p.monitor) : primaryMonitor
+        gifX = p.x !== undefined ? Number(p.x) : 0
+        gifY = p.y !== undefined ? Number(p.y) : 0
+        gifW = p.w !== undefined ? Number(p.w) : 300
+        gifH = p.h !== undefined ? Number(p.h) : 200
+        gifStatus = p.status !== undefined ? String(p.status) : "recording"
+        gifElapsedBaseMs = p.elapsedMs !== undefined ? Number(p.elapsedMs) : 0
+        gifStartedAtMs = Date.now()
+        gifDisplaySeconds = Math.floor(gifElapsedBaseMs / 1000)
+        gifActive = true
+    }
+
+    function gifTogglePause() {
+        execDetached([home + "/.config/hypr/scripts/screenshot.sh", "--gif-toggle-pause"])
+    }
+
+    function gifStop() {
+        execDetached([home + "/.config/hypr/scripts/screenshot.sh", "--gif-stop"])
+    }
+
+    function gifAbort() {
+        execDetached([home + "/.config/hypr/scripts/screenshot.sh", "--gif-abort"])
     }
 
     function adjustVolume(deltaPercent) {
@@ -657,6 +704,16 @@ QtObject {
         command: [root.home + "/.config/hypr/scripts/swaync-action.sh", "power-state"]
         stdout: StdioCollector {
             onStreamFinished: root.performancePower = (text.trim() === "true")
+        }
+    }
+
+    property Timer _gifElapsedTimer: Timer {
+        interval: 250
+        repeat: true
+        running: root.gifActive && root.gifStatus === "recording"
+        onTriggered: {
+            const totalMs = root.gifElapsedBaseMs + Math.max(0, Date.now() - root.gifStartedAtMs)
+            root.gifDisplaySeconds = Math.floor(totalMs / 1000)
         }
     }
 }
