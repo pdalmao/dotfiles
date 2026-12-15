@@ -54,7 +54,7 @@ case "${1:-}" in
         if [[ "$state" == "true" ]]; then
             powerprofilesctl set performance >/dev/null 2>&1
         else
-            powerprofilesctl set balanced >/dev/null 2>&1
+            powerprofilesctl set power-saver >/dev/null 2>&1
         fi
         ;;
     bluetooth)
