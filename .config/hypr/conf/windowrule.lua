@@ -527,10 +527,12 @@ function _G.set_gamemode(enabled)
         hl.exec_scheduled_prop_refresh_immediately()
         hl.exec_cmd("powerprofilesctl set performance >/dev/null 2>&1 || true")
         hl.exec_cmd("~/.config/hypr/scripts/replay-ctl.sh start >/dev/null 2>&1 || true")
+        hl.exec_cmd("quickshell ipc call shell setGameMode on >/dev/null 2>&1 || true")
     else
         gamemode_opaque_rule:set_enabled(false)
         hl.exec_cmd("powerprofilesctl set power-saver >/dev/null 2>&1 || true")
         hl.exec_cmd("~/.config/hypr/scripts/replay-ctl.sh stop >/dev/null 2>&1 || true")
+        hl.exec_cmd("quickshell ipc call shell setGameMode off >/dev/null 2>&1 || true")
         hl.dispatch(hl.dsp.reload_config())
     end
 end

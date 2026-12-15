@@ -490,9 +490,21 @@ QtObject {
     }
 
     function showVolumeOsd() {
+        if (gameModeActive)
+            return
         osdVisible = true
         osdHideTimer.restart()
         refreshHeadset()
+    }
+
+    function setGameModeState(enabled) {
+        gameModeActive = !!enabled
+        if (gameModeActive) {
+            osdVisible = false
+            osdHideTimer.stop()
+        } else if (standupBreakDue && !standupBreakMode && !standupUserPaused) {
+            _triggerStandupBreak()
+        }
     }
 
     function updateGifRecorder(jsonStr) {
@@ -1180,5 +1192,10 @@ QtObject {
             ])
             root.scratchpadDirty = false
         }
+    }
+
+    Component.onCompleted: {
+        if (!gameModeQuery.running)
+            gameModeQuery.running = true
     }
 }

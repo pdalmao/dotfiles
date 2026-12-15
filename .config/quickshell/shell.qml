@@ -181,5 +181,9 @@ ShellRoot {
         function resetStandup() {
             Services.standupResetOnResume()
         }
+
+        function setGameMode(state: string) {
+            Services.setGameModeState(state === "on" || state === "true")
+        }
     }
 }

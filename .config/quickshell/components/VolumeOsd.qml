@@ -10,7 +10,7 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    visible: Services.osdVisible && !Services.powerMenuOpen
+    visible: Services.osdVisible && !Services.powerMenuOpen && !Services.gameModeActive
     color: "transparent"
     implicitWidth: 280
     implicitHeight: osdCol.implicitHeight + 24
