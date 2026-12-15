@@ -21,8 +21,8 @@ PanelWindow {
 
     visible: Services.trayDrawerOpen
     color: "transparent"
-    implicitWidth: Math.max(188, drawerCol.implicitWidth + 20)
-    implicitHeight: drawerCol.implicitHeight + 20
+    implicitWidth: 192
+    implicitHeight: drawerCol.implicitHeight + 24
     focusable: true
 
     anchors {
@@ -52,8 +52,9 @@ PanelWindow {
         ColumnLayout {
             id: drawerCol
             anchors.left: parent.left
+            anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 10
+            anchors.margins: 12
             spacing: 8
 
             // Compact Header
@@ -128,8 +129,8 @@ PanelWindow {
                         implicitHeight: 34
                         radius: Theme.radiusSmall
                         color: tileMouse.containsMouse ? Theme.hoverBackground : Theme.cardBackground
-                        border.width: tileMouse.containsMouse ? 1 : 0
-                        border.color: Theme.primary
+                        border.width: 1
+                        border.color: tileMouse.containsMouse ? Theme.primary : "transparent"
 
                         Image {
                             anchors.centerIn: parent
@@ -187,7 +188,7 @@ PanelWindow {
             Text {
                 visible: trayWindow.trayCount > 0
                 Layout.fillWidth: true
-                Layout.maximumWidth: 168
+                maximumLineCount: 1
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
