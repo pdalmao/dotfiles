@@ -84,7 +84,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "‹"
-                        color: Theme.onSurface
+                        color: Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
                     }
@@ -101,7 +101,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: Qt.formatDate(calWindow.viewedMonthDate, "MMMM yyyy")
-                    color: Theme.onSurface
+                    color: Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: 14
                     font.bold: true
@@ -116,7 +116,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "Today"
-                        color: todayMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                        color: todayMouse.containsMouse ? Theme.textOnPrimary : Theme.primary
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                     }
@@ -137,7 +137,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "›"
-                        color: Theme.onSurface
+                        color: Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
                     }
@@ -165,7 +165,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: modelData
-                        color: Theme.onSurfaceVariant
+                        color: Theme.textSecondary
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                         font.bold: true
@@ -185,8 +185,8 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: String(modelData.day)
                             color: {
-                                if (modelData.isToday) return Theme.onPrimary
-                                if (modelData.inMonth) return Theme.onSurface
+                                if (modelData.isToday) return Theme.textOnPrimary
+                                if (modelData.inMonth) return Theme.textPrimary
                                 return Theme.muted
                             }
                             font.family: Theme.fontFamily

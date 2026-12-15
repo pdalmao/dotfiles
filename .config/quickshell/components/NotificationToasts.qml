@@ -87,7 +87,7 @@ PanelWindow {
                             Text {
                                 anchors.centerIn: parent
                                 text: "✕"
-                                color: Theme.onSurfaceVariant
+                                color: Theme.textSecondary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 10
                             }
@@ -111,7 +111,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         text: toastCard.notif ? (toastCard.notif.summary || "") : ""
                         wrapMode: Text.WordWrap
-                        color: Theme.onSurface
+                        color: Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                         font.bold: true
@@ -124,7 +124,7 @@ PanelWindow {
                         wrapMode: Text.WordWrap
                         maximumLineCount: 4
                         elide: Text.ElideRight
-                        color: Theme.onSurfaceVariant
+                        color: Theme.textSecondary
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                     }
@@ -147,7 +147,7 @@ PanelWindow {
                                     id: toastActText
                                     anchors.centerIn: parent
                                     text: modelData.text
-                                    color: toastActMouse.containsMouse ? Theme.onPrimary : Theme.onSurface
+                                    color: toastActMouse.containsMouse ? Theme.textOnPrimary : Theme.textPrimary
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 11
                                 }

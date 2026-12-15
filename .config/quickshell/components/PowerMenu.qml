@@ -79,7 +79,7 @@ PanelWindow {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: "Session & Power"
-                    color: Theme.onSurface
+                    color: Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: 16
                     font.bold: true
@@ -116,7 +116,7 @@ PanelWindow {
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: btnRect.modelData.label
-                                    color: Theme.onSurface
+                                    color: Theme.textPrimary
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 13
                                     font.bold: true

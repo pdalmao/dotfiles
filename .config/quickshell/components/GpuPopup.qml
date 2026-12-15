@@ -71,7 +71,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "✕"
-                        color: Theme.onSurfaceVariant
+                        color: Theme.textSecondary
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
@@ -104,7 +104,7 @@ PanelWindow {
                         spacing: 2
                         Text {
                             text: "CPU Load"
-                            color: Theme.onSurfaceVariant
+                            color: Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                         }
@@ -122,7 +122,7 @@ PanelWindow {
                         spacing: 2
                         Text {
                             text: "Memory"
-                            color: Theme.onSurfaceVariant
+                            color: Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                         }
@@ -167,7 +167,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: modelData
                             wrapMode: Text.WordWrap
-                            color: Theme.onSurface
+                            color: Theme.textPrimary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                         }
@@ -205,7 +205,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: modelData
                             wrapMode: Text.WordWrap
-                            color: Theme.onSurface
+                            color: Theme.textPrimary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                         }
@@ -223,7 +223,7 @@ PanelWindow {
                 Text {
                     anchors.centerIn: parent
                     text: "Open Mission Center"
-                    color: mcMouse.containsMouse ? Theme.onPrimary : Theme.onSurface
+                    color: mcMouse.containsMouse ? Theme.textOnPrimary : Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                     font.bold: true

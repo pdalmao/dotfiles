@@ -26,17 +26,17 @@ QtObject {
     property color surfaceContainer: "#251d21"
     property color surfaceContainerHigh: "#30282b"
     property color surfaceContainerHighest: "#3b3236"
-    property color onSurface: "#eedfe3"
-    property color onSurfaceVariant: "#d4c2c8"
+    property color textPrimary: "#eedfe3"
+    property color textSecondary: "#d4c2c8"
     property color primary: "#fdb0d3"
-    property color onPrimary: "#521d3a"
+    property color textOnPrimary: "#521d3a"
     property color secondary: "#e0bdcb"
     property color tertiary: "#f2bb99"
     property color outline: "#9d8d92"
     property color outlineVariant: "#504348"
     property color error: "#ffb4ab"
     property color errorContainer: "#93000a"
-    property color onErrorContainer: "#ffdad6"
+    property color textOnError: "#ffdad6"
 
     // Derived translucent surfaces matching Waybar/SwayNC frosted aesthetic
     readonly property color barBackground: Qt.rgba(surface.r, surface.g, surface.b, 0.85)
@@ -61,17 +61,17 @@ QtObject {
             if (c.surface_container) surfaceContainer = c.surface_container
             if (c.surface_container_high) surfaceContainerHigh = c.surface_container_high
             if (c.surface_container_highest) surfaceContainerHighest = c.surface_container_highest
-            if (c.on_surface) onSurface = c.on_surface
-            if (c.on_surface_variant) onSurfaceVariant = c.on_surface_variant
+            if (c.on_surface) textPrimary = c.on_surface
+            if (c.on_surface_variant) textSecondary = c.on_surface_variant
             if (c.primary) primary = c.primary
-            if (c.on_primary) onPrimary = c.on_primary
+            if (c.on_primary) textOnPrimary = c.on_primary
             if (c.secondary) secondary = c.secondary
             if (c.tertiary) tertiary = c.tertiary
             if (c.outline) outline = c.outline
             if (c.outline_variant) outlineVariant = c.outline_variant
             if (c.error) error = c.error
             if (c.error_container) errorContainer = c.error_container
-            if (c.on_error_container) onErrorContainer = c.on_error_container
+            if (c.on_error_container) textOnError = c.on_error_container
         } catch (e) {
             console.warn("Theme: failed to parse colors.json:", e)
         }

@@ -66,10 +66,10 @@ PanelWindow {
             }
 
             Text {
-                implicitWidth: 44
+                Layout.preferredWidth: 44
                 horizontalAlignment: Text.AlignRight
                 text: Services.volumeMuted ? "Mute" : (Services.volumePercent + "%")
-                color: Services.volumeMuted ? Theme.muted : Theme.onSurface
+                color: Services.volumeMuted ? Theme.muted : Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 font.bold: true

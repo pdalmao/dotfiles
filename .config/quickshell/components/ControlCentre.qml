@@ -51,7 +51,7 @@ PanelWindow {
 
             Text {
                 text: icon
-                color: active ? Theme.onPrimary : Theme.primary
+                color: active ? Theme.textOnPrimary : Theme.primary
                 font.family: Theme.fontFamily
                 font.pixelSize: 16
             }
@@ -60,7 +60,7 @@ PanelWindow {
                 Layout.fillWidth: true
                 text: label
                 elide: Text.ElideRight
-                color: active ? Theme.onPrimary : Theme.onSurface
+                color: active ? Theme.textOnPrimary : Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 font.bold: active
@@ -97,7 +97,7 @@ PanelWindow {
 
                 Text {
                     text: "Control Centre"
-                    color: Theme.onSurface
+                    color: Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: 15
                     font.bold: true
@@ -114,7 +114,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "✕"
-                        color: Theme.onSurfaceVariant
+                        color: Theme.textSecondary
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
@@ -179,7 +179,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         spacing: 6
                         Text { text: "󰂯"; color: Theme.accentBlue; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                        Text { text: "Bluetooth"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        Text { text: "Bluetooth"; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     }
                     MouseArea {
                         id: btMouse
@@ -202,7 +202,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         spacing: 6
                         Text { text: "󰕾"; color: Theme.accentPurple; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                        Text { text: "Audio Mixer"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        Text { text: "Audio Mixer"; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     }
                     MouseArea {
                         id: audioMouse
@@ -258,7 +258,7 @@ PanelWindow {
 
                     Text {
                         text: Services.volumePercent + "%"
-                        color: Theme.onSurfaceVariant
+                        color: Theme.textSecondary
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
@@ -310,7 +310,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: Services.activePlayer ? (Services.activePlayer.trackTitle || "Unknown Track") : ""
                             elide: Text.ElideRight
-                            color: Theme.onSurface
+                            color: Theme.textPrimary
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
                             font.bold: true
@@ -320,7 +320,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: Services.activePlayer ? (Services.activePlayer.trackArtist || "") : ""
                             elide: Text.ElideRight
-                            color: Theme.onSurfaceVariant
+                            color: Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                         }
@@ -334,7 +334,7 @@ PanelWindow {
                             implicitHeight: 28
                             radius: 6
                             color: prevMediaMouse.containsMouse ? Theme.hoverBackground : "transparent"
-                            Text { anchors.centerIn: parent; text: "󰒮"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                            Text { anchors.centerIn: parent; text: "󰒮"; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14 }
                             MouseArea {
                                 id: prevMediaMouse
                                 anchors.fill: parent
@@ -352,7 +352,7 @@ PanelWindow {
                             Text {
                                 anchors.centerIn: parent
                                 text: (Services.activePlayer && Services.activePlayer.isPlaying) ? "󰏤" : "󰐊"
-                                color: Theme.onPrimary
+                                color: Theme.textOnPrimary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 15
                             }
@@ -368,7 +368,7 @@ PanelWindow {
                             implicitHeight: 28
                             radius: 6
                             color: nextMediaMouse.containsMouse ? Theme.hoverBackground : "transparent"
-                            Text { anchors.centerIn: parent; text: "󰒭"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                            Text { anchors.centerIn: parent; text: "󰒭"; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14 }
                             MouseArea {
                                 id: nextMediaMouse
                                 anchors.fill: parent
@@ -387,7 +387,7 @@ PanelWindow {
 
                 Text {
                     text: "Notifications (" + Services.notificationCount + ")"
-                    color: Theme.onSurfaceVariant
+                    color: Theme.textSecondary
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                     font.bold: true
@@ -406,7 +406,7 @@ PanelWindow {
                         id: clearLbl
                         anchors.centerIn: parent
                         text: "Clear All"
-                        color: Theme.onSurface
+                        color: Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                     }
@@ -478,7 +478,7 @@ PanelWindow {
                                 Text {
                                     anchors.centerIn: parent
                                     text: "✕"
-                                    color: Theme.onSurfaceVariant
+                                    color: Theme.textSecondary
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 10
                                 }
@@ -497,7 +497,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: notifCard.modelData.summary || ""
                             wrapMode: Text.WordWrap
-                            color: Theme.onSurface
+                            color: Theme.textPrimary
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
                             font.bold: true
@@ -510,7 +510,7 @@ PanelWindow {
                             wrapMode: Text.WordWrap
                             maximumLineCount: 4
                             elide: Text.ElideRight
-                            color: Theme.onSurfaceVariant
+                            color: Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                         }
@@ -533,7 +533,7 @@ PanelWindow {
                                         id: actTxt
                                         anchors.centerIn: parent
                                         text: modelData.text
-                                        color: actMouse.containsMouse ? Theme.onPrimary : Theme.onSurface
+                                        color: actMouse.containsMouse ? Theme.textOnPrimary : Theme.textPrimary
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 11
                                     }

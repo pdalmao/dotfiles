@@ -158,7 +158,7 @@ PanelWindow {
                                     if (urgent) return Theme.accentRed
                                     if (focused) return Theme.primary
                                     if (wsMouse.containsMouse) return Theme.surfaceContainerHighest
-                                    return occupied ? Qt.rgba(Theme.onSurface.r, Theme.onSurface.g, Theme.onSurface.b, 0.10) : "transparent"
+                                    return occupied ? Qt.rgba(Theme.textPrimary.r, Theme.textPrimary.g, Theme.textPrimary.b, 0.10) : "transparent"
                                 }
 
                                 Behavior on implicitWidth { NumberAnimation { duration: 120 } }
@@ -166,7 +166,7 @@ PanelWindow {
                                 Text {
                                     anchors.centerIn: parent
                                     text: String(modelData)
-                                    color: focused ? Theme.onPrimary : (occupied ? Theme.onSurface : Theme.muted)
+                                    color: focused ? Theme.textOnPrimary : (occupied ? Theme.textPrimary : Theme.muted)
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 12
                                     font.bold: focused
@@ -196,7 +196,7 @@ PanelWindow {
                     Layout.maximumWidth: 260
                     text: Hyprland.activeToplevel && Hyprland.activeToplevel.title ? Hyprland.activeToplevel.title : ""
                     elide: Text.ElideRight
-                    color: Theme.onSurfaceVariant
+                    color: Theme.textSecondary
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                 }
@@ -540,7 +540,7 @@ PanelWindow {
                         id: clockLabel
                         anchors.centerIn: parent
                         text: Qt.formatDateTime(clockSource.date, "ddd dd MMM  HH:mm")
-                        color: Theme.onSurface
+                        color: Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
@@ -570,7 +570,7 @@ PanelWindow {
 
                         Text {
                             text: Services.dndEnabled ? "󰂛" : "󰂚"
-                            color: Services.dndEnabled ? Theme.muted : (Services.notificationCount > 0 ? Theme.primary : Theme.onSurface)
+                            color: Services.dndEnabled ? Theme.muted : (Services.notificationCount > 0 ? Theme.primary : Theme.textPrimary)
                             font.family: Theme.fontFamily
                             font.pixelSize: 14
                         }
