@@ -3,6 +3,11 @@
 # Launch wlogout with proportional margins for any aspect ratio / rotation
 # -----------------------------------------------------
 
+if pgrep -x quickshell >/dev/null 2>&1; then
+    quickshell ipc call shell togglePowerMenu >/dev/null 2>&1 || true
+    exit 0
+fi
+
 if pgrep -x wlogout >/dev/null; then
     pkill -x wlogout
     exit 0

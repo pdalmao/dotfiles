@@ -26,6 +26,30 @@ swaync_ctl() {
     timeout 2 swaync-client "$@"
 }
 
+if pgrep -x quickshell >/dev/null 2>&1 && [[ "$cmd" != "backend" ]]; then
+    case "$cmd" in
+        start)
+            exit 0
+            ;;
+        dnd-on)
+            quickshell ipc call shell setDnd on >/dev/null 2>&1 || true
+            exit 0
+            ;;
+        dnd-off)
+            quickshell ipc call shell setDnd off >/dev/null 2>&1 || true
+            exit 0
+            ;;
+        dnd-toggle)
+            quickshell ipc call shell setDnd toggle >/dev/null 2>&1 || true
+            exit 0
+            ;;
+        panel)
+            quickshell ipc call shell toggleControlCentre >/dev/null 2>&1 || true
+            exit 0
+            ;;
+    esac
+fi
+
 case "$cmd" in
     start)
         if [[ "$backend" == "swaync" ]]; then

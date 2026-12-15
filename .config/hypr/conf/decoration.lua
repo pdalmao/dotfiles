@@ -101,3 +101,11 @@ hl.layer_rule({
     ignore_alpha = 0.5,
     animation = "slide right",
 })
+
+hl.layer_rule({
+    match = {
+        namespace = "^quickshell-(bar|control|popup|toast|osd|power)$",
+    },
+    blur = true,
+    ignore_alpha = 0.5,
+})

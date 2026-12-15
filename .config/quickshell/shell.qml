@@ -1,0 +1,96 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "components"
+
+ShellRoot {
+    id: root
+
+    readonly property var primaryScreen: {
+        const list = Quickshell.screens
+        if (!list || list.length === 0)
+            return null
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].name === Services.primaryMonitor)
+                return list[i]
+        }
+        return list[0]
+    }
+
+    readonly property var primaryModel: primaryScreen ? [primaryScreen] : []
+
+    // Multi-monitor Status Bars (DP-1 & DP-2) sharing 1 telemetry backend
+    Variants {
+        model: Quickshell.screens
+        delegate: Bar {}
+    }
+
+    // Primary-monitor Popups, Control Centre, Toasts, Power Menu, and Volume OSD
+    Variants {
+        model: root.primaryModel
+        delegate: GpuPopup {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: CalendarPopup {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: ControlCentre {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: NotificationToasts {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: PowerMenu {}
+    }
+
+    Variants {
+        model: root.primaryModel
+        delegate: VolumeOsd {}
+    }
+
+    IpcHandler {
+        target: "shell"
+
+        function toggleControlCentre() {
+            Services.toggleControlCentre()
+        }
+
+        function togglePowerMenu() {
+            Services.togglePowerMenu()
+        }
+
+        function toggleCalendar() {
+            Services.toggleCalendarPopup()
+        }
+
+        function toggleGpuPopup() {
+            Services.toggleGpuPopup()
+        }
+
+        function setDnd(state: string) {
+            if (state === "on" || state === "true")
+                Services.toggleDnd(true)
+            else if (state === "off" || state === "false")
+                Services.toggleDnd(false)
+            else
+                Services.toggleDnd()
+        }
+
+        function getDnd(): string {
+            return Services.dndEnabled ? "true" : "false"
+        }
+
+        function triggerVolumeOsd() {
+            Services.refreshVolume()
+            Services.showVolumeOsd()
+        }
+    }
+}

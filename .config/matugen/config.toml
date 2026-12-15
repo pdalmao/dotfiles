@@ -17,7 +17,7 @@ post_hook = 'hyprctl reload'
 [templates.waybar]
 input_path = '~/.config/matugen/templates/colors.css'
 output_path = '~/.config/waybar/colors.css'
-post_hook = 'pkill -USR2 -x waybar || ~/.config/waybar/launch.sh'
+post_hook = 'if ! pgrep -x quickshell >/dev/null 2>&1; then pkill -USR2 -x waybar || ~/.config/waybar/launch.sh; fi'
 
 
 [templates.rofi]
@@ -48,7 +48,11 @@ post_hook = 'makoctl reload >/dev/null 2>&1 || true'
 [templates.swaync]
 input_path = '~/.config/matugen/templates/swaync-style.css'
 output_path = '~/.config/swaync/style.css'
-post_hook = 'swaync-client -rs >/dev/null 2>&1 || true'
+post_hook = 'if ! pgrep -x quickshell >/dev/null 2>&1; then swaync-client -rs >/dev/null 2>&1 || true; fi'
+
+[templates.quickshell]
+input_path = '~/.config/matugen/templates/quickshell-colors.json'
+output_path = '~/.config/quickshell/colors.json'
 
 [templates.sequences]
 input_path = '~/.config/matugen/templates/sequences'
