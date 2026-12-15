@@ -221,7 +221,7 @@ start_gif_segment() {
     printf '%s\n' "$seg_idx" > "$GIF_STATE_DIR/seg_index"
 
     seg_file="$GIF_STATE_DIR/seg_$(printf '%03d' "$seg_idx").mkv"
-    wf-recorder -g "$region" -r 15 -x yuv420p -f "$seg_file" </dev/null >"$GIF_LOG_FILE" 2>&1 &
+    wf-recorder -D -g "$region" -r 15 -x yuv420p -f "$seg_file" </dev/null >"$GIF_LOG_FILE" 2>&1 &
     rec_pid=$!
     printf '%s\n' "$rec_pid" > "$GIF_STATE_DIR/pid"
     date +%s%3N > "$GIF_STATE_DIR/started_ms"
