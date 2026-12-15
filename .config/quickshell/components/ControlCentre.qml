@@ -23,9 +23,9 @@ PanelWindow {
     }
 
     margins {
-        top: Theme.barHeight + Theme.popupGap
-        right: Theme.popupGap
-        bottom: Theme.popupGap
+        top: Theme.barHeight + Theme.barMargin + Theme.popupGap
+        right: Theme.barMargin
+        bottom: Theme.barMargin
     }
 
     WlrLayershell.layer: WlrLayer.Overlay
