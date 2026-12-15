@@ -72,6 +72,36 @@ Scope {
         }
     }
 
+    // Transparent click-catcher across all screens so clicking anywhere outside closes the Utility Hub
+    Variants {
+        model: Quickshell.screens
+        delegate: PanelWindow {
+            required property var modelData
+            screen: modelData
+
+            visible: Services.dp2DrawerOpen && !Services.powerMenuOpen
+            color: "transparent"
+
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.namespace: "quickshell-backdrop"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            exclusionMode: ExclusionMode.Ignore
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                onPressed: Services.dp2DrawerOpen = false
+            }
+        }
+    }
+
     // Slide-out Utility Hub on vertical DP-2
     PanelWindow {
         id: edgeDrawer
