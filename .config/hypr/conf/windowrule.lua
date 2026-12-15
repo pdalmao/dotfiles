@@ -682,3 +682,16 @@ hl.window_rule({
     border_size = 0,
     rounding = 0,
 })
+
+-- Quickshell slide-out translucent system updater drawer on DP-2
+hl.window_rule({
+    name        = "quickshell_updater_drawer",
+    match       = { class = "^(quickshell-updater)$" },
+    float       = true,
+    monitor     = "DP-2",
+    size        = { 760, 1120 },
+    move        = { "((monitor_w-window_w-10))", "54" },
+    animation   = "slide right",
+    rounding    = 14,
+    border_size = 1,
+})

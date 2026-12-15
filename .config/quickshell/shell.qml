@@ -169,5 +169,9 @@ ShellRoot {
         function toggleDp2Drawer() {
             Services.toggleDp2Drawer()
         }
+
+        function refreshUpdates() {
+            Services.refreshUpdates()
+        }
     }
 }

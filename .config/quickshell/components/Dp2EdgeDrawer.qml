@@ -486,7 +486,7 @@ Scope {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         Services.dp2DrawerOpen = false
-                                        Services.execDetached(["kitty", "-e", "bash", "-c", "paru -Syu || sudo pacman -Syu; echo 'Press Enter to close'; read -r _"])
+                                        Services.execDetached([Services.home + "/.config/quickshell/scripts/updater.sh"])
                                     }
                                 }
                             }
