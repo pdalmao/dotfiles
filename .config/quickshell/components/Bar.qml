@@ -35,6 +35,46 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell-bar"
 
+    // Hover tooltip state
+    property var tooltipTarget: null
+    property var tooltipSource: null
+    property bool tooltipReady: false
+    readonly property string activeTooltipText: (tooltipSource && tooltipSource.tipText) ? String(tooltipSource.tipText) : ""
+
+    Timer {
+        id: tooltipDelay
+        interval: 300
+        repeat: false
+        onTriggered: {
+            if (barWindow.tooltipTarget && barWindow.activeTooltipText.trim().length > 0) {
+                barWindow.tooltipReady = true
+                barTooltip.anchor.updateAnchor()
+            }
+        }
+    }
+
+    function showTooltip(targetItem, sourceObj) {
+        tooltipTarget = targetItem
+        tooltipSource = sourceObj
+        if (!sourceObj || !sourceObj.tipText || String(sourceObj.tipText).trim().length === 0) {
+            hideTooltip(targetItem)
+            return
+        }
+        if (tooltipReady)
+            barTooltip.anchor.updateAnchor()
+        else
+            tooltipDelay.restart()
+    }
+
+    function hideTooltip(targetItem) {
+        if (targetItem && tooltipTarget !== targetItem)
+            return
+        tooltipDelay.stop()
+        tooltipReady = false
+        tooltipTarget = null
+        tooltipSource = null
+    }
+
     SystemClock {
         id: clockSource
         precision: SystemClock.Minutes
@@ -106,6 +146,62 @@ PanelWindow {
         return Theme.muted
     }
 
+    // Hidden unwrapped text used to measure desired width cleanly without binding loops
+    Text {
+        id: tipMeasure
+        visible: false
+        textFormat: Text.PlainText
+        text: barWindow.activeTooltipText
+        font.family: Theme.fontFamily
+        font.pixelSize: 11
+    }
+
+    // Native anchored hover tooltip popup
+    PopupWindow {
+        id: barTooltip
+        visible: barWindow.tooltipReady
+                 && barWindow.tooltipTarget !== null
+                 && barWindow.activeTooltipText.trim().length > 0
+                 && !Services.powerMenuOpen
+                 && !Services.gpuPopupOpen
+                 && !Services.calendarPopupOpen
+                 && !Services.controlCentreOpen
+        color: "transparent"
+        implicitWidth: Math.min(460, tipMeasure.implicitWidth + 22)
+        implicitHeight: Math.max(26, tooltipTextItem.implicitHeight + 16)
+
+        anchor {
+            item: barWindow.tooltipTarget
+            edges: Edges.Bottom
+            gravity: Edges.Bottom
+            margins.top: 6
+            adjustment: PopupAdjustment.SlideX
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radiusSmall
+            color: Theme.panelBackground
+            border.width: 1
+            border.color: Theme.primary
+
+            Text {
+                id: tooltipTextItem
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                anchors.topMargin: 7
+                anchors.bottomMargin: 7
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                text: barWindow.activeTooltipText
+                color: Theme.textPrimary
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+            }
+        }
+    }
+
     Rectangle {
         id: barRect
         anchors.fill: parent
@@ -169,9 +265,12 @@ PanelWindow {
 
                             MouseArea {
                                 id: wsMouse
+                                property string tipText: "Workspace " + (wsChip.modelData.name || wsChip.modelData.id) + "\nLeft-click: switch • Scroll: cycle"
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
+                                onEntered: barWindow.showTooltip(wsChip, this)
+                                onExited: barWindow.hideTooltip(wsChip)
                                 onClicked: Hyprland.dispatch("workspace " + wsChip.modelData.id)
                                 onWheel: wheel => {
                                     if (wheel.angleDelta.y > 0)
@@ -201,6 +300,7 @@ PanelWindow {
 
                     // CPU
                     Text {
+                        id: cpuTextItem
                         textFormat: Text.PlainText
                         text: "\uf2db " + Services.sparkBar(Services.cpuPercent) + " " + Services.pad2(Services.cpuPercent) + "%"
                         color: Theme.accentBlue
@@ -208,14 +308,19 @@ PanelWindow {
                         font.pixelSize: 12
 
                         MouseArea {
+                            property string tipText: "CPU: " + Services.cpuPercent + "%\nLeft-click: Mission Center"
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
+                            onEntered: barWindow.showTooltip(cpuTextItem, this)
+                            onExited: barWindow.hideTooltip(cpuTextItem)
                             onClicked: Services.execDetached(["missioncenter"])
                         }
                     }
 
                     // GPU
                     Text {
+                        id: gpuTextItem
                         textFormat: Text.PlainText
                         text: Services.gpuText
                         color: Theme.accentRed
@@ -223,10 +328,15 @@ PanelWindow {
                         font.pixelSize: 12
 
                         MouseArea {
+                            property string tipText: Services.gpuTooltip
                             anchors.fill: parent
+                            hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.PointingHandCursor
+                            onEntered: barWindow.showTooltip(gpuTextItem, this)
+                            onExited: barWindow.hideTooltip(gpuTextItem)
                             onClicked: mouse => {
+                                barWindow.hideTooltip(gpuTextItem)
                                 if (mouse.button === Qt.RightButton)
                                     Services.execDetached(["lact", "gui"])
                                 else
@@ -237,6 +347,7 @@ PanelWindow {
 
                     // Memory
                     Text {
+                        id: memTextItem
                         textFormat: Text.PlainText
                         text: "\uf0c9 " + Services.sparkBar(Services.ramPercent) + " " + Services.pad2(Services.ramPercent) + "%"
                         color: Theme.accentGreen
@@ -244,14 +355,19 @@ PanelWindow {
                         font.pixelSize: 12
 
                         MouseArea {
+                            property string tipText: "RAM: " + Services.ramUsedGiB.toFixed(1) + " / " + Services.ramTotalGiB.toFixed(1) + " GiB (" + Services.ramPercent + "%)\nLeft-click: Mission Center"
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
+                            onEntered: barWindow.showTooltip(memTextItem, this)
+                            onExited: barWindow.hideTooltip(memTextItem)
                             onClicked: Services.execDetached(["missioncenter"])
                         }
                     }
 
                     // Temp
                     Text {
+                        id: tempTextItem
                         textFormat: Text.PlainText
                         text: Services.tempText
                         color: barWindow.tempColour()
@@ -260,9 +376,16 @@ PanelWindow {
                         font.bold: Services.tempClass === "critical"
 
                         MouseArea {
+                            property string tipText: Services.tempTooltip
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: Services.toggleGpuPopup()
+                            onEntered: barWindow.showTooltip(tempTextItem, this)
+                            onExited: barWindow.hideTooltip(tempTextItem)
+                            onClicked: {
+                                barWindow.hideTooltip(tempTextItem)
+                                Services.toggleGpuPopup()
+                            }
                         }
                     }
                 }
@@ -281,6 +404,15 @@ PanelWindow {
             color: Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: 12
+
+            MouseArea {
+                property string tipText: centreWindowTitle.truncated ? centreWindowTitle.text : ""
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                onEntered: barWindow.showTooltip(centreWindowTitle, this)
+                onExited: barWindow.hideTooltip(centreWindowTitle)
+            }
         }
 
         // === RIGHT SECTION ===
@@ -293,6 +425,7 @@ PanelWindow {
 
             // DP-1: Media Player Pill
             Rectangle {
+                id: mprisPill
                 visible: barWindow.isPrimary && Services.mediaText.length > 0
                 implicitWidth: Math.min(320, mprisLbl.implicitWidth + 16)
                 implicitHeight: 26
@@ -316,10 +449,13 @@ PanelWindow {
 
                 MouseArea {
                     id: mprisMouse
+                    property string tipText: Services.mediaTooltip
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: barWindow.showTooltip(mprisPill, this)
+                    onExited: barWindow.hideTooltip(mprisPill)
                     onClicked: mouse => {
                         if (mouse.button === Qt.MiddleButton)
                             Services.execDetached(["playerctl", "previous"])
@@ -333,6 +469,7 @@ PanelWindow {
 
             // DP-1: Audio Visualiser Pill
             Rectangle {
+                id: visPill
                 visible: barWindow.isPrimary && Services.visualiserText.length > 0
                 implicitWidth: visLbl.implicitWidth + 14
                 implicitHeight: 26
@@ -351,15 +488,19 @@ PanelWindow {
 
                 MouseArea {
                     id: visMouse
+                    property string tipText: Services.visualiserTooltip.length > 0 ? Services.visualiserTooltip : "Audio Visualiser\nLeft-click: play/pause"
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: barWindow.showTooltip(visPill, this)
+                    onExited: barWindow.hideTooltip(visPill)
                     onClicked: Services.execDetached(["playerctl", "play-pause"])
                 }
             }
 
             // DP-2: OBS / GPU Screen Recorder Replay Pill
             Rectangle {
+                id: replayPill
                 visible: !barWindow.isPrimary && Services.replayText.length > 0
                 implicitWidth: replayLbl.implicitWidth + 14
                 implicitHeight: 26
@@ -379,10 +520,13 @@ PanelWindow {
 
                 MouseArea {
                     id: replayMouse
+                    property string tipText: Services.replayTooltip
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: barWindow.showTooltip(replayPill, this)
+                    onExited: barWindow.hideTooltip(replayPill)
                     onClicked: mouse => {
                         if (mouse.button === Qt.RightButton)
                             Services.execDetached([Services.home + "/.config/hypr/scripts/replay-ctl.sh", "save"])
@@ -394,6 +538,7 @@ PanelWindow {
 
             // Both monitors: ChatMix Pill
             Rectangle {
+                id: chatmixPill
                 visible: Services.chatmixText.length > 0
                 implicitWidth: chatmixLbl.implicitWidth + 14
                 implicitHeight: 26
@@ -412,10 +557,13 @@ PanelWindow {
 
                 MouseArea {
                     id: chatmixMouse
+                    property string tipText: Services.chatmixTooltip
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: barWindow.showTooltip(chatmixPill, this)
+                    onExited: barWindow.hideTooltip(chatmixPill)
                     onClicked: mouse => {
                         if (mouse.button === Qt.RightButton)
                             Services.execDetached(["pavucontrol"])
@@ -433,11 +581,12 @@ PanelWindow {
 
             // Both monitors: Headset Battery Pill
             Rectangle {
+                id: headsetPill
                 visible: Services.headsetText.length > 0
                 implicitWidth: headsetLbl.implicitWidth + 14
                 implicitHeight: 26
                 radius: Theme.radiusSmall
-                color: Theme.surfaceContainerHigh
+                color: headsetMouse.containsMouse ? Theme.hoverBackground : Theme.surfaceContainerHigh
 
                 Text {
                     id: headsetLbl
@@ -449,10 +598,21 @@ PanelWindow {
                     font.pixelSize: 12
                     font.bold: Services.headsetClass === "charging-full" || Services.headsetClass === "critical"
                 }
+
+                MouseArea {
+                    id: headsetMouse
+                    property string tipText: Services.headsetTooltip
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.NoButton
+                    onEntered: barWindow.showTooltip(headsetPill, this)
+                    onExited: barWindow.hideTooltip(headsetPill)
+                }
             }
 
             // Both monitors: Clock Pill (Click opens CalendarPopup)
             Rectangle {
+                id: clockPill
                 implicitWidth: clockLbl.implicitWidth + 16
                 implicitHeight: 26
                 radius: Theme.radiusSmall
@@ -475,10 +635,16 @@ PanelWindow {
 
                 MouseArea {
                     id: clockMouse
+                    property string tipText: Qt.formatDateTime(clockSource.date, "dddd, dd MMMM yyyy  HH:mm") + "\nLeft-click: Calendar"
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Services.toggleCalendarPopup()
+                    onEntered: barWindow.showTooltip(clockPill, this)
+                    onExited: barWindow.hideTooltip(clockPill)
+                    onClicked: {
+                        barWindow.hideTooltip(clockPill)
+                        Services.toggleCalendarPopup()
+                    }
                 }
             }
 
@@ -519,10 +685,21 @@ PanelWindow {
                             }
 
                             MouseArea {
+                                property string tipText: {
+                                    const item = trayItemDelegate.modelData
+                                    if (!item) return ""
+                                    if (item.tooltipTitle && item.tooltipTitle.length > 0)
+                                        return item.tooltipTitle + (item.tooltipDescription ? ("\n" + item.tooltipDescription) : "")
+                                    return item.title || item.id || ""
+                                }
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                 cursorShape: Qt.PointingHandCursor
+                                onEntered: barWindow.showTooltip(trayItemDelegate, this)
+                                onExited: barWindow.hideTooltip(trayItemDelegate)
                                 onClicked: mouse => {
+                                    barWindow.hideTooltip(trayItemDelegate)
                                     if (mouse.button === Qt.RightButton) {
                                         if (trayItemDelegate.modelData.hasMenu)
                                             trayMenuAnchor.open()
@@ -542,6 +719,7 @@ PanelWindow {
 
             // DP-1: Control Centre / Notifications Bell Pill
             Rectangle {
+                id: bellPill
                 visible: barWindow.isPrimary
                 implicitWidth: bellRow.implicitWidth + 12
                 implicitHeight: 26
@@ -576,11 +754,15 @@ PanelWindow {
 
                 MouseArea {
                     id: bellMouse
+                    property string tipText: (Services.dndEnabled ? "Do Not Disturb: On" : ("Notifications: " + Services.notificationCount)) + "\nLeft-click: Control Centre • Right-click: Toggle DND"
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: barWindow.showTooltip(bellPill, this)
+                    onExited: barWindow.hideTooltip(bellPill)
                     onClicked: mouse => {
+                        barWindow.hideTooltip(bellPill)
                         if (mouse.button === Qt.RightButton)
                             Services.toggleDnd()
                         else
