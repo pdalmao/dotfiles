@@ -38,6 +38,11 @@ ShellRoot {
 
     Variants {
         model: root.primaryModel
+        delegate: TrayDrawer {}
+    }
+
+    Variants {
+        model: root.primaryModel
         delegate: ControlCentre {}
     }
 
@@ -69,6 +74,10 @@ ShellRoot {
 
         function toggleCalendar() {
             Services.toggleCalendarPopup()
+        }
+
+        function toggleTrayDrawer() {
+            Services.toggleTrayDrawer()
         }
 
         function toggleGpuPopup() {

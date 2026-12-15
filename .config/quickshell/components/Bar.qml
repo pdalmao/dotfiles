@@ -95,24 +95,7 @@ PanelWindow {
         return filtered
     }
 
-    readonly property var visibleTrayItems: {
-        const list = SystemTray.items.values
-        if (!list)
-            return []
-        const ignored = ["spotifast", "discord", "steam", "vicinae"]
-        const out = []
-        for (let i = 0; i < list.length; i++) {
-            const it = list[i]
-            if (!it)
-                continue
-            const idLower = (it.id || "").toLowerCase()
-            const titleLower = (it.title || "").toLowerCase()
-            if (ignored.indexOf(idLower) !== -1 || ignored.indexOf(titleLower) !== -1)
-                continue
-            out.push(it)
-        }
-        return out
-    }
+    readonly property int trayCount: (SystemTray.items && SystemTray.items.values) ? SystemTray.items.values.length : 0
 
     function tempColour() {
         if (Services.tempClass === "critical") return Theme.accentRed
@@ -165,6 +148,7 @@ PanelWindow {
                  && !Services.powerMenuOpen
                  && !Services.gpuPopupOpen
                  && !Services.calendarPopupOpen
+                 && !Services.trayDrawerOpen
                  && !Services.controlCentreOpen
         color: "transparent"
         implicitWidth: Math.min(460, tipMeasure.implicitWidth + 22)
@@ -648,71 +632,38 @@ PanelWindow {
                 }
             }
 
-            // DP-1: System Tray Pill (with Waybar's ignore-list)
+            // DP-1: Windows-style Background Apps Tray Drawer Toggle
             Rectangle {
-                visible: barWindow.isPrimary && barWindow.visibleTrayItems.length > 0
-                implicitWidth: trayRow.implicitWidth + 12
+                id: trayTogglePill
+                visible: barWindow.isPrimary
+                implicitWidth: trayToggleIcon.implicitWidth + 14
                 implicitHeight: 26
                 radius: Theme.radiusSmall
-                color: Theme.surfaceContainerHigh
+                color: Services.trayDrawerOpen ? Theme.surfaceContainerHighest : (trayToggleMouse.containsMouse ? Theme.hoverBackground : Theme.surfaceContainerHigh)
+                border.width: Services.trayDrawerOpen ? 1 : 0
+                border.color: Theme.primary
 
-                RowLayout {
-                    id: trayRow
+                Text {
+                    id: trayToggleIcon
                     anchors.centerIn: parent
-                    spacing: 8
+                    textFormat: Text.PlainText
+                    text: Services.trayDrawerOpen ? "󰅃" : "󰅀"
+                    color: Services.trayDrawerOpen ? Theme.primary : Theme.textPrimary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 14
+                }
 
-                    Repeater {
-                        model: barWindow.visibleTrayItems
-
-                        delegate: Item {
-                            id: trayItemDelegate
-                            required property var modelData
-                            implicitWidth: 16
-                            implicitHeight: 16
-
-                            Image {
-                                anchors.fill: parent
-                                source: trayItemDelegate.modelData.icon
-                                fillMode: Image.PreserveAspectFit
-                                smooth: true
-                            }
-
-                            QsMenuAnchor {
-                                id: trayMenuAnchor
-                                menu: trayItemDelegate.modelData.menu
-                                anchor.item: trayItemDelegate
-                                anchor.edges: Edges.Bottom
-                            }
-
-                            MouseArea {
-                                property string tipText: {
-                                    const item = trayItemDelegate.modelData
-                                    if (!item) return ""
-                                    if (item.tooltipTitle && item.tooltipTitle.length > 0)
-                                        return item.tooltipTitle + (item.tooltipDescription ? ("\n" + item.tooltipDescription) : "")
-                                    return item.title || item.id || ""
-                                }
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                                cursorShape: Qt.PointingHandCursor
-                                onEntered: barWindow.showTooltip(trayItemDelegate, this)
-                                onExited: barWindow.hideTooltip(trayItemDelegate)
-                                onClicked: mouse => {
-                                    barWindow.hideTooltip(trayItemDelegate)
-                                    if (mouse.button === Qt.RightButton) {
-                                        if (trayItemDelegate.modelData.hasMenu)
-                                            trayMenuAnchor.open()
-                                        else
-                                            trayItemDelegate.modelData.secondaryActivate()
-                                    } else if (mouse.button === Qt.MiddleButton) {
-                                        trayItemDelegate.modelData.secondaryActivate()
-                                    } else {
-                                        trayItemDelegate.modelData.activate()
-                                    }
-                                }
-                            }
-                        }
+                MouseArea {
+                    id: trayToggleMouse
+                    property string tipText: "Background Apps (" + barWindow.trayCount + ")\nLeft-click: toggle tray drawer"
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: barWindow.showTooltip(trayTogglePill, this)
+                    onExited: barWindow.hideTooltip(trayTogglePill)
+                    onClicked: {
+                        barWindow.hideTooltip(trayTogglePill)
+                        Services.toggleTrayDrawer()
                     }
                 }
             }

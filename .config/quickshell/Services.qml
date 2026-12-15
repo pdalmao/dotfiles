@@ -18,6 +18,7 @@ QtObject {
     property bool controlCentreOpen: false
     property bool gpuPopupOpen: false
     property bool calendarPopupOpen: false
+    property bool trayDrawerOpen: false
     property bool powerMenuOpen: false
 
     // Volume & OSD state
@@ -123,7 +124,14 @@ QtObject {
         if (exceptName !== "control") controlCentreOpen = false
         if (exceptName !== "gpu") gpuPopupOpen = false
         if (exceptName !== "calendar") calendarPopupOpen = false
+        if (exceptName !== "tray") trayDrawerOpen = false
         if (exceptName !== "power") powerMenuOpen = false
+    }
+
+    function toggleTrayDrawer() {
+        const next = !trayDrawerOpen
+        closeAllPopups("tray")
+        trayDrawerOpen = next
     }
 
     function toggleControlCentre() {
