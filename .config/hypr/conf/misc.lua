@@ -22,6 +22,7 @@ hl.config({
     render = {
         direct_scanout = 2, -- Optimized (#3): auto direct scanout for fullscreen games (0 = off, 1 = on, 2 = auto/games)
         -- direct_scanout = false, -- Revert (#3): uncomment this line (and comment above) to disable direct scanout
+        cm_auto_hdr    = 0, -- Prevent fullscreen Electron/Chromium apps (e.g. Wootility) from triggering dynamic HDR/wide-gamut switches & black screens
     },
     ecosystem = {
         no_update_news  = true,
