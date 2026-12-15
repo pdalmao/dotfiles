@@ -5,13 +5,47 @@ import Quickshell
 import Quickshell.Wayland
 import ".."
 
-PanelWindow {
-    id: ccWindow
+Scope {
+    id: ccScope
 
     required property var modelData
-    screen: modelData
 
-    visible: Services.controlCentreOpen
+    // Transparent click-catcher across all screens so clicking anywhere outside closes Control Centre
+    Variants {
+        model: Quickshell.screens
+        delegate: PanelWindow {
+            required property var modelData
+            screen: modelData
+
+            visible: Services.controlCentreOpen && !Services.powerMenuOpen
+            color: "transparent"
+
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.namespace: "quickshell-backdrop"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            exclusionMode: ExclusionMode.Ignore
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                onPressed: Services.controlCentreOpen = false
+            }
+        }
+    }
+
+    PanelWindow {
+        id: ccWindow
+
+        screen: ccScope.modelData
+
+        visible: Services.controlCentreOpen && !Services.powerMenuOpen
     color: "transparent"
     implicitWidth: 400
     focusable: true
@@ -622,5 +656,6 @@ PanelWindow {
                 }
             }
         }
+    }
     }
 }
