@@ -12,11 +12,17 @@ PanelWindow {
     screen: modelData
 
     readonly property int trayCount: (SystemTray.items && SystemTray.items.values) ? SystemTray.items.values.length : 0
+    property string hoveredLabel: ""
+
+    onVisibleChanged: {
+        if (!visible)
+            hoveredLabel = ""
+    }
 
     visible: Services.trayDrawerOpen
     color: "transparent"
-    implicitWidth: Math.max(296, drawerCol.implicitWidth + 28)
-    implicitHeight: drawerCol.implicitHeight + 28
+    implicitWidth: Math.max(188, drawerCol.implicitWidth + 20)
+    implicitHeight: drawerCol.implicitHeight + 20
     focusable: true
 
     anchors {
@@ -47,29 +53,29 @@ PanelWindow {
             id: drawerCol
             anchors.left: parent.left
             anchors.top: parent.top
-            anchors.margins: 14
-            spacing: 10
+            anchors.margins: 10
+            spacing: 8
 
-            // Header
+            // Compact Header
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 6
 
                 Text {
                     textFormat: Text.PlainText
-                    text: "Background Apps (" + trayWindow.trayCount + ")"
+                    text: "Tray (" + trayWindow.trayCount + ")"
                     color: Theme.primary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                     font.bold: true
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Rectangle {
-                    implicitWidth: 24
-                    implicitHeight: 24
-                    radius: 6
+                    implicitWidth: 20
+                    implicitHeight: 20
+                    radius: 5
                     color: closeMouse.containsMouse ? Theme.hoverBackground : "transparent"
 
                     Text {
@@ -77,7 +83,7 @@ PanelWindow {
                         text: "✕"
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: 11
                     }
 
                     MouseArea {
@@ -94,21 +100,22 @@ PanelWindow {
             Text {
                 visible: trayWindow.trayCount === 0
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 12
-                Layout.bottomMargin: 12
+                Layout.topMargin: 8
+                Layout.bottomMargin: 8
                 textFormat: Text.PlainText
-                text: "No background tray apps"
+                text: "No tray apps"
                 color: Theme.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: 11
             }
 
-            // 3-column grid of background tray apps
+            // Compact 4-column grid of 16x16 tray icons
             GridLayout {
                 visible: trayWindow.trayCount > 0
-                columns: 3
-                rowSpacing: 8
-                columnSpacing: 8
+                Layout.alignment: Qt.AlignHCenter
+                columns: 4
+                rowSpacing: 6
+                columnSpacing: 6
 
                 Repeater {
                     model: SystemTray.items
@@ -117,41 +124,20 @@ PanelWindow {
                         id: tileItem
                         required property var modelData
 
-                        implicitWidth: 84
-                        implicitHeight: 68
+                        implicitWidth: 34
+                        implicitHeight: 34
                         radius: Theme.radiusSmall
                         color: tileMouse.containsMouse ? Theme.hoverBackground : Theme.cardBackground
                         border.width: tileMouse.containsMouse ? 1 : 0
                         border.color: Theme.primary
 
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: 8
-                            spacing: 6
-
-                            Item {
-                                Layout.alignment: Qt.AlignHCenter
-                                implicitWidth: 24
-                                implicitHeight: 24
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: tileItem.modelData ? tileItem.modelData.icon : ""
-                                    fillMode: Image.PreserveAspectFit
-                                    smooth: true
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                                textFormat: Text.PlainText
-                                text: tileItem.modelData ? (tileItem.modelData.title || tileItem.modelData.id || "App") : "App"
-                                color: Theme.textPrimary
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 11
-                            }
+                        Image {
+                            anchors.centerIn: parent
+                            width: 16
+                            height: 16
+                            source: tileItem.modelData ? tileItem.modelData.icon : ""
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
                         }
 
                         QsMenuAnchor {
@@ -167,6 +153,11 @@ PanelWindow {
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                             cursorShape: Qt.PointingHandCursor
+                            onEntered: {
+                                const it = tileItem.modelData
+                                trayWindow.hoveredLabel = it ? (it.tooltipTitle || it.title || it.id || "App") : ""
+                            }
+                            onExited: trayWindow.hoveredLabel = ""
                             onClicked: mouse => {
                                 const it = tileItem.modelData
                                 if (!it)
@@ -192,13 +183,16 @@ PanelWindow {
                 }
             }
 
-            // Footer hint
+            // Single-line footer showing hovered app name or menu hint
             Text {
                 visible: trayWindow.trayCount > 0
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                Layout.maximumWidth: 168
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
                 textFormat: Text.PlainText
-                text: "Left-click: open • Right-click: menu"
-                color: Theme.textSecondary
+                text: trayWindow.hoveredLabel.length > 0 ? trayWindow.hoveredLabel : "Right-click for menu"
+                color: trayWindow.hoveredLabel.length > 0 ? Theme.textPrimary : Theme.textSecondary
                 font.family: Theme.fontFamily
                 font.pixelSize: 10
             }
