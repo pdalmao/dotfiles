@@ -38,16 +38,17 @@ QtObject {
     property color errorContainer: "#93000a"
     property color textOnError: "#ffdad6"
 
-    // Derived translucent surfaces matching Waybar/SwayNC frosted aesthetic
-    readonly property color barBackground: Qt.rgba(surface.r, surface.g, surface.b, 0.85)
+    // Derived surfaces matching Waybar / SwayNC aesthetic
+    readonly property color barBackground: surface
     readonly property color panelBackground: Qt.rgba(surfaceContainer.r, surfaceContainer.g, surfaceContainer.b, 0.90)
     readonly property color cardBackground: Qt.rgba(surfaceContainerHigh.r, surfaceContainerHigh.g, surfaceContainerHigh.b, 0.88)
     readonly property color hoverBackground: Qt.rgba(surfaceContainerHighest.r, surfaceContainerHighest.g, surfaceContainerHighest.b, 0.92)
     readonly property color borderSubtle: Qt.rgba(outlineVariant.r, outlineVariant.g, outlineVariant.b, 0.65)
     readonly property color urgentRedBg: Qt.rgba(errorContainer.r, errorContainer.g, errorContainer.b, 0.45)
 
-    readonly property int barHeight: 38
-    readonly property int barMargin: 8
+    readonly property int barHeight: 30
+    readonly property int barMargin: 0
+    readonly property int popupGap: 8
     readonly property int radiusPill: 10
     readonly property int radiusCard: 14
     readonly property int radiusSmall: 8

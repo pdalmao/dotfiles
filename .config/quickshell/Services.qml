@@ -101,6 +101,16 @@ QtObject {
         }
     }
 
+    function sparkBar(pct) {
+        const glyphs = [" ", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+        const idx = Math.max(0, Math.min(glyphs.length - 1, Math.round((pct / 100) * (glyphs.length - 1))))
+        return glyphs[idx]
+    }
+
+    function pad2(n) {
+        return n < 10 ? (" " + n) : String(n)
+    }
+
     function execDetached(cmd) {
         Quickshell.execDetached(cmd)
     }
@@ -340,18 +350,7 @@ QtObject {
         }
     }
 
-    // Polled one-shot script telemetry (GPU, Temps, Headset battery)
-    property Timer _slowTelemetryTimer: Timer {
-        interval: 3000
-        repeat: true
-        running: true
-        triggeredOnStart: true
-        onTriggered: {
-            if (!gpuProc.running) gpuProc.running = true
-            if (!tempProc.running) tempProc.running = true
-        }
-    }
-
+    // Polled one-shot script telemetry (Headset battery)
     property Timer _headsetTimer: Timer {
         interval: 30000
         repeat: true
@@ -365,9 +364,10 @@ QtObject {
     property Process _gpuProc: Process {
         id: gpuProc
         command: [root.home + "/.config/waybar/gpu-usage.py"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const p = root.safeJsonParse(text)
+        running: true
+        stdout: SplitParser {
+            onRead: line => {
+                const p = root.safeJsonParse(line)
                 if (p) {
                     root.gpuText = p.text !== undefined ? String(p.text) : ""
                     root.gpuTooltip = p.tooltip !== undefined ? String(p.tooltip) : ""
@@ -376,14 +376,23 @@ QtObject {
                 }
             }
         }
+        onExited: gpuRestartTimer.restart()
+    }
+
+    property Timer _gpuRestartTimer: Timer {
+        id: gpuRestartTimer
+        interval: 3000
+        repeat: false
+        onTriggered: gpuProc.running = true
     }
 
     property Process _tempProc: Process {
         id: tempProc
         command: [root.home + "/.config/waybar/temp-monitor.py"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const p = root.safeJsonParse(text)
+        running: true
+        stdout: SplitParser {
+            onRead: line => {
+                const p = root.safeJsonParse(line)
                 if (p) {
                     root.tempText = p.text !== undefined ? String(p.text) : "--°C"
                     root.tempTooltip = p.tooltip !== undefined ? String(p.tooltip) : ""
@@ -392,6 +401,14 @@ QtObject {
                 }
             }
         }
+        onExited: tempRestartTimer.restart()
+    }
+
+    property Timer _tempRestartTimer: Timer {
+        id: tempRestartTimer
+        interval: 3000
+        repeat: false
+        onTriggered: tempProc.running = true
     }
 
     property Process _headsetProc: Process {
@@ -488,7 +505,7 @@ QtObject {
                 if (p) {
                     root.mediaText = p.text !== undefined ? String(p.text) : ""
                     root.mediaTooltip = p.tooltip !== undefined ? String(p.tooltip) : ""
-                    root.mediaClass = p.class !== undefined ? String(p.class) : ""
+                    root.mediaClass = Array.isArray(p.class) ? p.class.join(" ") : (p.class !== undefined ? String(p.class) : "")
                     root.mediaAlt = p.alt !== undefined ? String(p.alt) : ""
                 }
             }
