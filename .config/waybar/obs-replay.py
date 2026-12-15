@@ -9,6 +9,7 @@ Signals:
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import signal
@@ -134,6 +135,10 @@ def check_replay_state() -> tuple[str, str, str]:
 
 
 def main() -> None:
+    try:
+        ctypes.CDLL("libc.so.6").prctl(1, signal.SIGTERM)
+    except Exception:
+        pass
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     signal.signal(signal.SIGUSR1, _on_usr1)
     signal.signal(signal.SIGUSR2, _on_usr2)

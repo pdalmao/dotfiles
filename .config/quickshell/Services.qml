@@ -66,6 +66,7 @@ QtObject {
     property string headsetText: ""
     property string headsetTooltip: ""
     property string headsetClass: ""
+    property string headsetPercent: ""
 
     // Quick Action states (synced with swaync-action.sh)
     property bool dndEnabled: false
@@ -200,9 +201,14 @@ QtObject {
             toastItems = []
     }
 
+    function refreshHeadset() {
+        headsetDebounceTimer.restart()
+    }
+
     function showVolumeOsd() {
         osdVisible = true
         osdHideTimer.restart()
+        refreshHeadset()
     }
 
     function adjustVolume(deltaPercent) {
@@ -389,12 +395,21 @@ QtObject {
         }
     }
 
-    // Polled one-shot script telemetry (Headset battery)
+    // Polled & event-driven script telemetry (Headset battery)
     property Timer _headsetTimer: Timer {
-        interval: 30000
+        interval: 5000
         repeat: true
         running: true
         triggeredOnStart: true
+        onTriggered: {
+            if (!headsetProc.running) headsetProc.running = true
+        }
+    }
+
+    property Timer _headsetDebounceTimer: Timer {
+        id: headsetDebounceTimer
+        interval: 150
+        repeat: false
         onTriggered: {
             if (!headsetProc.running) headsetProc.running = true
         }
@@ -460,8 +475,15 @@ QtObject {
                     root.headsetText = p.text !== undefined ? String(p.text) : ""
                     root.headsetTooltip = p.tooltip !== undefined ? String(p.tooltip) : ""
                     root.headsetClass = p.class !== undefined ? String(p.class) : ""
+                    if (root.headsetClass === "offline") {
+                        root.headsetPercent = ""
+                    } else {
+                        const pm = root.headsetTooltip.match(/(\d+%)/)
+                        root.headsetPercent = pm ? pm[1] : ""
+                    }
                 } else {
                     root.headsetText = ""
+                    root.headsetPercent = ""
                 }
             }
         }
@@ -495,8 +517,14 @@ QtObject {
         running: true
         stdout: SplitParser {
             onRead: line => {
-                if (line && (line.indexOf("on sink") !== -1 || line.indexOf("on server") !== -1))
+                if (!line)
+                    return
+                if (line.indexOf("on sink") !== -1 || line.indexOf("on server") !== -1) {
                     volumeTimer.restart()
+                    root.refreshHeadset()
+                } else if (line.indexOf("on card") !== -1) {
+                    root.refreshHeadset()
+                }
             }
         }
         onExited: pactlRestartTimer.restart()

@@ -195,6 +195,7 @@ case "$cmd" in
     idle-resume)
         if [[ "$backend" == "gsr" ]] && [[ -f "$IDLE_FLAG" ]]; then
             rm -f "$IDLE_FLAG"
+            sleep 2
             start_gsr
         fi
         ;;

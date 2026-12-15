@@ -526,7 +526,7 @@ function _G.set_gamemode(enabled)
         })
         hl.exec_scheduled_prop_refresh_immediately()
         hl.exec_cmd("powerprofilesctl set performance >/dev/null 2>&1 || true")
-        hl.exec_cmd("[ \"$(~/.config/hypr/scripts/replay-ctl.sh backend)\" = \"obs\" ] && (obs-cmd replay start >/dev/null 2>&1; pkill -USR2 -f '[o]bs-replay.py' >/dev/null 2>&1 || true) || true")
+        hl.exec_cmd("~/.config/hypr/scripts/replay-ctl.sh start >/dev/null 2>&1 || true")
     else
         gamemode_opaque_rule:set_enabled(false)
         hl.exec_cmd("powerprofilesctl set balanced >/dev/null 2>&1 || true")
