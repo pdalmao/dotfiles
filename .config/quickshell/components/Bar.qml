@@ -129,6 +129,15 @@ PanelWindow {
         return Theme.muted
     }
 
+    function switchWorkspace(target) {
+        if (Hyprland.usingLua) {
+            const arg = (typeof target === "number") ? String(target) : ('"' + target + '"')
+            Hyprland.dispatch("hl.dsp.focus({ workspace = " + arg + " })")
+        } else {
+            Hyprland.dispatch("workspace " + target)
+        }
+    }
+
     // Hidden unwrapped text used to measure desired width cleanly without binding loops
     Text {
         id: tipMeasure
@@ -255,12 +264,12 @@ PanelWindow {
                                 cursorShape: Qt.PointingHandCursor
                                 onEntered: barWindow.showTooltip(wsChip, this)
                                 onExited: barWindow.hideTooltip(wsChip)
-                                onClicked: Hyprland.dispatch("workspace " + wsChip.modelData.id)
+                                onClicked: barWindow.switchWorkspace(wsChip.modelData.id)
                                 onWheel: wheel => {
                                     if (wheel.angleDelta.y > 0)
-                                        Hyprland.dispatch("workspace e-1")
+                                        barWindow.switchWorkspace("e-1")
                                     else if (wheel.angleDelta.y < 0)
-                                        Hyprland.dispatch("workspace e+1")
+                                        barWindow.switchWorkspace("e+1")
                                 }
                             }
                         }
