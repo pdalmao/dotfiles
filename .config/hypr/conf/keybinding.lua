@@ -100,6 +100,7 @@ end)
 hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))
 hl.bind("CTRL + PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --upload-area"))
 hl.bind("PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --upload-full"))
+hl.bind("CTRL + SHIFT + PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --upload-gif"))
 
 hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd("~/.config/hypr/scripts/wlogout.sh"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/waypaper.sh --random"))

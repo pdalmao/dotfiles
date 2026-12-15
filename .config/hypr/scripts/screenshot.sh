@@ -23,6 +23,10 @@ screenshot_folder="$HOME/Pictures/screenshots"
 mkdir -p "$screenshot_folder"
 target_file="$screenshot_folder/$NAME"
 
+GIF_PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/screenshot_gif.pid"
+GIF_TMP_VIDEO="${XDG_RUNTIME_DIR:-/tmp}/screenshot_gif.mkv"
+GIF_LOG_FILE="/tmp/wf-recorder-gif.log"
+
 export GRIMBLAST_EDITOR="pinta"
 
 # Quick instant mode: full screen
@@ -98,6 +102,9 @@ upload_screenshot() {
     [[ "$mime_type" == image/* ]] || mime_type="image/png"
     wl-copy --type "$mime_type" < "$uploaded_file"
 
+    local label="Screenshot"
+    [[ "$mime_type" == "image/gif" ]] && label="GIF"
+
     SHAREABLE_URL=$(curl -s -X POST "$API_UPLOAD_URL" \
         -H "x-api-key: $API_AUTH_TOKEN" \
         -F "$API_FILE_FIELD_NAME=@$uploaded_file"
@@ -106,11 +113,11 @@ upload_screenshot() {
     if [[ "$SHAREABLE_URL" == http* ]]; then
         printf '%s' "$SHAREABLE_URL" | wl-copy
         notify-send -t 4000 -i "$uploaded_file" -h string:x-canonical-private-synchronous:screenshot \
-            "Screenshot Uploaded" "URL & image copied to clipboard:
+            "$label Uploaded" "URL & $label copied to clipboard:
 $SHAREABLE_URL"
     else
         notify-send -t 5000 -i "$uploaded_file" -h string:x-canonical-private-synchronous:screenshot \
-            "Upload Error ⚠️" "Image is still in clipboard. Server Response: $SHAREABLE_URL"
+            "Upload Error ⚠️" "$label is still in clipboard. Server Response: $SHAREABLE_URL"
         return 1
     fi
 }
@@ -119,6 +126,80 @@ upload_screenshot_timer() {
     timer
     grimblast save "$option_type_screenshot" "$target_file"
     upload_screenshot
+}
+
+toggle_gif_recording() {
+    local mode="${1:---upload}"
+
+    if [[ -f "$GIF_PID_FILE" ]]; then
+        local rec_pid=""
+        IFS= read -r rec_pid < "$GIF_PID_FILE" || true
+        rm -f "$GIF_PID_FILE"
+
+        if [[ -n "$rec_pid" ]] && kill -0 "$rec_pid" 2>/dev/null; then
+            kill -SIGINT "$rec_pid" 2>/dev/null || true
+            for _ in $(seq 1 50); do
+                kill -0 "$rec_pid" 2>/dev/null || break
+                sleep 0.1
+            done
+
+            if [[ ! -s "$GIF_TMP_VIDEO" ]]; then
+                rm -f "$GIF_TMP_VIDEO"
+                notify-send -t 3000 -h string:x-canonical-private-synchronous:screenshot \
+                    "GIF Failed" "No video data captured."
+                return 1
+            fi
+
+            local gif_file="$screenshot_folder/gif_$(date +%d%m%Y_%H%M%S).gif"
+            notify-send -t 4000 -h string:x-canonical-private-synchronous:screenshot \
+                "Encoding GIF…" "Optimising palette & uploading"
+
+            if ! ffmpeg -y -v error -i "$GIF_TMP_VIDEO" \
+                -vf "fps=15,scale='min(1280,iw)':-2:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3" \
+                -loop 0 "$gif_file"; then
+                rm -f "$GIF_TMP_VIDEO" "$gif_file"
+                notify-send -t 3000 -h string:x-canonical-private-synchronous:screenshot \
+                    "GIF Encode Failed" "Check ffmpeg conversion."
+                return 1
+            fi
+
+            rm -f "$GIF_TMP_VIDEO"
+            paplay /usr/share/sounds/freedesktop/stereo/screen-capture.oga &
+
+            if [[ "$mode" == "--upload" ]]; then
+                target_file="$gif_file"
+                upload_screenshot
+            else
+                wl-copy --type "image/gif" < "$gif_file"
+                notify-send -t 3000 -i "$gif_file" -h string:x-canonical-private-synchronous:screenshot \
+                    "GIF Saved" "$gif_file"
+            fi
+            return 0
+        fi
+    fi
+
+    rm -f "$GIF_PID_FILE" "$GIF_TMP_VIDEO"
+    local region rec_pid
+    region=$(slurp -b "#00000080" -c "#e06c75ff" -w 2) || return 0
+    [[ -z "$region" ]] && return 0
+
+    wf-recorder -g "$region" -r 15 -x yuv420p -f "$GIF_TMP_VIDEO" </dev/null >"$GIF_LOG_FILE" 2>&1 &
+    rec_pid=$!
+    printf '%s\n' "$rec_pid" > "$GIF_PID_FILE"
+    disown "$rec_pid" 2>/dev/null || true
+
+    sleep 0.25
+    if ! kill -0 "$rec_pid" 2>/dev/null; then
+        rm -f "$GIF_PID_FILE" "$GIF_TMP_VIDEO"
+        local err_tail
+        err_tail=$(tail -n 3 "$GIF_LOG_FILE" 2>/dev/null || true)
+        notify-send -t 4000 -h string:x-canonical-private-synchronous:screenshot \
+            "GIF Recording Failed" "${err_tail:-wf-recorder exited immediately}"
+        return 1
+    fi
+
+    notify-send -t 3000 -h string:x-canonical-private-synchronous:screenshot \
+        "Recording GIF ●" "Press Ctrl+Shift+Print again to stop & upload"
 }
 
 # Handle instant flags
@@ -137,6 +218,14 @@ case "${1:-}" in
         ;;
     --upload-area)
         take_instant_area --quiet && upload_screenshot
+        exit 0
+        ;;
+    --upload-gif)
+        toggle_gif_recording --upload
+        exit 0
+        ;;
+    --instant-gif)
+        toggle_gif_recording --local
         exit 0
         ;;
 esac
