@@ -92,6 +92,8 @@ start_screensaver() {
         return 0
     fi
 
+    quickshell ipc call shell pauseStandup >/dev/null 2>&1 || true
+
     # Clear previous lock marker
     rm -f "$LOCK_MARK"
 
@@ -224,6 +226,7 @@ on_activity() {
     else
         # Under 10m: dismiss screensaver and return straight to desktop
         stop_screensaver
+        quickshell ipc call shell resetStandup >/dev/null 2>&1 || true
     fi
 }
 

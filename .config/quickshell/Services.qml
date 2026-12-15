@@ -54,13 +54,17 @@ QtObject {
     property var updatesPackages: []
     property bool updatesLoading: false
 
-    // Stretch / Stand-Up timer (DP-2 Edge Drawer)
+    // Stretch / Stand-Up timer (DP-2 Edge Drawer — automatic by default)
+    readonly property string standupConfigPath: home + "/.local/share/quickshell/standup-mins.txt"
     property int standupDurationSec: 1800
     property int standupRemainingSec: 1800
-    property bool standupRunning: false
+    property bool standupRunning: true
     property bool standupBreakDue: false
     property bool standupBreakMode: false
     property int standupBreakRemainingSec: 20
+    property bool standupUserPaused: false
+    property bool _standupCheckingGameMode: false
+    property int _standupDeferTick: 0
 
     // Persistent scratchpad (DP-2 Edge Drawer)
     readonly property string scratchpadPath: home + "/.local/share/quickshell/scratchpad.txt"
@@ -362,32 +366,76 @@ QtObject {
     function standupSetMinutes(mins) {
         standupDurationSec = mins * 60
         standupRemainingSec = standupDurationSec
-        standupRunning = false
         standupBreakDue = false
         standupBreakMode = false
+        standupUserPaused = false
+        standupRunning = true
+        _standupCheckingGameMode = false
+        _standupDeferTick = 0
+        execDetached([
+            "python3", "-c",
+            "import pathlib, sys; p = pathlib.Path(sys.argv[1]); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(sys.argv[2], encoding='utf-8')",
+            standupConfigPath,
+            String(mins)
+        ])
     }
 
     function standupToggle() {
-        if (standupBreakMode)
+        if (standupBreakMode) {
+            standupBreakMode = false
+            standupRemainingSec = standupDurationSec
+            standupUserPaused = true
+            standupRunning = false
             return
+        }
         standupBreakDue = false
         if (standupRemainingSec <= 0)
             standupRemainingSec = standupDurationSec
         standupRunning = !standupRunning
+        standupUserPaused = !standupRunning
     }
 
     function standupReset() {
-        standupRunning = false
         standupBreakDue = false
         standupBreakMode = false
+        standupUserPaused = false
+        _standupCheckingGameMode = false
+        _standupDeferTick = 0
         standupRemainingSec = standupDurationSec
+        standupRunning = true
     }
 
-    function standupStartBreak() {
+    function _triggerStandupBreak() {
         standupRunning = false
         standupBreakDue = false
         standupBreakMode = true
         standupBreakRemainingSec = 20
+        _standupCheckingGameMode = false
+        _standupDeferTick = 0
+        if (!dndEnabled)
+            execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
+        execDetached(["notify-send", "-u", "normal", "-t", "6000", "Stand Up & Stretch!", "Take a 20-second stretch break — starting now"])
+    }
+
+    function standupStartBreak() {
+        _triggerStandupBreak()
+    }
+
+    function standupPauseForIdle() {
+        standupRunning = false
+        standupBreakMode = false
+        _standupCheckingGameMode = false
+    }
+
+    function standupResetOnResume() {
+        if (standupUserPaused)
+            return
+        standupBreakDue = false
+        standupBreakMode = false
+        _standupCheckingGameMode = false
+        _standupDeferTick = 0
+        standupRemainingSec = standupDurationSec
+        standupRunning = true
     }
 
     function updateScratchpad(txt) {
@@ -919,7 +967,17 @@ QtObject {
         id: gameModeQuery
         command: [root.home + "/.config/hypr/scripts/swaync-action.sh", "gamemode-state"]
         stdout: StdioCollector {
-            onStreamFinished: root.gameModeActive = (text.trim() === "true")
+            onStreamFinished: {
+                root.gameModeActive = (text.trim() === "true")
+                if (root._standupCheckingGameMode || (root.standupBreakDue && !root.standupBreakMode && !root.standupUserPaused)) {
+                    root._standupCheckingGameMode = false
+                    if (root.gameModeActive) {
+                        root.standupBreakDue = true
+                    } else {
+                        root._triggerStandupBreak()
+                    }
+                }
+            }
         }
     }
 
@@ -1052,16 +1110,19 @@ QtObject {
     property Timer _standupTimer: Timer {
         interval: 1000
         repeat: true
-        running: root.standupRunning || root.standupBreakMode
+        running: root.standupRunning || root.standupBreakMode || root.standupBreakDue
         onTriggered: {
             if (root.standupBreakMode) {
                 if (root.standupBreakRemainingSec > 1) {
                     root.standupBreakRemainingSec -= 1
                 } else {
                     root.standupBreakMode = false
+                    root.standupBreakDue = false
                     root.standupRemainingSec = root.standupDurationSec
-                    root.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
-                    root.execDetached(["notify-send", "-t", "2500", "Stretch Complete", "Work timer reset"])
+                    root.standupRunning = !root.standupUserPaused
+                    if (!root.dndEnabled)
+                        root.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
+                    root.execDetached(["notify-send", "-t", "3000", "Stretch Complete", "Next stand-up timer started automatically"])
                 }
             } else if (root.standupRunning) {
                 if (root.standupRemainingSec > 1) {
@@ -1069,10 +1130,33 @@ QtObject {
                 } else {
                     root.standupRemainingSec = 0
                     root.standupRunning = false
-                    root.standupBreakDue = true
-                    root.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"])
-                    root.execDetached(["notify-send", "-u", "normal", "-t", "5000", "Stand Up & Stretch!", "Take a 20-second stretch break"])
+                    root._standupCheckingGameMode = true
+                    root._standupDeferTick = 0
+                    if (!gameModeQuery.running)
+                        gameModeQuery.running = true
+                    else
+                        root.standupBreakDue = true
                 }
+            } else if (root.standupBreakDue) {
+                root._standupDeferTick += 1
+                if (root._standupDeferTick >= 10) {
+                    root._standupDeferTick = 0
+                    if (!gameModeQuery.running)
+                        gameModeQuery.running = true
+                }
+            }
+        }
+    }
+
+    property FileView _standupConfigFile: FileView {
+        path: root.standupConfigPath
+        onLoaded: {
+            const mins = parseInt(text().trim(), 10)
+            if (!isNaN(mins) && mins >= 5 && mins <= 180) {
+                const nextSec = mins * 60
+                if (root.standupRemainingSec === root.standupDurationSec || root.standupRemainingSec > nextSec)
+                    root.standupRemainingSec = nextSec
+                root.standupDurationSec = nextSec
             }
         }
     }

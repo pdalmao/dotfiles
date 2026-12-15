@@ -173,5 +173,13 @@ ShellRoot {
         function refreshUpdates() {
             Services.refreshUpdates()
         }
+
+        function pauseStandup() {
+            Services.standupPauseForIdle()
+        }
+
+        function resetStandup() {
+            Services.standupResetOnResume()
+        }
     }
 }

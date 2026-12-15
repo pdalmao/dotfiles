@@ -48,12 +48,13 @@ Scope {
             width: handleMouse.containsMouse ? 10 : 6
             radius: 5
             color: {
+                if (Services.standupBreakMode) return Theme.accentGreen
                 if (Services.standupBreakDue) return Theme.accentOrange
                 if (Services.backupInfo && Services.backupInfo.result && Services.backupInfo.result !== "success" && Services.backupInfo.result !== "unknown")
                     return Theme.accentRed
                 return handleMouse.containsMouse ? Theme.primary : Theme.borderSubtle
             }
-            opacity: handleMouse.containsMouse || Services.standupBreakDue ? 0.95 : 0.65
+            opacity: handleMouse.containsMouse || Services.standupBreakDue || Services.standupBreakMode ? 0.95 : 0.65
 
             Behavior on width { NumberAnimation { duration: 100 } }
         }
@@ -166,7 +167,9 @@ Scope {
                                 textFormat: Text.PlainText
                                 text: Services.standupBreakMode
                                       ? "󰖌 Stretch Break!"
-                                      : (Services.standupBreakDue ? "󰂞 Time to Stretch!" : "󰔟 Stand-Up Timer")
+                                      : (Services.standupBreakDue
+                                         ? "󰂞 Stretch After Game"
+                                         : (Services.standupRunning ? "󰔟 Stand-Up (Auto)" : "󰔟 Stand-Up (Paused)"))
                                 color: Services.standupBreakDue ? Theme.accentOrange : Theme.textPrimary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 12
