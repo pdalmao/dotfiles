@@ -441,12 +441,44 @@ PanelWindow {
                 delegate: Rectangle {
                     id: notifCard
                     required property var modelData
+                    readonly property var visibleActions: {
+                        if (!modelData || !modelData.actions)
+                            return []
+                        const out = []
+                        for (let i = 0; i < modelData.actions.length; i++) {
+                            const a = modelData.actions[i]
+                            if (a && a.text && a.text.trim().length > 0)
+                                out.push(a)
+                        }
+                        return out
+                    }
+                    readonly property var defaultAction: {
+                        if (!modelData || !modelData.actions)
+                            return null
+                        for (let i = 0; i < modelData.actions.length; i++) {
+                            const a = modelData.actions[i]
+                            if (a && a.identifier === "default")
+                                return a
+                        }
+                        return null
+                    }
                     width: ListView.view.width
                     implicitHeight: notifCardCol.implicitHeight + 18
                     radius: Theme.radiusSmall
                     color: Theme.cardBackground
                     border.width: 1
                     border.color: modelData.urgency === 2 ? Theme.accentRed : Theme.borderSubtle
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: notifCard.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: {
+                            if (notifCard.defaultAction) {
+                                notifCard.defaultAction.invoke()
+                                Services.controlCentreOpen = false
+                            }
+                        }
+                    }
 
                     ColumnLayout {
                         id: notifCardCol
@@ -516,12 +548,12 @@ PanelWindow {
                         }
 
                         RowLayout {
-                            visible: notifCard.modelData.actions && notifCard.modelData.actions.length > 0
+                            visible: notifCard.visibleActions.length > 0
                             Layout.fillWidth: true
                             spacing: 6
 
                             Repeater {
-                                model: notifCard.modelData.actions
+                                model: notifCard.visibleActions
                                 delegate: Rectangle {
                                     required property var modelData
                                     implicitWidth: actTxt.implicitWidth + 14

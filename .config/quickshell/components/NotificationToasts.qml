@@ -42,6 +42,27 @@ PanelWindow {
                 required property var modelData
                 readonly property var notif: modelData.notif
                 readonly property bool isCritical: modelData.critical
+                readonly property var visibleActions: {
+                    if (!notif || !notif.actions)
+                        return []
+                    const out = []
+                    for (let i = 0; i < notif.actions.length; i++) {
+                        const a = notif.actions[i]
+                        if (a && a.text && a.text.trim().length > 0)
+                            out.push(a)
+                    }
+                    return out
+                }
+                readonly property var defaultAction: {
+                    if (!notif || !notif.actions)
+                        return null
+                    for (let i = 0; i < notif.actions.length; i++) {
+                        const a = notif.actions[i]
+                        if (a && a.identifier === "default")
+                            return a
+                    }
+                    return null
+                }
 
                 Layout.fillWidth: true
                 implicitHeight: toastInner.implicitHeight + 20
@@ -53,7 +74,11 @@ PanelWindow {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Services.removeToast(toastCard.modelData.uid)
+                    onClicked: {
+                        if (toastCard.defaultAction)
+                            toastCard.defaultAction.invoke()
+                        Services.removeToast(toastCard.modelData.uid)
+                    }
                 }
 
                 ColumnLayout {
@@ -130,12 +155,12 @@ PanelWindow {
                     }
 
                     RowLayout {
-                        visible: toastCard.notif && toastCard.notif.actions && toastCard.notif.actions.length > 0
+                        visible: toastCard.visibleActions.length > 0
                         Layout.fillWidth: true
                         spacing: 6
 
                         Repeater {
-                            model: toastCard.notif ? toastCard.notif.actions : []
+                            model: toastCard.visibleActions
                             delegate: Rectangle {
                                 required property var modelData
                                 implicitWidth: toastActText.implicitWidth + 14
