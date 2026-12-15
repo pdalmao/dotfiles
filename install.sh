@@ -94,7 +94,7 @@ for dir in hypr waybar rofi kitty mako swaync vicinae matugen wlogout waypaper f
 done
 
 echo ":: Linking systemd user units..."
-for unit in pc-backup.service pc-backup.timer linuxmix.service.d/override.conf; do
+for unit in pc-backup.service pc-backup.timer linuxmix.service.d/override.conf hyprshade-daylight.service hyprshade-daylight.timer; do
     link_item "$DOTFILES_DIR/.config/systemd/user/$unit" "$HOME/.config/systemd/user/$unit"
 done
 systemctl --user daemon-reload 2>/dev/null || true

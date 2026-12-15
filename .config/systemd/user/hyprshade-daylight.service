@@ -1,0 +1,6 @@
+[Unit]
+Description=Disable Night Light (blue-light-filter) at 08:00
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/hypr/scripts/hyprshade.sh off-daylight
