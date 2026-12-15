@@ -54,6 +54,7 @@ QtObject {
     property string mediaTooltip: ""
     property string mediaClass: ""
     property string mediaAlt: ""
+    property string mediaPlayer: ""
 
     property string visualiserText: ""
     property string visualiserTooltip: ""
@@ -77,7 +78,7 @@ QtObject {
     readonly property var notificationModel: notifServer.trackedNotifications
     readonly property int notificationCount: notifServer.trackedNotifications ? notifServer.trackedNotifications.values.length : 0
 
-    // First active MPRIS player (used in Control Centre player card)
+    // Active MPRIS player (prefers currently playing, then active bar player)
     readonly property var activePlayer: {
         const list = Mpris.players.values
         if (!list || list.length === 0)
@@ -85,6 +86,17 @@ QtObject {
         for (let i = 0; i < list.length; i++) {
             if (list[i].isPlaying)
                 return list[i]
+        }
+        const preferred = root.mediaAlt ? root.mediaAlt.toLowerCase() : ""
+        if (preferred.length > 0) {
+            for (let i = 0; i < list.length; i++) {
+                const pl = list[i]
+                const d = (pl.desktopEntry || "").toLowerCase()
+                const id = (pl.identity || "").toLowerCase()
+                const db = (pl.dbusName || "").toLowerCase()
+                if (d === preferred || id.indexOf(preferred) !== -1 || db.indexOf(preferred) !== -1)
+                    return pl
+            }
         }
         return list[0]
     }
@@ -126,6 +138,13 @@ QtObject {
 
     function execDetached(cmd) {
         Quickshell.execDetached(cmd)
+    }
+
+    function mediaControl(action) {
+        if (mediaPlayer.length > 0)
+            execDetached(["playerctl", "-p", mediaPlayer, action])
+        else
+            execDetached(["playerctl", action])
     }
 
     function launchAppMenu() {
@@ -527,6 +546,7 @@ QtObject {
                     root.mediaTooltip = p.tooltip !== undefined ? String(p.tooltip) : ""
                     root.mediaClass = Array.isArray(p.class) ? p.class.join(" ") : (p.class !== undefined ? String(p.class) : "")
                     root.mediaAlt = p.alt !== undefined ? String(p.alt) : ""
+                    root.mediaPlayer = p.player !== undefined ? String(p.player) : ""
                 }
             }
         }

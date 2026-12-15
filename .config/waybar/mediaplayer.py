@@ -7,6 +7,7 @@ import html
 import json
 import signal
 import sys
+import time
 import unicodedata
 import gi
 
@@ -116,6 +117,7 @@ class MarqueeMediaPlayer:
         self.hold_remaining = HOLD_TICKS
         self.current_track_key = ""
         self.last_emitted = None
+        self.last_activity: dict[str, float] = {}
 
         self.manager.connect("name-appeared", self.on_name_appeared)
         self.manager.connect("player-vanished", self.on_player_vanished)
@@ -125,12 +127,27 @@ class MarqueeMediaPlayer:
 
         self.refresh_state(reset_scroll=True)
 
+    @staticmethod
+    def _player_key(player) -> str:
+        try:
+            inst = getattr(player.props, "player_instance", None)
+            if inst:
+                return str(inst)
+            pname = getattr(player.props, "player_name", None)
+            if pname:
+                return str(pname)
+        except Exception:
+            pass
+        return str(id(player))
+
     def init_player(self, name) -> None:
         try:
             player = Playerctl.Player.new_from_name(name)
-            player.connect("playback-status", self.on_player_event)
-            player.connect("metadata", self.on_player_event)
+            player.connect("playback-status", self.on_status_event)
+            player.connect("metadata", self.on_metadata_event)
             self.manager.manage_player(player)
+            if player.props.status == "Playing":
+                self.last_activity[self._player_key(player)] = time.monotonic()
         except Exception:
             pass
 
@@ -138,22 +155,34 @@ class MarqueeMediaPlayer:
         self.init_player(name)
         self.refresh_state(reset_scroll=False)
 
-    def on_player_vanished(self, _manager, _player) -> None:
+    def on_player_vanished(self, _manager, player) -> None:
+        self.last_activity.pop(self._player_key(player), None)
         self.refresh_state(reset_scroll=True)
 
-    def on_player_event(self, *_args) -> None:
+    def on_status_event(self, player, *_args) -> None:
+        self.last_activity[self._player_key(player)] = time.monotonic()
         self.refresh_state(reset_scroll=False)
+
+    def on_metadata_event(self, player, *_args) -> None:
+        if player.props.status == "Playing":
+            self.last_activity[self._player_key(player)] = time.monotonic()
+        self.refresh_state(reset_scroll=False)
+
+    def _player_rank(self, player) -> tuple[float, int]:
+        pname = (player.props.player_name or "").lower()
+        prefer_music = 1 if pname in ("spotifast", "spotify") else 0
+        return (self.last_activity.get(self._player_key(player), 0.0), prefer_music)
 
     def pick_active_player(self):
         players = list(self.manager.props.players)
         if not players:
             return None
-        for p in reversed(players):
-            if p.props.status == "Playing":
-                return p
-        for p in reversed(players):
-            if p.props.status == "Paused":
-                return p
+        playing = [p for p in players if p.props.status == "Playing"]
+        if playing:
+            return max(playing, key=self._player_rank)
+        paused = [p for p in players if p.props.status == "Paused"]
+        if paused:
+            return max(paused, key=self._player_rank)
         return None
 
     def stop_timer(self) -> None:
@@ -206,14 +235,15 @@ class MarqueeMediaPlayer:
         if player is None:
             self.stop_timer()
             self.current_track_key = ""
-            self.emit({"text": "", "tooltip": "", "class": "stopped"})
+            self.emit({"text": "", "tooltip": "", "class": "stopped", "alt": "", "player": ""})
             return
 
+        p_id = self._player_key(player)
         pname, status, display_raw, tooltip = self.build_track_strings(player)
         if not display_raw or status not in ("Playing", "Paused"):
             self.stop_timer()
             self.current_track_key = ""
-            self.emit({"text": "", "tooltip": "", "class": "stopped"})
+            self.emit({"text": "", "tooltip": "", "class": "stopped", "alt": "", "player": ""})
             return
 
         track_key = f"{pname}|{display_raw}"
@@ -229,14 +259,14 @@ class MarqueeMediaPlayer:
             self.stop_timer()
             clipped = truncate_cols(display_raw, MAX_WIDTH)
             text = f"{PAUSED_ICON}<i>{html.escape(clipped)}</i>"
-            self.emit({"text": text, "tooltip": tooltip, "class": classes})
+            self.emit({"text": text, "tooltip": tooltip, "class": classes, "alt": pname, "player": p_id})
             return
 
         icon = PLAYER_ICONS.get(pname, PLAYER_ICONS["default"])
         if total_text_cols <= MAX_WIDTH:
             self.stop_timer()
             text = f"{icon}{html.escape(display_raw)}"
-            self.emit({"text": text, "tooltip": tooltip, "class": classes})
+            self.emit({"text": text, "tooltip": tooltip, "class": classes, "alt": pname, "player": p_id})
             return
 
         # Playing & longer than MAX_WIDTH -> render current marquee frame and ensure timer is active
@@ -244,7 +274,7 @@ class MarqueeMediaPlayer:
         loop_cols = str_cols(loop_str)
         window_str = slice_circular_window(loop_str, loop_cols, self.scroll_col, MAX_WIDTH)
         text = f"{icon}{html.escape(window_str)}"
-        self.emit({"text": text, "tooltip": tooltip, "class": classes})
+        self.emit({"text": text, "tooltip": tooltip, "class": classes, "alt": pname, "player": p_id})
         self.ensure_timer()
 
     def on_tick(self) -> bool:
@@ -273,7 +303,7 @@ class MarqueeMediaPlayer:
         icon = PLAYER_ICONS.get(pname, PLAYER_ICONS["default"])
         window_str = slice_circular_window(loop_str, loop_cols, self.scroll_col, MAX_WIDTH)
         text = f"{icon}{html.escape(window_str)}"
-        self.emit({"text": text, "tooltip": tooltip, "class": [status.lower(), pname]})
+        self.emit({"text": text, "tooltip": tooltip, "class": [status.lower(), pname], "alt": pname, "player": self._player_key(player)})
         return True
 
     def run(self) -> None:

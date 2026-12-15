@@ -452,11 +452,11 @@ PanelWindow {
                     onExited: barWindow.hideTooltip(mprisPill)
                     onClicked: mouse => {
                         if (mouse.button === Qt.MiddleButton)
-                            Services.execDetached(["playerctl", "previous"])
+                            Services.mediaControl("previous")
                         else if (mouse.button === Qt.RightButton)
-                            Services.execDetached(["playerctl", "next"])
+                            Services.mediaControl("next")
                         else
-                            Services.execDetached(["playerctl", "play-pause"])
+                            Services.mediaControl("play-pause")
                     }
                 }
             }
@@ -478,7 +478,6 @@ PanelWindow {
                     color: Theme.accentPurple
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
-                    font.italic: Services.mediaClass.indexOf("paused") !== -1
                 }
 
                 MouseArea {
@@ -489,7 +488,7 @@ PanelWindow {
                     cursorShape: Qt.PointingHandCursor
                     onEntered: barWindow.showTooltip(visPill, this)
                     onExited: barWindow.hideTooltip(visPill)
-                    onClicked: Services.execDetached(["playerctl", "play-pause"])
+                    onClicked: Services.mediaControl("play-pause")
                 }
             }
 
