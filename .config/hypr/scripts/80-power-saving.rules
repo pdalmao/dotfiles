@@ -1,6 +1,0 @@
-# SATA Link Power Management (DIPM) for SSDs
-ACTION=="add|change", SUBSYSTEM=="scsi_host", KERNEL=="host*", ATTR{link_power_management_policy}="med_power_with_dipm"
-
-# PCI Runtime PM for NVMe SSDs, SATA AHCI controller, SMBus, AMD CCP, and unused Wi-Fi
-# Intentionally excludes Ethernet (r8169) for Wake-on-LAN and USB xHCI host controllers for low-latency peripherals
-ACTION=="add|change", SUBSYSTEM=="pci", ATTR{power/control}=="on", DRIVER=="nvme|ahci|ath12k_pci|ath12k_wifi7_pci|ccp|piix4_smbus", ATTR{power/control}="auto"

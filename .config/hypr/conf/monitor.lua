@@ -10,7 +10,6 @@ hl.monitor({
     mode     = "3440x1440@165.0",
     position = "-3440x900",
     scale    = 1,
-    bitdepth = 10,
 })
 
 -- Secondary monitor (vertical, rotated 90 degrees counter-clockwise)
