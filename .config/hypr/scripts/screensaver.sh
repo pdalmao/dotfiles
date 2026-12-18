@@ -34,6 +34,7 @@ should_inhibit() {
     # 3. Inhibit if any game is actively running (steam games, wine, lutris, etc.)
     local game_count
     game_count=$(hyprctl clients -j 2>/dev/null | jq '[.[] | select(
+        ((.tags // []) | index("steam_game") != null) or
         (.class | test("^(steam_app_.*|gamescope|cs2|dota2|lutris|heroic|Minecraft.*|PrismLauncher|wine|.*\\.exe)$"; "i")) or
         (.initialClass | test("^(steam_app_.*|gamescope|cs2|dota2|lutris|heroic|Minecraft.*|PrismLauncher|wine|.*\\.exe)$"; "i"))
     )] | length' 2>/dev/null || echo 0)

@@ -401,7 +401,6 @@ hl.window_rule({
         class = "(?i)^(steam_app_.*|gamescope|.*flightsimulator.*)$",
     },
     workspace        = 3,
-    monitor          = "DP-1",
     force_rgbx       = true,
     opaque           = true,
     no_blur          = true,
@@ -414,7 +413,18 @@ hl.window_rule({
         initial_class = "(?i)^(steam_app_.*|gamescope|.*flightsimulator.*)$",
     },
     workspace        = 3,
-    monitor          = "DP-1",
+    force_rgbx       = true,
+    opaque           = true,
+    no_blur          = true,
+    render_unfocused = true,
+})
+
+-- Native Linux Steam games (detected dynamically via /proc/<pid>/environ and tagged +steam_game)
+hl.window_rule({
+    name  = "steam_game_tag_base",
+    match = {
+        tag = "steam_game",
+    },
     force_rgbx       = true,
     opaque           = true,
     no_blur          = true,
@@ -478,21 +488,67 @@ end
 
 local handled_game_windows = {}
 local handled_launcher_windows = {}
+local moved_game_windows = {}
+local steam_env_cache = {}
 local auto_gamemode_active = false
 _G.hypr_gamemode_active = false
+
+local function is_steam_game_window(w)
+    if not w then
+        return false
+    end
+
+    local cls = string.lower(w.class or "")
+    local icls = string.lower(w.initial_class or "")
+
+    -- Exclude Steam client windows, browser helpers, and dialogs
+    if cls == "steam" or icls == "steam"
+        or cls == "steamwebhelper" or icls == "steamwebhelper"
+        or cls == "zenity" or icls == "zenity" then
+        return false
+    end
+
+    if cls:match("^steam_app_")
+        or icls:match("^steam_app_")
+        or cls == "gamescope"
+        or icls == "gamescope"
+        or cls:match("flightsimulator")
+        or icls:match("flightsimulator") then
+        return true
+    end
+
+    local addr = w.address
+    if addr and steam_env_cache[addr] ~= nil then
+        return steam_env_cache[addr]
+    end
+
+    local is_steam_game = false
+    if w.pid and w.pid > 0 then
+        local f = io.open("/proc/" .. tostring(w.pid) .. "/environ", "rb")
+        if f then
+            local data = f:read("*a")
+            f:close()
+            if data and data ~= "" then
+                local env = "\0" .. data .. "\0"
+                is_steam_game = (env:match("%zSteamAppId=[1-9]%d*%z") ~= nil)
+                    or (env:match("%zSteamGameId=[1-9]%d*%z") ~= nil)
+                    or (env:match("%zSTEAM_COMPAT_APP_ID=[1-9]%d*%z") ~= nil)
+            end
+        end
+    end
+
+    if addr then
+        steam_env_cache[addr] = is_steam_game
+    end
+
+    return is_steam_game
+end
 
 local function is_fullscreen_game(w)
     if not w or not w.mapped or not w.fullscreen or w.fullscreen == 0 then
         return false
     end
-    local cls = string.lower(w.class or "")
-    local icls = string.lower(w.initial_class or "")
-    local is_game_class = cls:match("^steam_app_")
-        or icls:match("^steam_app_")
-        or cls == "gamescope"
-        or icls == "gamescope"
-        or cls:match("flightsimulator")
-    return is_game_class and not is_launcher_or_splash_title(w.title)
+    return is_steam_game_window(w) and not is_launcher_or_splash_title(w.title)
 end
 
 local gamemode_opaque_rule = hl.window_rule({
@@ -567,40 +623,53 @@ local function sync_steam_window_mode(w)
     if not w or not w.mapped or not w.accepts_input then
         return
     end
-    reconcile_auto_gamemode(nil)
 
     local addr = w.address
-    if not addr or handled_game_windows[addr] then
+    if not addr then
+        reconcile_auto_gamemode(nil)
         return
     end
 
-    local cls = w.class or ""
-    local icls = w.initial_class or ""
-    local is_steam_app = string.match(cls, "^steam_app_") or string.match(icls, "^steam_app_")
-    if not is_steam_app then
+    if not is_steam_game_window(w) then
+        reconcile_auto_gamemode(nil)
         return
     end
 
-    if is_launcher_or_splash_title(w.title) then
-        if not handled_launcher_windows[addr] then
-            handled_launcher_windows[addr] = true
-            if w.fullscreen and w.fullscreen ~= 0 then
-                hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = w }))
-            end
-            if not w.floating then
-                hl.dispatch(hl.dsp.window.float({ window = w }))
-            end
-        end
-    else
-        -- First time this window resolves to an actual game title: promote to fullscreen once only
-        handled_game_windows[addr] = true
-        if w.floating and not w.pinned then
-            hl.dispatch(hl.dsp.window.float({ window = w }))
-        end
-        if w.fullscreen == 0 then
-            hl.dispatch(hl.dsp.window.fullscreen({ action = "set", window = w }))
+    local addr_sel = "address:" .. addr
+
+    -- Tag and route native Linux and Proton Steam games to Workspace 3 once per window
+    if not moved_game_windows[addr] then
+        moved_game_windows[addr] = true
+        hl.dispatch(hl.dsp.window.tag({ tag = "+steam_game", window = addr_sel }))
+        if not w.workspace or w.workspace.id ~= 3 then
+            hl.dispatch(hl.dsp.window.move({ workspace = 3, window = addr_sel }))
         end
     end
+
+    if not handled_game_windows[addr] then
+        if is_launcher_or_splash_title(w.title) then
+            if not handled_launcher_windows[addr] then
+                handled_launcher_windows[addr] = true
+                if w.fullscreen and w.fullscreen ~= 0 then
+                    hl.dispatch(hl.dsp.window.fullscreen({ action = "unset", window = addr_sel }))
+                end
+                if not w.floating then
+                    hl.dispatch(hl.dsp.window.float({ window = addr_sel }))
+                end
+            end
+        else
+            -- First time this window resolves to an actual game title: promote to fullscreen once only
+            handled_game_windows[addr] = true
+            if w.floating and not w.pinned then
+                hl.dispatch(hl.dsp.window.float({ window = addr_sel }))
+            end
+            if w.fullscreen == 0 then
+                hl.dispatch(hl.dsp.window.fullscreen({ action = "set", window = addr_sel }))
+            end
+        end
+    end
+
+    reconcile_auto_gamemode(nil)
 end
 
 local function cleanup_steam_window_tracking(w)
@@ -608,6 +677,8 @@ local function cleanup_steam_window_tracking(w)
     if addr then
         handled_game_windows[addr] = nil
         handled_launcher_windows[addr] = nil
+        moved_game_windows[addr] = nil
+        steam_env_cache[addr] = nil
     end
     reconcile_auto_gamemode(addr)
 end
