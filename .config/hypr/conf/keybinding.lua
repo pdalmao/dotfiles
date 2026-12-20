@@ -117,6 +117,7 @@ hl.bind(mainMod .. " + CTRL + RETURN", function()
         hl.exec_cmd("vicinae toggle")
     end
 end)
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/Projects/Runecall/target/release/runecall toggle")) -- temporary Runecall test bind
 hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybindings.sh"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh panel"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-toggle"))
