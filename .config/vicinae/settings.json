@@ -12,5 +12,27 @@
     "layer_shell": {
       "enabled": false
     }
+  },
+  "providers": {
+    "files": {
+      "enabled": true,
+      "preferences": {
+        "autoIndexing": true,
+        "indexingPaths": [
+          "/home/pda/Desktop",
+          "/home/pda/Documents",
+          "/home/pda/Downloads",
+          "/home/pda/Music",
+          "/home/pda/Pictures",
+          "/home/pda/Projects",
+          "/home/pda/Videos",
+          "/home/pda/dotfiles"
+        ],
+        "excludedIndexingPaths": [
+          "/home/pda/dotfiles/.git",
+          "/home/pda/Projects/node_modules"
+        ]
+      }
+    }
   }
 }

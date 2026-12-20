@@ -152,6 +152,10 @@ QtObject {
     property string headsetTooltip: ""
     property string headsetClass: ""
     property string headsetPercent: ""
+    property string _headsetSysfsDir: ""
+    property string _headsetRawStatus: ""
+    property string _headsetRawCap: ""
+    property bool _headsetNotifiedFull: false
 
     // Quick Action states (synced with swaync-action.sh)
     property bool dndEnabled: false
@@ -543,6 +547,80 @@ QtObject {
             toastItems = []
     }
 
+    function _updateHeadsetFromSysfs() {
+        const status = _headsetRawStatus.trim()
+        const capStr = _headsetRawCap.trim()
+
+        if (!_headsetSysfsDir || status === "" || status === "Unknown" || capStr === "") {
+            _headsetNotifiedFull = false
+            headsetText = " off"
+            headsetClass = "offline"
+            headsetPercent = ""
+            headsetTooltip = _headsetSysfsDir
+                ? ("SteelSeries Arctis Nova 7: Turned Off / Standby (last: " + (capStr || "0") + "%)")
+                : "SteelSeries Arctis Nova 7: Disconnected"
+            return
+        }
+
+        const cap = Number(capStr)
+        if (isNaN(cap))
+            return
+
+        let tierIcon = ""
+        let tierClass = "critical"
+        if (cap >= 90) {
+            tierIcon = ""
+            tierClass = "full"
+        } else if (cap >= 70) {
+            tierIcon = ""
+            tierClass = "high"
+        } else if (cap >= 45) {
+            tierIcon = ""
+            tierClass = "medium"
+        } else if (cap >= 15) {
+            tierIcon = ""
+            tierClass = "low"
+        }
+
+        if (status === "Charging" || status === "Full") {
+            headsetText = " "
+            headsetPercent = cap + "%"
+            if (status === "Full" || cap >= 90) {
+                headsetClass = "charging-full"
+                headsetTooltip = "SteelSeries Arctis Nova 7: Fully Charged (" + cap + "%) - Ready to unplug!"
+                if (!_headsetNotifiedFull) {
+                    _headsetNotifiedFull = true
+                    execDetached([
+                        "notify-send", "-u", "normal",
+                        "-a", "SteelSeries Arctis Nova 7",
+                        "-i", "audio-headset",
+                        "Headset Fully Charged",
+                        "Battery reached 100% — ready to unplug!"
+                    ])
+                }
+            } else {
+                _headsetNotifiedFull = false
+                headsetClass = "charging"
+                headsetTooltip = "SteelSeries Arctis Nova 7: Charging (" + cap + "% - " + tierClass + ")"
+            }
+        } else {
+            _headsetNotifiedFull = false
+            headsetText = " " + tierIcon
+            headsetClass = tierClass
+            headsetPercent = cap + "%"
+            headsetTooltip = "SteelSeries Arctis Nova 7: " + cap + "% (" + status + ")"
+        }
+    }
+
+    function _pollHeadset() {
+        if (_headsetSysfsDir !== "") {
+            headsetStatusFile.reload()
+            headsetCapFile.reload()
+        } else if (!headsetDiscoverProc.running) {
+            headsetDiscoverProc.running = true
+        }
+    }
+
     function refreshHeadset() {
         headsetDebounceTimer.restart()
     }
@@ -782,24 +860,20 @@ QtObject {
         }
     }
 
-    // Polled & event-driven script telemetry (Headset battery)
+    // Polled & event-driven headset battery telemetry (direct sysfs FileView with one-shot path discovery)
     property Timer _headsetTimer: Timer {
-        interval: 5000
+        interval: root.headsetClass === "offline" ? 15000 : 5000
         repeat: true
         running: true
         triggeredOnStart: true
-        onTriggered: {
-            if (!headsetProc.running) headsetProc.running = true
-        }
+        onTriggered: root._pollHeadset()
     }
 
     property Timer _headsetDebounceTimer: Timer {
         id: headsetDebounceTimer
         interval: 150
         repeat: false
-        onTriggered: {
-            if (!headsetProc.running) headsetProc.running = true
-        }
+        onTriggered: root._pollHeadset()
     }
 
     property Process _gpuProc: Process {
@@ -852,26 +926,55 @@ QtObject {
         onTriggered: tempProc.running = true
     }
 
-    property Process _headsetProc: Process {
-        id: headsetProc
-        command: [root.home + "/.config/waybar/headset-battery.sh"]
+    property Process _headsetDiscoverProc: Process {
+        id: headsetDiscoverProc
+        command: ["sh", "-c", "for d in /sys/class/power_supply/steelseries_headset_battery_*; do [ -r \"$d/capacity\" ] && printf '%s\\n' \"$d\" && exit 0; done"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const p = root.safeJsonParse(text)
-                if (p) {
-                    root.headsetText = p.text !== undefined ? String(p.text) : ""
-                    root.headsetTooltip = p.tooltip !== undefined ? String(p.tooltip) : ""
-                    root.headsetClass = p.class !== undefined ? String(p.class) : ""
-                    if (root.headsetClass === "offline") {
-                        root.headsetPercent = ""
-                    } else {
-                        const pm = root.headsetTooltip.match(/(\d+%)/)
-                        root.headsetPercent = pm ? pm[1] : ""
-                    }
+                const found = text.trim()
+                root._headsetSysfsDir = found
+                if (found !== "") {
+                    headsetStatusFile.reload()
+                    headsetCapFile.reload()
                 } else {
-                    root.headsetText = ""
-                    root.headsetPercent = ""
+                    root._headsetRawStatus = ""
+                    root._headsetRawCap = ""
+                    root._updateHeadsetFromSysfs()
                 }
+            }
+        }
+    }
+
+    property FileView _headsetStatusFile: FileView {
+        id: headsetStatusFile
+        path: root._headsetSysfsDir !== "" ? (root._headsetSysfsDir + "/status") : ""
+        onLoaded: {
+            root._headsetRawStatus = text()
+            root._updateHeadsetFromSysfs()
+        }
+        onLoadFailed: {
+            if (root._headsetSysfsDir !== "") {
+                root._headsetSysfsDir = ""
+                root._headsetRawStatus = ""
+                root._headsetRawCap = ""
+                root._updateHeadsetFromSysfs()
+            }
+        }
+    }
+
+    property FileView _headsetCapFile: FileView {
+        id: headsetCapFile
+        path: root._headsetSysfsDir !== "" ? (root._headsetSysfsDir + "/capacity") : ""
+        onLoaded: {
+            root._headsetRawCap = text()
+            root._updateHeadsetFromSysfs()
+        }
+        onLoadFailed: {
+            if (root._headsetSysfsDir !== "") {
+                root._headsetSysfsDir = ""
+                root._headsetRawStatus = ""
+                root._headsetRawCap = ""
+                root._updateHeadsetFromSysfs()
             }
         }
     }
