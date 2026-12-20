@@ -424,6 +424,15 @@ hl.window_rule({
     idle_inhibit     = "fullscreen",
 })
 
+-- Native Wayland idle inhibition for fullscreen browsers, video players, and emulators
+hl.window_rule({
+    name  = "inhibit_fullscreen_media_and_games",
+    match = {
+        class = "(?i)^(zen.*|firefox.*|vlc|mpv|chromium|brave.*|dolphin-emu|minecraft.*|prismlauncher)$",
+    },
+    idle_inhibit = "fullscreen",
+})
+
 -- Actual games (non-launcher / non-splash titles) run in true fullscreen on Workspace 3
 hl.window_rule({
     name  = "fullscreen_steam_games",
