@@ -14,16 +14,6 @@ input_path = '~/.config/matugen/templates/hyprland-colors.lua'
 output_path = '~/.config/hypr/colors.lua'
 post_hook = 'hyprctl reload'
 
-[templates.waybar]
-input_path = '~/.config/matugen/templates/colors.css'
-output_path = '~/.config/waybar/colors.css'
-post_hook = 'if [ "$("$HOME/.config/hypr/scripts/shell-ctl.sh" backend 2>/dev/null || echo waybar)" != "quickshell" ] && ! pgrep -x quickshell >/dev/null 2>&1; then pkill -USR2 -x waybar || "$HOME/.config/waybar/launch.sh"; fi'
-
-
-[templates.rofi]
-input_path = '~/.config/matugen/templates/rofi-colors.rasi'
-output_path = '~/.config/rofi/colors.rasi'
-
 [templates.gtk3]
 input_path = '~/.config/matugen/templates/gtk-colors.css'
 output_path = '~/.config/gtk-3.0/colors.css'
@@ -35,20 +25,6 @@ output_path = '~/.config/gtk-4.0/colors.css'
 [templates.pywalfox]
 input_path = '~/.config/matugen/templates/pywalfox-colors.json'
 output_path = '~/.cache/wal/colors.json'
-
-[templates.wlogout]
-input_path = '~/.config/matugen/templates/colors.css'
-output_path = '~/.config/wlogout/colors.css'
-
-[templates.mako]
-input_path = '~/.config/matugen/templates/mako-config'
-output_path = '~/.config/mako/config'
-post_hook = 'makoctl reload >/dev/null 2>&1 || true'
-
-[templates.swaync]
-input_path = '~/.config/matugen/templates/swaync-style.css'
-output_path = '~/.config/swaync/style.css'
-post_hook = 'if [ "$("$HOME/.config/hypr/scripts/shell-ctl.sh" backend 2>/dev/null || echo waybar)" != "quickshell" ] && ! pgrep -x quickshell >/dev/null 2>&1; then swaync-client -rs >/dev/null 2>&1 || true; fi'
 
 [templates.quickshell]
 input_path = '~/.config/matugen/templates/quickshell-colors.json'

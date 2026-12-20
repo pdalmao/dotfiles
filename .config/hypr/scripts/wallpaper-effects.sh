@@ -17,7 +17,7 @@ if [[ "${1:-}" == "reload" ]]; then
     fi
 else
     options="$(ls -1 "$HOME/.config/hypr/effects/wallpaper/")"
-    choice=$(printf '%s\noff\n' "$options" | rofi -dmenu -replace -config "$HOME/.config/rofi/config-themes.rasi" -i -no-show-icons -l 5 -width 30 -p "Wallpaper Effect")
+    choice=$(printf '%s\noff\n' "$options" | vicinae dmenu --no-section --no-footer -p "Wallpaper Effect")
     if [[ -n "$choice" ]]; then
         printf '%s\n' "$choice" > "$cache_folder/wallpaper-effect"
         notify-send "Changing Wallpaper Effect to" "$choice"

@@ -62,44 +62,11 @@ hl.config({
 
 hl.layer_rule({
     match = {
-        namespace = "waybar",
-    },
-    blur = true,
-})
-
-hl.layer_rule({
-    match = {
-        namespace = "rofi",
-    },
-    blur = true,
-    ignore_alpha = 0.5,
-    no_anim = true,
-    dim_around = features.dim_around_popups,
-})
-
-hl.layer_rule({
-    match = {
         namespace = "^(vicinae.*)$",
     },
     blur = true,
     ignore_alpha = 0.3,
     dim_around = false,
-})
-
-hl.layer_rule({
-    match = {
-        namespace = "wlogout",
-    },
-    blur = true,
-})
-
-hl.layer_rule({
-    match = {
-        namespace = "^(swaync-control-center|swaync-notification-window)$",
-    },
-    blur = true,
-    ignore_alpha = 0.5,
-    animation = "slide right",
 })
 
 hl.layer_rule({

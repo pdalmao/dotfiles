@@ -291,14 +291,6 @@ PanelWindow {
                     active: tweaksWindow.featStr("recorder", "gsr") === "gsr"
                     onClicked: Services.setFeatureToggle("recorder", tweaksWindow.featStr("recorder", "gsr") === "gsr" ? "obs" : "gsr")
                 }
-
-                FeatureChip {
-                    Layout.columnSpan: 2
-                    label: "Default Desktop Shell (Boot)"
-                    subtext: tweaksWindow.featStr("shell", "waybar") === "quickshell" ? "Quickshell (all-in-one)" : "Waybar + SwayNC"
-                    active: tweaksWindow.featStr("shell", "waybar") === "quickshell"
-                    onClicked: Services.setFeatureToggle("shell", tweaksWindow.featStr("shell", "waybar") === "quickshell" ? "waybar" : "quickshell")
-                }
             }
         }
     }

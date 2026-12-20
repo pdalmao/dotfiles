@@ -4,7 +4,6 @@
 -- Key Bindings
 -- -----------------------------------------------------
 
-local features = require("conf.features")
 local mainMod = "SUPER"
 
 -- Applications
@@ -108,58 +107,44 @@ hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/waypap
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-automation.sh"))
 -- App Launcher (centred, dimmed)
 hl.bind(mainMod .. " + CTRL + RETURN", function()
-    if features.launcher == "vicinae" then
-        local was_other = (_G.vicinae_mode ~= "launcher")
-        if _G.set_vicinae_mode then
-            _G.set_vicinae_mode("launcher")
-        end
-        if was_other then
-            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && (vicinae close; sleep 0.08; vicinae open) || vicinae open) || (pkill rofi || rofi -show drun -replace -i)")
-        else
-            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)")
-        end
+    local was_other = (_G.vicinae_mode ~= "launcher")
+    if _G.set_vicinae_mode then
+        _G.set_vicinae_mode("launcher")
+    end
+    if was_other then
+        hl.exec_cmd("vicinae state open && (vicinae close; sleep 0.08; vicinae open) || vicinae open")
     else
-        hl.exec_cmd("pkill rofi || rofi -show drun -replace -i")
+        hl.exec_cmd("vicinae toggle")
     end
 end)
 hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybindings.sh"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh panel"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("~/.config/hypr/scripts/notify-ctl.sh dnd-toggle"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/hypr/scripts/shell-ctl.sh start"))
-hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("~/.config/waybar/toggle.sh"))
 -- Clipboard History (side panel, no dim)
 hl.bind(mainMod .. " + V", function()
-    if features.launcher == "vicinae" then
-        local was_clip = (_G.vicinae_mode == "clipboard")
-        if _G.set_vicinae_mode then
-            _G.set_vicinae_mode("clipboard")
-        end
-        if was_clip then
-            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && vicinae close || vicinae cmd launch clipboard:history) || ~/.config/hypr/scripts/cliphist.sh")
-        else
-            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && (vicinae close; sleep 0.08; vicinae cmd launch clipboard:history) || vicinae cmd launch clipboard:history) || ~/.config/hypr/scripts/cliphist.sh")
-        end
+    local was_clip = (_G.vicinae_mode == "clipboard")
+    if _G.set_vicinae_mode then
+        _G.set_vicinae_mode("clipboard")
+    end
+    if was_clip then
+        hl.exec_cmd("vicinae state open && vicinae close || vicinae cmd launch clipboard:history")
     else
-        hl.exec_cmd("~/.config/hypr/scripts/cliphist.sh")
+        hl.exec_cmd("vicinae state open && (vicinae close; sleep 0.08; vicinae cmd launch clipboard:history) || vicinae cmd launch clipboard:history")
     end
 end)
--- Emoji Picker (side panel, no dim; falls back to Rofi emoji grid)
+-- Emoji Picker (side panel, no dim)
 hl.bind(mainMod .. " + period", function()
-    if features.launcher == "vicinae" then
-        local was_emoji = (_G.vicinae_mode == "emoji")
-        if _G.set_vicinae_mode then
-            _G.set_vicinae_mode("emoji")
-        end
-        if was_emoji then
-            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && vicinae close || vicinae cmd launch core:search-emojis) || ~/.config/hypr/scripts/emoji.sh")
-        else
-            hl.exec_cmd("command -v vicinae >/dev/null 2>&1 && (vicinae state open && (vicinae close; sleep 0.08; vicinae cmd launch core:search-emojis) || vicinae cmd launch core:search-emojis) || ~/.config/hypr/scripts/emoji.sh")
-        end
+    local was_emoji = (_G.vicinae_mode == "emoji")
+    if _G.set_vicinae_mode then
+        _G.set_vicinae_mode("emoji")
+    end
+    if was_emoji then
+        hl.exec_cmd("vicinae state open && vicinae close || vicinae cmd launch core:search-emojis")
     else
-        hl.exec_cmd("~/.config/hypr/scripts/emoji.sh")
+        hl.exec_cmd("vicinae state open && (vicinae close; sleep 0.08; vicinae cmd launch core:search-emojis) || vicinae cmd launch core:search-emojis")
     end
 end)
-hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/waybar/themeswitcher.sh"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/power.sh lock"))
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hyprshade.sh"))

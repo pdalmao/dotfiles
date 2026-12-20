@@ -232,16 +232,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name  = "float_blueman",
-    match = {
-        class = "blueman-manager",
-    },
-    float = true,
-    size = { 800, 600 },
-    center = true,
-})
-
-hl.window_rule({
     name  = "float_nm_connection_editor",
     match = {
         class = "^(nm-connection-editor)$",

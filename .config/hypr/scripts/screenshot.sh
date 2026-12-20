@@ -26,8 +26,6 @@ target_file="$screenshot_folder/$NAME"
 GIF_STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/screenshot_gif_state"
 GIF_LOG_FILE="/tmp/wf-recorder-gif.log"
 
-export GRIMBLAST_EDITOR="pinta"
-
 # Quick instant mode: full screen
 take_instant_full() {
     local quiet=0
@@ -444,7 +442,7 @@ copy_save='Copy & Save'
 edit='Edit'
 
 rofi_cmd() {
-    rofi -dmenu -replace -config "$HOME/.config/rofi/config-screenshot.rasi" -i -no-show-icons -l 2 -width 30 -p "Take screenshot"
+    vicinae dmenu --no-section --no-footer -p "Take screenshot"
 }
 
 run_rofi() {
@@ -452,7 +450,7 @@ run_rofi() {
 }
 
 timer_cmd() {
-    rofi -dmenu -replace -config "$HOME/.config/rofi/config-screenshot.rasi" -i -no-show-icons -l 5 -width 30 -p "Choose timer"
+    vicinae dmenu --no-section --no-footer -p "Choose timer"
 }
 
 timer_exit() {
@@ -472,7 +470,7 @@ timer_run() {
 }
 
 type_screenshot_cmd() {
-    rofi -dmenu -replace -config "$HOME/.config/rofi/config-screenshot.rasi" -i -no-show-icons -l 3 -width 30 -p "Type of screenshot"
+    vicinae dmenu --no-section --no-footer -p "Type of screenshot"
 }
 
 type_screenshot_exit() {
@@ -490,7 +488,7 @@ type_screenshot_run() {
 }
 
 copy_save_editor_cmd() {
-    rofi -dmenu -replace -config "$HOME/.config/rofi/config-screenshot.rasi" -i -no-show-icons -l 5 -width 30 -p "How to save"
+    vicinae dmenu --no-section --no-footer -p "How to save"
 }
 
 copy_save_editor_exit() {

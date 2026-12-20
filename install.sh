@@ -56,32 +56,25 @@ if [ "$INSTALL_PACKAGES" = true ]; then
     echo ":: Installing official repository packages..."
     REPO_PKGS=(
         hyprland hyprlock hypridle hyprpaper hyprpicker xdg-desktop-portal-hyprland
-        rofi kitty swaync mako matugen waypaper wlogout
-        grim slurp wl-clipboard cliphist libnotify
+        quickshell kitty matugen waypaper wf-recorder
+        grim slurp wl-clipboard libnotify
         fish atuin yazi git-delta fastfetch
-        blueman pavucontrol playerctl brightnessctl
+        pavucontrol playerctl brightnessctl imagemagick
         jq python gcc libpulse wayland fontconfig pipewire obs-studio breeze-cursors
         gpu-screen-recorder
     )
     sudo pacman -S --needed "${REPO_PKGS[@]}"
 
     AUR_PKGS=(
-        vicinae-bin waybar-git hyprshade grimblast-git
+        vicinae-bin hyprshade grimblast-git
         obs-cmd obs-pipewire-audio-capture-bin
         oh-my-posh-bin ttf-google-sans-code-nf linuxmix-git
     )
-    AUR_HELPER=""
     if command -v paru >/dev/null 2>&1; then
-        AUR_HELPER="paru"
-    elif command -v yay >/dev/null 2>&1; then
-        AUR_HELPER="yay"
-    fi
-
-    if [ -n "$AUR_HELPER" ]; then
-        echo ":: Installing AUR packages with $AUR_HELPER..."
-        "$AUR_HELPER" -S --needed "${AUR_PKGS[@]}"
+        echo ":: Installing AUR packages with paru..."
+        paru -S --needed "${AUR_PKGS[@]}"
     else
-        echo ":: Warning: neither paru nor yay found. Install AUR packages manually:"
+        echo ":: Warning: paru not found. Install AUR packages manually:"
         echo "   ${AUR_PKGS[*]}"
     fi
 fi
@@ -89,7 +82,7 @@ fi
 echo ":: Linking ~/.config directories..."
 mkdir -p "$HOME/.config" "$HOME/.local/lib"
 
-for dir in hypr waybar rofi kitty mako swaync vicinae matugen wlogout waypaper fastfetch ohmyposh zshrc bashrc fish fontconfig drift quickshell; do
+for dir in hypr waybar kitty vicinae matugen waypaper fastfetch ohmyposh bashrc fish fontconfig drift quickshell; do
     link_item "$DOTFILES_DIR/.config/$dir" "$HOME/.config/$dir"
 done
 
@@ -99,7 +92,7 @@ for unit in pc-backup.service pc-backup.timer linuxmix.service.d/override.conf h
 done
 systemctl --user daemon-reload 2>/dev/null || true
 
-echo ":: Linking user D-Bus notification override (swaync priority over mako)..."
+echo ":: Linking user D-Bus notification override (Quickshell priority)..."
 link_item "$DOTFILES_DIR/.local/share/dbus-1/services/org.freedesktop.Notifications.service" \
     "$HOME/.local/share/dbus-1/services/org.freedesktop.Notifications.service"
 

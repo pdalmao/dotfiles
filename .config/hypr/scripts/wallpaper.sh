@@ -27,7 +27,6 @@ cachefile="$cache_folder/current_wallpaper"
 wallpapereffect="$cache_folder/wallpaper-effect"
 blurredwallpaper="$cache_folder/blurred_wallpaper.png"
 squarewallpaper="$cache_folder/square_wallpaper.png"
-rasifile="$cache_folder/current_wallpaper.rasi"
 defaultwallpaper="$HOME/.config/hypr/assets/default.jpg"
 blur="50x30"
 
@@ -97,13 +96,8 @@ else
 fi
 
 # -----------------------------------------------------
-# Reload Waybar & Pywalfox
+# Update Pywalfox
 # -----------------------------------------------------
-if [[ "$("$HOME/.config/hypr/scripts/shell-ctl.sh" backend 2>/dev/null || echo waybar)" != "quickshell" ]] && ! pgrep -x quickshell >/dev/null 2>&1; then
-    sleep 1
-    "$HOME/.config/waybar/launch.sh"
-fi
-
 if command -v pywalfox >/dev/null 2>&1; then
     pywalfox update
 fi
@@ -124,11 +118,6 @@ else
     fi
     cp -f "$blurredwallpaper" "$cached_blur"
 fi
-
-# -----------------------------------------------------
-# Create rasi file
-# -----------------------------------------------------
-printf '* { current-image: url("%s", height); }\n' "$blurredwallpaper" > "$rasifile"
 
 # -----------------------------------------------------
 # Create square wallpaper

@@ -2,46 +2,26 @@
 # -----------------------------------------------------
 # Live Keybindings Command Palette (Hyprland Lua)
 # Displays active binds from ~/.config/hypr/conf/keybinding.lua & hyprctl binds -j,
-# and executes the selected action on Enter.
+# and executes the selected action via Vicinae dmenu.
 # -----------------------------------------------------
 
 config_file="$HOME/.config/hypr/conf/keybinding.lua"
-features_file="$HOME/.config/hypr/conf/features.lua"
 
-python3 - "$config_file" "$features_file" <<'PY'
+python3 - "$config_file" <<'PY'
 import json
 import os
 import re
 import subprocess
 import sys
 
-kb_path, feat_path = sys.argv[1], sys.argv[2]
+kb_path = sys.argv[1]
 
 with open(kb_path, encoding="utf-8") as f:
     lines = f.readlines()
 
-features = {"launcher": "vicinae"}
-if os.path.exists(feat_path):
-    ft = open(feat_path, encoding="utf-8").read()
-    m = re.search(r'launcher\s*=\s*"([^"]+)"', ft)
-    if m:
-        features["launcher"] = m.group(1)
-
-launcher_cmd = (
-    "hyprctl eval '_G.set_vicinae_mode(\"launcher\")' >/dev/null 2>&1; command -v vicinae >/dev/null 2>&1 && vicinae toggle || (pkill rofi || rofi -show drun -replace -i)"
-    if features["launcher"] == "vicinae"
-    else "pkill rofi || rofi -show drun -replace -i"
-)
-clipboard_cmd = (
-    "hyprctl eval '_G.set_vicinae_mode(\"clipboard\")' >/dev/null 2>&1; command -v vicinae >/dev/null 2>&1 && vicinae cmd launch clipboard:history || ~/.config/hypr/scripts/cliphist.sh"
-    if features["launcher"] == "vicinae"
-    else "~/.config/hypr/scripts/cliphist.sh"
-)
-emoji_cmd = (
-    "hyprctl eval '_G.set_vicinae_mode(\"emoji\")' >/dev/null 2>&1; command -v vicinae >/dev/null 2>&1 && vicinae cmd launch core:search-emojis || ~/.config/hypr/scripts/emoji.sh"
-    if features["launcher"] == "vicinae"
-    else "~/.config/hypr/scripts/emoji.sh"
-)
+launcher_cmd = "hyprctl eval '_G.set_vicinae_mode(\"launcher\")' >/dev/null 2>&1; vicinae toggle"
+clipboard_cmd = "hyprctl eval '_G.set_vicinae_mode(\"clipboard\")' >/dev/null 2>&1; vicinae cmd launch clipboard:history"
+emoji_cmd = "hyprctl eval '_G.set_vicinae_mode(\"emoji\")' >/dev/null 2>&1; vicinae cmd launch core:search-emojis"
 
 live_keys = set()
 try:
@@ -55,6 +35,7 @@ except Exception:
     pass
 
 entries = []
+actions_by_label = {}
 for idx, raw in enumerate(lines):
     line = raw.strip()
     if not line.startswith("hl.bind("):
@@ -85,19 +66,12 @@ for idx, raw in enumerate(lines):
 
     act = re.sub(r',\s*\{[^{}]*\}\s*$', "", act_expr).strip()
 
-    # Resolve run payload for Rofi command-palette execution
     run_kind = ""
     run_payload = ""
     m_exec = re.match(r'^hl\.dsp\.exec_cmd\((.*)\)$', act)
     if m_exec:
         inner = m_exec.group(1).strip()
-        if inner == "launcher_cmd":
-            desc = "App Launcher (" + features["launcher"] + ")"
-            run_kind, run_payload = "sh", launcher_cmd
-        elif inner == "clipboard_cmd":
-            desc = "Clipboard History (" + features["launcher"] + ")"
-            run_kind, run_payload = "sh", clipboard_cmd
-        elif '" .. i' in inner:
+        if '" .. i' in inner:
             cmd_tmpl = inner.replace('" .. i', "1").strip('"')
             desc = inner.replace('" .. i', "[1-9]").strip('"')
             run_kind, run_payload = "sh", cmd_tmpl
@@ -132,21 +106,21 @@ for idx, raw in enumerate(lines):
         desc = act
 
     live_tag = "" if not live_keys or "[1-9]" in key or "mouse" in key.lower() or key.replace(" ", "").upper() in live_keys else " [inactive]"
-    entries.append((f"{key}{live_tag}\r{desc}", f"{run_kind}\t{run_payload}"))
+    label = f"{key}{live_tag}  —  {desc}"
+    entries.append(label)
+    actions_by_label[label] = (run_kind, run_payload)
 
-# Launch Rofi and execute the selected binding if runnable
-rofi_input = "\n".join(label for label, _ in entries)
 proc = subprocess.run(
-    ["rofi", "-dmenu", "-i", "-eh", "2", "-format", "i", "-replace", "-p", "Command Palette", "-config", os.path.expanduser("~/.config/rofi/config-compact.rasi")],
-    input=rofi_input,
+    ["vicinae", "dmenu", "--no-section", "--no-footer", "-p", "Command Palette"],
+    input="\n".join(entries),
     text=True,
     capture_output=True,
 )
-if proc.returncode != 0 or not proc.stdout.strip():
+selected = proc.stdout.strip()
+if proc.returncode != 0 or not selected or selected not in actions_by_label:
     sys.exit(0)
 
-choice_idx = int(proc.stdout.strip())
-run_kind, run_payload = entries[choice_idx][1].split("\t", 1)
+run_kind, run_payload = actions_by_label[selected]
 if run_kind == "sh" and run_payload:
     subprocess.Popen(["setsid", "-f", "bash", "-lc", run_payload], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 elif run_kind == "eval" and run_payload:

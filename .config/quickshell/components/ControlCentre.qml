@@ -208,29 +208,6 @@ Scope {
                     Layout.fillWidth: true
                     implicitHeight: 34
                     radius: Theme.radiusSmall
-                    color: btMouse.containsMouse ? Theme.hoverBackground : Theme.cardBackground
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: 6
-                        Text { text: "󰂯"; color: Theme.accentBlue; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                        Text { text: "Bluetooth"; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                    }
-                    MouseArea {
-                        id: btMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            Services.controlCentreOpen = false
-                            Services.execDetached(["blueman-manager"])
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 34
-                    radius: Theme.radiusSmall
                     color: audioMouse.containsMouse ? Theme.hoverBackground : Theme.cardBackground
                     RowLayout {
                         anchors.centerIn: parent

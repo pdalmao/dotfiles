@@ -34,9 +34,9 @@ if [[ "${1:-}" == "wake" ]]; then
     exit 0
 fi
 
-if [[ "${1:-}" == "rofi" ]]; then
+if [[ "${1:-}" == "menu" || "${1:-}" == "rofi" ]]; then
     options="$(hyprshade ls | sed 's/^[ *]*//')"
-    choice=$(printf '%s\noff\n' "$options" | rofi -dmenu -replace -config "$HOME/.config/rofi/config-hyprshade.rasi" -i -no-show-icons -l 4 -width 30 -p "Hyprshade")
+    choice=$(printf '%s\noff\n' "$options" | vicinae dmenu --no-section --no-footer -p "Hyprshade")
     if [[ -n "$choice" ]]; then
         mkdir -p "$HOME/.cache/hyprland-dotfiles"
         printf 'hyprshade_filter="%s"\n' "$choice" > "$HOME/.cache/hyprland-dotfiles/hyprshade.sh"

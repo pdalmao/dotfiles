@@ -244,7 +244,7 @@ QtObject {
     }
 
     function launchAppMenu() {
-        execDetached(["bash", "-c", "if command -v vicinae >/dev/null 2>&1; then vicinae toggle; else pkill -x rofi || rofi -show drun; fi"])
+        execDetached(["vicinae", "toggle"])
     }
 
     function closeAllPopups(exceptName) {
