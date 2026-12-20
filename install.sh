@@ -97,7 +97,7 @@ link_item "$DOTFILES_DIR/.local/share/dbus-1/services/org.freedesktop.Notificati
     "$HOME/.local/share/dbus-1/services/org.freedesktop.Notifications.service"
 
 echo ":: Linking home dotfiles..."
-for file in .zshrc .bashrc .gtkrc-2.0 .Xresources; do
+for file in .bashrc .gtkrc-2.0 .Xresources; do
     link_item "$DOTFILES_DIR/$file" "$HOME/$file"
 done
 
