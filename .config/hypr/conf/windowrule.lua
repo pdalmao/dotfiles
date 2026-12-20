@@ -395,6 +395,7 @@ hl.window_rule({
     opaque           = true,
     no_blur          = true,
     render_unfocused = true,
+    idle_inhibit     = "fullscreen",
 })
 
 hl.window_rule({
@@ -407,6 +408,7 @@ hl.window_rule({
     opaque           = true,
     no_blur          = true,
     render_unfocused = true,
+    idle_inhibit     = "fullscreen",
 })
 
 -- Native Linux Steam games (detected dynamically via /proc/<pid>/environ and tagged +steam_game)
@@ -419,6 +421,7 @@ hl.window_rule({
     opaque           = true,
     no_blur          = true,
     render_unfocused = true,
+    idle_inhibit     = "fullscreen",
 })
 
 -- Actual games (non-launcher / non-splash titles) run in true fullscreen on Workspace 3
@@ -725,25 +728,6 @@ hl.window_rule({
         class = "^(spotifast)$",
     },
     workspace = 2,
-})
-
--- Drift screensaver dual-monitor rules
-hl.window_rule({
-    name = "drift_screensaver_dp1",
-    match = { class = "^(drift-screensaver-dp1)$" },
-    monitor = "DP-1",
-    no_anim = true,
-    border_size = 0,
-    rounding = 0,
-})
-
-hl.window_rule({
-    name = "drift_screensaver_dp2",
-    match = { class = "^(drift-screensaver-dp2)$" },
-    monitor = "DP-2",
-    no_anim = true,
-    border_size = 0,
-    rounding = 0,
 })
 
 -- Quickshell slide-out translucent system updater drawer on DP-2

@@ -5,7 +5,7 @@
 #   - obs-studio, obs-cmd, obs-pipewire-audio-capture-bin
 #   - vlc, vlc-plugins-all, gparted, thefuck
 #   - Flatpaks: Prism Launcher & Dolphin Emulator
-#   - Active dotfiles runtime deps (wf-recorder, waypaper, alacritty, python-pywalfox, deno, playerctl, imagemagick)
+#   - Active dotfiles runtime deps (wf-recorder, waypaper, python-pywalfox, deno, playerctl, imagemagick)
 set -euo pipefail
 
 echo ":: Ensuring dotfiles runtime dependencies stay marked explicitly installed..."

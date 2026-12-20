@@ -82,7 +82,7 @@ fi
 echo ":: Linking ~/.config directories..."
 mkdir -p "$HOME/.config" "$HOME/.local/lib"
 
-for dir in hypr waybar kitty vicinae matugen waypaper fastfetch ohmyposh bashrc fish fontconfig drift quickshell; do
+for dir in hypr waybar kitty vicinae matugen waypaper fastfetch ohmyposh bashrc fish fontconfig quickshell; do
     link_item "$DOTFILES_DIR/.config/$dir" "$HOME/.config/$dir"
 done
 
