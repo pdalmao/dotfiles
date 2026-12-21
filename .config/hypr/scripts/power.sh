@@ -47,7 +47,7 @@ fi
 if [[ "$1" == "lock" ]]; then
 	echo ":: Lock"
 	sleep 0.5
-	hyprlock
+	"$HOME/.config/hypr/scripts/lock-screen.sh"
 fi
 
 if [[ "$1" == "reboot" ]]; then

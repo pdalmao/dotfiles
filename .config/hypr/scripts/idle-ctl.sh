@@ -5,6 +5,7 @@
 set -euo pipefail
 
 STATE_FLAG="${XDG_RUNTIME_DIR:-/tmp}/hypridle-screen-off"
+LOCK_FLAG="${XDG_RUNTIME_DIR:-/tmp}/hyprlock-active"
 
 inhibit_reason() {
     # 1. Any fullscreen window (game, video, presentation, etc.)
@@ -64,12 +65,28 @@ case "$cmd" in
         quickshell ipc call shell pauseStandup >/dev/null 2>&1 || true
         ;;
     screen-on)
-        hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = "on" }))' >/dev/null 2>&1 || true
+        if [[ -f "$LOCK_FLAG" ]] || pidof hyprlock >/dev/null 2>&1; then
+            hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = "on", monitor = "DP-1" })); hl.dispatch(hl.dsp.dpms({ action = "off", monitor = "DP-2" }))' >/dev/null 2>&1 || true
+        else
+            hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = "on" }))' >/dev/null 2>&1 || true
+        fi
         if [[ -f "$STATE_FLAG" ]]; then
             rm -f "$STATE_FLAG" 2>/dev/null || true
             "$HOME/.config/hypr/scripts/replay-ctl.sh" idle-resume >/dev/null 2>&1 || true
             quickshell ipc call shell resetStandup >/dev/null 2>&1 || true
         fi
+        ;;
+    wake-from-sleep)
+        rm -f "$STATE_FLAG" 2>/dev/null || true
+        if [[ -f "$LOCK_FLAG" ]] || pidof hyprlock >/dev/null 2>&1; then
+            hyprctl eval 'hl.config({ misc = { mouse_move_enables_dpms = false, key_press_enables_dpms = false } }); hl.dispatch(hl.dsp.dpms({ action = "on", monitor = "DP-1" })); hl.dispatch(hl.dsp.dpms({ action = "off", monitor = "DP-2" }))' >/dev/null 2>&1 || true
+            setsid -f bash -c 'for d in 0.8 1.5; do sleep "$d"; [[ -f "'"$LOCK_FLAG"'" ]] && hyprctl eval '\''hl.dispatch(hl.dsp.dpms({ action = "off", monitor = "DP-2" }))'\'' >/dev/null 2>&1 || exit 0; done' </dev/null >/dev/null 2>&1
+        else
+            hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = "on" }))' >/dev/null 2>&1 || true
+        fi
+        "$HOME/.config/hypr/scripts/replay-ctl.sh" idle-resume >/dev/null 2>&1 || true
+        setsid -f "$HOME/.config/hypr/scripts/hyprshade.sh" wake </dev/null >/dev/null 2>&1
+        quickshell ipc call shell resetStandup >/dev/null 2>&1 || true
         ;;
     lock)
         if should_inhibit || pidof hyprlock >/dev/null 2>&1; then
@@ -91,7 +108,7 @@ case "$cmd" in
         fi
         ;;
     *)
-        echo "Usage: $0 {screen-off|screen-on|lock|suspend|status}" >&2
+        echo "Usage: $0 {screen-off|screen-on|wake-from-sleep|lock|suspend|status}" >&2
         exit 1
         ;;
 esac
